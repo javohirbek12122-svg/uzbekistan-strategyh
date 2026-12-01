@@ -18,7 +18,7 @@ jobs:
   build-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://javohirbek12122-svg.github.io/uzbekistan-strategyh/
     runs-on: ubuntu-latest
     env:
       VITE_SUPABASE_URL: https://nnodsqnqsqrmzcycrmpr.supabase.co
@@ -37,13 +37,6 @@ jobs:
 
       - name: Build website
         run: npm run build
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          # GitHub Pages must be enabled once in repository settings.
-          # This action reads the configured site; it does not need a PAT.
-          enablement: false
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
