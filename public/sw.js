@@ -1,0 +1,78 @@
+const CACHE_NAME = "nova-static-v2";
+const SCOPE_URL = self.registration.scope;
+const APP_SHELL = [
+  new URL("./", SCOPE_URL).href,
+  new URL("manifest.webmanifest", SCOPE_URL).href,
+  new URL("icon.svg", SCOPE_URL).href
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(
+      APP_SHELL.map((url) => cache.add(url).catch(() => undefined))
+    );
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((key) => key.startsWith("nova-static-") && key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const requestUrl = new URL(request.url);
+  const scopePath = new URL(SCOPE_URL).pathname;
+
+  // Never cache cross-origin APIs, authentication, or contact form submissions.
+  if (requestUrl.origin !== self.location.origin) return;
+  if (!requestUrl.pathname.startsWith(scopePath)) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      const shellUrl = new URL("./", SCOPE_URL).href;
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(shellUrl, response.clone());
+        }
+        return response;
+      } catch {
+        const cached = await caches.match(shellUrl);
+        return cached || new Response(
+          "NOVA is offline. Reconnect to the internet and try again.",
+          { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+        );
+      }
+    })());
+    return;
+  }
+
+  if (requestUrl.pathname.includes("/assets/") ||
+      requestUrl.pathname.endsWith("/manifest.webmanifest") ||
+      requestUrl.pathname.endsWith("/icon.svg")) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+
+      const response = await fetch(request);
+      if (response.ok && response.type === "basic") {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    })());
+  }
+});
