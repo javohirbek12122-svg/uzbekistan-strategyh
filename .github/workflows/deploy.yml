@@ -20,6 +20,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://nnodsqnqsqrmzcycrmpr.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_5mpySLijuYl4HS5RMx14Wg_FfV_9ggN
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,6 +40,10 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          # GitHub Pages must be enabled once in repository settings.
+          # This action reads the configured site; it does not need a PAT.
+          enablement: false
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
