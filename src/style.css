@@ -248,3 +248,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Progressive shader scene */
+.scene-loading {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(212,255,77,.18), transparent 30%),
+    radial-gradient(ellipse at center, rgba(76,102,34,.13), transparent 64%);
+}
+.scene-loading::after {
+  content: "";
+  position: absolute;
+  width: min(42vw, 290px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(212,255,77,.32);
+  border-radius: 50%;
+  box-shadow: 0 0 70px rgba(212,255,77,.08), inset 0 0 44px rgba(212,255,77,.06);
+  animation: scene-breathe 3.8s ease-in-out infinite alternate;
+}
+.scene-webgl-unavailable::after {
+  content: "";
+  position: absolute;
+  inset: 18% 22%;
+  border: 1px solid rgba(212,255,77,.35);
+  border-radius: 50%;
+  box-shadow: 0 0 65px rgba(212,255,77,.09);
+}
+@keyframes scene-breathe {
+  from { opacity: .45; transform: translate(-50%, -50%) scale(.92) rotate(-8deg); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-loading::after { animation: none; }
+}
