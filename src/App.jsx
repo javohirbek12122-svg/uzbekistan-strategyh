@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
-import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,6 +18,29 @@ const projects = [
 function Arrow() {
   return <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M9 3l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
+
+function DeferredHeroScene() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if ("requestIdleCallback" in window) {
+      const idleId = window.requestIdleCallback(() => setReady(true), { timeout: 1400 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timeoutId = window.setTimeout(() => setReady(true), 420);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  if (!ready) return <div className="hero-scene scene-loading" aria-hidden="true"/>;
+
+  return (
+    <Suspense fallback={<div className="hero-scene scene-loading" aria-hidden="true"/>}>
+      <HeroScene />
+    </Suspense>
+  );
+}
+
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -171,12 +193,22 @@ export default function App() {
   async function handleSubmit(event) {
     event.preventDefault();
     if (form.company) return;
-    if (!isSupabaseConfigured || !supabase) {
-      setStatus({ type: "error", text: "Ma'lumotlar bazasi hali ulanmagan. Supabase sozlangach forma faol bo‘ladi." });
+    setStatus({ type: "loading", text: "Xabar yuborilmoqda..." });
+
+    let supabase;
+    try {
+      ({ supabase } = await import("./lib/supabase.js"));
+    } catch (importError) {
+      console.error("Contact client could not be loaded:", importError);
+      setStatus({ type: "error", text: "Forma modulini yuklab bo‘lmadi. Qayta urinib ko‘ring." });
       return;
     }
 
-    setStatus({ type: "loading", text: "Xabar yuborilmoqda..." });
+    if (!supabase) {
+      setStatus({ type: "error", text: "Ma'lumotlar bazasi hozircha mavjud emas." });
+      return;
+    }
+
     const { error } = await supabase.from("nova_contact_messages").insert({
       name: form.name.trim(),
       email: form.email.trim(),
@@ -216,7 +248,7 @@ export default function App() {
           </div>
           <div className="hero-art">
             <div className="art-label label-top">FIG. 001 / INTERACTIVE MATTER</div>
-            <Suspense fallback={<div className="hero-scene scene-loading" aria-hidden="true"/>}><HeroScene /></Suspense>
+            <DeferredHeroScene />
             <div className="art-label label-bottom"><span>ROTATE / EXPLORE</span><span>WEBGL STUDY — 2026</span></div>
             <div className="art-cross cross-one">+</div><div className="art-cross cross-two">+</div>
           </div>
@@ -267,7 +299,6 @@ export default function App() {
               <label>Loyiha turi<select name="project" value={form.project} onChange={updateForm}><option>Web experience</option><option>Digital identity</option><option>Motion design</option><option>Creative development</option><option>Other</option></select></label>
               <label>G‘oyangiz<textarea name="message" value={form.message} onChange={updateForm} placeholder="Loyihangiz haqida qisqacha..." minLength="10" maxLength="3000" rows="4" required/></label>
               <div className="form-submit"><button className="button button-acid" type="submit" disabled={status.type === "loading"}>{status.type === "loading" ? "Yuborilmoqda..." : "Xabar yuborish"} <Arrow/></button><span className={`form-status ${status.type}`} role="status">{status.text}</span></div>
-              {!isSupabaseConfigured && <p className="setup-note">Backend ulanishi sozlanmoqda — forma hozircha demo rejimida.</p>}
             </form>
           </div>
         </section>
