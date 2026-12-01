@@ -1,7 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
-
-gsap.registerPlugin(ScrollTrigger);
 
 const services = [
   { number: "01", title: "Digital identity", copy: "Brendning raqamli xarakterini shakllantiramiz — har bir detal maqsadga xizmat qiladi.", tag: "STRATEGY / DESIGN" },
@@ -41,6 +39,34 @@ function DeferredHeroScene() {
   );
 }
 
+
+class SceneErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    console.error("NOVA 3D scene failed; displaying the visual fallback.", error);
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div
+          className="hero-scene scene-webgl-unavailable"
+          role="img"
+          aria-label="NOVA abstract visual fallback"
+        />
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -248,7 +274,7 @@ export default function App() {
           </div>
           <div className="hero-art">
             <div className="art-label label-top">FIG. 001 / INTERACTIVE MATTER</div>
-            <DeferredHeroScene />
+            <SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary>
             <div className="art-label label-bottom"><span>ROTATE / EXPLORE</span><span>WEBGL STUDY — 2026</span></div>
             <div className="art-cross cross-one">+</div><div className="art-cross cross-two">+</div>
           </div>
