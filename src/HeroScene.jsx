@@ -322,7 +322,7 @@ export default function HeroScene() {
         // WebGPURenderer chooses WebGPU where available and can use WebGL 2 as its backend fallback.
         await renderer.init();
       } catch (error) {
-        console.warn("WebGPU renderer could not initialize; switching to the GLSL/WebGL fallback.", error);
+        console.warn("WebGPU renderer could not initialize; switching to the standard WebGL fallback.", error);
         renderer?.dispose();
         renderer = null;
 
