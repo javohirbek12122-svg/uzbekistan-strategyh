@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import HeroScene from "./HeroScene.jsx";
+const HeroScene = lazy(() => import("./HeroScene.jsx"));
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -160,7 +160,7 @@ export default function App() {
           </div>
           <div className="hero-art">
             <div className="art-label label-top">FIG. 001 / INTERACTIVE MATTER</div>
-            <HeroScene/>
+            <Suspense fallback={<div className="hero-scene scene-loading" aria-hidden="true"/>}><HeroScene /></Suspense>
             <div className="art-label label-bottom"><span>ROTATE / EXPLORE</span><span>WEBGL STUDY — 2026</span></div>
             <div className="art-cross cross-one">+</div><div className="art-cross cross-two">+</div>
           </div>
