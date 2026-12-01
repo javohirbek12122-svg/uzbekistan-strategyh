@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "NOVA — Interactive Digital Studio",
+  "short_name": "NOVA",
+  "description": "Motion-led digital experiences and interactive design.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090a08",
+  "theme_color": "#090a08",
+  "categories": ["design", "education", "productivity"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
