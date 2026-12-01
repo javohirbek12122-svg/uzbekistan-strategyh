@@ -121,7 +121,7 @@ export default function App() {
     }
 
     setStatus({ type: "loading", text: "Xabar yuborilmoqda..." });
-    const { error } = await supabase.from("contact_messages").insert({
+    const { error } = await supabase.from("nova_contact_messages").insert({
       name: form.name.trim(),
       email: form.email.trim(),
       project_type: form.project,
