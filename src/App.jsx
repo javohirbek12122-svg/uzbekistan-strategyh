@@ -1,6 +1,4 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 
@@ -68,44 +66,102 @@ export default function App() {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root) return undefined;
 
-    const context = gsap.context(() => {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      gsap.from(".hero-kicker, .hero-title-line, .hero-description, .hero-actions", {
-        y: reduce ? 0 : 34,
-        opacity: 0,
-        duration: reduce ? 0.2 : 1.05,
-        stagger: 0.12,
-        ease: "power3.out",
-        delay: 0.12
-      });
+    let context;
+    let observer;
+    let cancelled = false;
 
-      gsap.utils.toArray(".reveal").forEach((element) => {
-        gsap.fromTo(element,
-          { y: reduce ? 0 : 44, opacity: 0 },
-          {
-            y: 0, opacity: 1, duration: 0.9, ease: "power3.out",
-            scrollTrigger: { trigger: element, start: "top 88%", once: true }
+    async function initialiseMotion() {
+      try {
+        const [{ gsap }, { ScrollTrigger }, { Observer }] = await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+          import("gsap/Observer")
+        ]);
+
+        if (cancelled) return;
+        gsap.registerPlugin(ScrollTrigger, Observer);
+
+        context = gsap.context(() => {
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          gsap.from(".hero-kicker, .hero-title-line, .hero-description, .hero-actions", {
+            y: reduce ? 0 : 34,
+            opacity: 0,
+            duration: reduce ? 0.2 : 1.05,
+            stagger: 0.12,
+            ease: "power3.out",
+            delay: 0.12
+          });
+
+          gsap.utils.toArray(".reveal").forEach((element) => {
+            gsap.fromTo(element,
+              { y: reduce ? 0 : 44, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: reduce ? 0 : 0.9,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: element,
+                  start: "top 88%",
+                  once: true
+                }
+              }
+            );
+          });
+
+          if (!reduce) {
+            const tickerTween = gsap.to(".ticker-track", {
+              xPercent: -50,
+              duration: 28,
+              ease: "none",
+              repeat: -1
+            });
+
+            gsap.to(".studio-orb", {
+              rotate: 360,
+              duration: 34,
+              ease: "none",
+              repeat: -1
+            });
+
+            observer = Observer.create({
+              target: window,
+              type: "wheel,touch",
+              tolerance: 8,
+              onChangeY(self) {
+                const speed = gsap.utils.clamp(1, 2.1, 1 + Math.abs(self.velocityY) / 1900);
+                gsap.to(tickerTween, {
+                  timeScale: speed,
+                  duration: 0.18,
+                  overwrite: true
+                });
+              },
+              onStop() {
+                gsap.to(tickerTween, {
+                  timeScale: 1,
+                  duration: 0.7,
+                  ease: "power2.out",
+                  overwrite: true
+                });
+              }
+            });
           }
-        );
-      });
+        }, root);
+      } catch (error) {
+        console.warn("Motion enhancements could not be loaded; content remains available.", error);
+      }
+    }
 
-      gsap.to(".ticker-track", {
-        xPercent: -50,
-        duration: 28,
-        ease: "none",
-        repeat: -1
-      });
-      gsap.to(".studio-orb", {
-        rotate: 360,
-        duration: 34,
-        ease: "none",
-        repeat: -1
-      });
-    }, root);
+    initialiseMotion();
 
-    return () => context.revert();
+    return () => {
+      cancelled = true;
+      observer?.kill();
+      context?.revert();
+    };
   }, []);
 
   const updateForm = (event) => {
