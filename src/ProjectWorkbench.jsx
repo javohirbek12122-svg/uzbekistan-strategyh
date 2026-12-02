@@ -686,11 +686,11 @@ export default function ProjectWorkbench({ id }) {
                   <input type="checkbox" checked={rightsConfirmed} onChange={(event)=>setRightsConfirmed(event.target.checked)}/>
                   Capture yoki script source sizga tegishli, o‘zingiz boshqaradigan muhitdan olingan yoki tahrirlash/litsenziya bo‘yicha ruxsatingiz bor.
                 </label>
-                <label className="workbench-rea-import-button">
+                <label className="workbench-rea-import-button workbench-rea-import-json">
                   {busy==="rea-json" ? "Evidence o‘qilmoqda..." : "REA Evidence JSON import"}
                   <input type="file" accept=".json,application/json" onChange={importReaEvidenceJson} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
                 </label>
-                <label className="workbench-rea-import-button">
+                <label className="workbench-rea-import-button workbench-rea-import-zip">
                   {busy==="rea-zip" ? "Script export tekshirilmoqda..." : "REA script export ZIP import"}
                   <input type="file" accept=".zip,application/zip" onChange={importReaScriptZipFile} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
                 </label>
