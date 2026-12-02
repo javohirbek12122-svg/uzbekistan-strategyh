@@ -596,7 +596,7 @@ export default function ProjectWorkbench({ id }) {
   }
 
   const totalSize = Object.values(workspace.files).reduce((sum, text) => sum + text.length, 0);
-  const moduleWarning = Object.values(workspace.files).some((text) => /\b(import|export)\s/m.test(text));
+  const moduleWarning = Object.entries(workspace.files).some(([path, text]) => !path.startsWith("rea-evidence/") && /\b(import|export)\s/m.test(text));
 
   return (
     <section className="workbench-page section-wrap" aria-labelledby="workbench-title">
@@ -674,9 +674,45 @@ export default function ProjectWorkbench({ id }) {
               <p>{project.reference.summary}</p>
               <div className="workbench-rea-note">
                 <span className="eyebrow">REA / REVERSE ENGINEER ANYTHING</span>
-                <p>TALQERIN’dagi inspector hozircha ochiq HTML metadata va same-origin asset URL’larini passiv ko‘radi. Chuqur DOM, CDP session va captured-script tahlili uchun REA’ni o‘zingizga tegishli lokal Chrome’da ishga tushirish kerak.</p>
+                <p>REA’ni faqat rasmiy GitHub, rea.tools yoki rasmiy npm manbasidan oling. U o‘zingiz boshqaradigan Chrome sessiyasini CDP orqali passiv kuzatadi; hosted TALQERIN sizning kompyuteringizdagi Chrome yoki CDP portiga ulanmaydi.</p>
                 <a href="https://github.com/morluto/rea" target="_blank" rel="noopener noreferrer">REA rasmiy GitHub ↗</a>
+                <a href="https://rea.tools/" target="_blank" rel="noopener noreferrer">REA rasmiy sayti ↗</a>
                 <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md" target="_blank" rel="noopener noreferrer">Browser observation qo‘llanmasi ↗</a>
+                <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md" target="_blank" rel="noopener noreferrer">Captured script export qo‘llanmasi ↗</a>
+              </div>
+              <div className="workbench-rea-import">
+                <span className="eyebrow">REA EVIDENCE BRIDGE / IMPORT</span>
+                <label className="workbench-import-rights">
+                  <input type="checkbox" checked={rightsConfirmed} onChange={(event)=>setRightsConfirmed(event.target.checked)}/>
+                  Capture yoki script source sizga tegishli, o‘zingiz boshqaradigan muhitdan olingan yoki tahrirlash/litsenziya bo‘yicha ruxsatingiz bor.
+                </label>
+                <label className="workbench-rea-import-button">
+                  {busy==="rea-json" ? "Evidence o‘qilmoqda..." : "REA Evidence JSON import"}
+                  <input type="file" accept=".json,application/json" onChange={importReaEvidenceJson} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
+                </label>
+                <label className="workbench-rea-import-button">
+                  {busy==="rea-zip" ? "Script export tekshirilmoqda..." : "REA script export ZIP import"}
+                  <input type="file" accept=".zip,application/zip" onChange={importReaScriptZipFile} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
+                </label>
+                <small>Evidence JSON’dan faqat title, URL (query/hash olib tashlanadi), sanalar, count va limitations summary saqlanadi. ZIP manbalari rea-evidence/ ichiga import qilinadi; Preview ularni ishga tushirmaydi.</small>
+                {reaImportMessage && <p className="workbench-rea-import-status" role="status">{reaImportMessage}</p>}
+                {reaEvidenceSummary && (
+                  <div className="workbench-rea-summary">
+                    <strong>{reaEvidenceSummary.operation} · {reaEvidenceSummary.target?.title || "REA capture"}</strong>
+                    <span>{reaEvidenceSummary.target?.url || "Target URL mavjud emas"}</span>
+                    <div className="workbench-chip-list">
+                      {Object.entries(reaEvidenceSummary.counts || {}).slice(0,8).map(([label,value])=><span key={label}>{label}: {value}</span>)}
+                    </div>
+                    {(reaEvidenceSummary.importedScripts || []).length > 0 && (
+                      <details>
+                        <summary>{reaEvidenceSummary.importedScripts.length} ta import qilingan source</summary>
+                        <ul>{reaEvidenceSummary.importedScripts.slice(0,8).map((item)=><li key={item.path}><code>{item.path}</code></li>)}</ul>
+                      </details>
+                    )}
+                    {(reaEvidenceSummary.limitations || []).slice(0,4).map((item,index)=><small key={index}>{item}</small>)}
+                    <button type="button" className="workbench-muted-button" onClick={()=>setActiveFile("REA-EVIDENCE.md")} disabled={!workspace.files["REA-EVIDENCE.md"]}>Evidence hisobotini ochish</button>
+                  </div>
+                )}
               </div>
               {!session && <small>HTML metadata tahlili uchun hisobga kiring.</small>}
               {referenceError && <p className="workbench-error">{referenceError}</p>}
@@ -697,7 +733,7 @@ export default function ProjectWorkbench({ id }) {
           </section>
           <section className="workbench-panel">
             <div className="workbench-panel-heading"><span>03 / AI REBUILD</span><span className="workbench-ai-mark">AI</span></div>
-            <p className="workbench-hint">AI faqat sizning workspace kodingiz va reference metadata asosida mustaqil variant taklif qiladi.</p>
+            <p className="workbench-hint">AI workspace kodi, reference metadata va import qilingan REA Evidence asosida mustaqil variant taklif qiladi. REA source fayllari tahlil konteksti, bajariladigan preview kodi emas.</p>
             <textarea value={aiTask} onChange={(event)=>setAiTask(event.target.value)} maxLength={2600} rows={4} placeholder="Masalan: Shu loyihani mobilga moslashtir, qidiruv va saqlash funksiyalarini qo‘sh..."/>
             <button className="workbench-full-button" type="button" onClick={requestAI} disabled={!session||busy==="ai"}>{busy==="ai"?"AI ishlayapti...":"AI bilan kod taklifini yaratish"}</button>
             <small>AI limiti: 2 so‘rov / daqiqa / hisob. Yuborgan kodingiz Groq AI xizmatiga qayta ishlash uchun uzatiladi. Maxfiy kalit, email yoki shaxsiy ma’lumot yubormang.</small>
@@ -747,7 +783,6 @@ export default function ProjectWorkbench({ id }) {
             />
           </Suspense>
           <div className="workbench-editor-footer">
-            <label className="workbench-import-rights"><input type="checkbox" checked={rightsConfirmed} onChange={(event)=>setRightsConfirmed(event.target.checked)}/> Import qilinadigan kod o‘zimga tegishli yoki litsenziya bo‘yicha tahrirlashga ruxsatim bor.</label>
             <label className="workbench-import-button">ZIP import<input type="file" accept=".zip,application/zip" onChange={importZip} disabled={!rightsConfirmed||busy==="import"}/></label>
             <button type="button" onClick={exportZip}>ZIP eksport ↓</button>
           </div>
@@ -759,6 +794,7 @@ export default function ProjectWorkbench({ id }) {
           <div className="workbench-preview-notes">
             <span>ISOLATED PREVIEW</span>
             <p>Preview iframe tarmoq so‘rovlarini, cookie va parent sahifaga kirishni cheklaydi. External assetlar yuklanmaydi. HTML/CSS/classic JavaScript uchun mo‘ljallangan; bundler yoki ES module importlari to‘liq qo‘llab-quvvatlanmaydi.</p>
+            <p>rea-evidence/ ichidagi import qilingan REA source fayllari faqat o‘rganish va AI konteksti uchun saqlanadi; preview’da avtomatik ishlatilmaydi.</p>
             {moduleWarning && <p className="workbench-warning">Kodda ES module import/export belgisi bor. Bu izolyatsiyalangan preview’da modul resolver ishlamaydi.</p>}
           </div>
         </section>
