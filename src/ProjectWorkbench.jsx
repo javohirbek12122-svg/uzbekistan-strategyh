@@ -415,8 +415,8 @@ export default function ProjectWorkbench({ id }) {
       .sort(([a], [b]) => {
         const ai = preferred.indexOf(a);
         const bi = preferred.indexOf(b);
-        const ap = ai < 0 ? (a.startsWith("rea-evidence/") ? 10 : 20) : ai;
-        const bp = bi < 0 ? (b.startsWith("rea-evidence/") ? 10 : 20) : bi;
+        const ap = ai < 0 ? (a.startsWith("rea-evidence/") ? 30 : 10) : ai;
+        const bp = bi < 0 ? (b.startsWith("rea-evidence/") ? 30 : 10) : bi;
         return ap - bp;
       });
     const aiFiles = [];
@@ -704,7 +704,7 @@ export default function ProjectWorkbench({ id }) {
                   {busy==="rea-zip" ? "Script export tekshirilmoqda..." : "REA script export ZIP import"}
                   <input type="file" accept=".zip,application/zip" onChange={importReaScriptZipFile} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
                 </label>
-                <small>Evidence JSON’dan faqat title, URL (query/hash olib tashlanadi), sanalar, count va limitations summary saqlanadi. ZIP manbalari rea-evidence/ ichiga import qilinadi; Preview ularni ishga tushirmaydi.</small>
+                <small>Evidence JSON’dan faqat title, URL (query/hash olib tashlanadi), sanalar, count va limitations summary saqlanadi. ZIP manbalari rea-evidence/ ichiga import qilinadi; Preview ularni ishga tushirmaydi. Source fayllarda embedded token, endpoint, shaxsiy yoki maxfiy ma’lumot bo‘lishi mumkin: cloud save yoki AI so‘rovidan oldin fayllarni ko‘zdan kechiring. Secret scan to‘liq DLP kafolati emas.</small>
                 {reaImportMessage && <p className="workbench-rea-import-status" role="status">{reaImportMessage}</p>}
                 {reaEvidenceSummary && (
                   <div className="workbench-rea-summary">
