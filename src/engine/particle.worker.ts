@@ -60,7 +60,7 @@ async function loadWasmEngine(): Promise<NovaWasmExports> {
 }
 
 async function handleGenerate(request: GenerateRequest): Promise<void> {
-  let positions: Float32Array;
+  let positions: Float32Array<ArrayBuffer>;
   let backend: WorkerResponse["backend"] = "typescript-worker";
   let computeMs = 0;
 
@@ -96,7 +96,7 @@ async function handleGenerate(request: GenerateRequest): Promise<void> {
     count: positions.length / 3,
     backend,
     computeMs,
-    buffer: positions.buffer
+    buffer: positions.buffer as ArrayBuffer
   };
 
   workerScope.postMessage(response, [response.buffer]);
