@@ -481,7 +481,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">YARQIVO</a><span>INDEPENDENT DIGITAL STUDIO</span><div><a href="#work">WORK</a><a href="#projects">YARQIVO LAB</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — BUILT TO MOVE.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">YARQIVO</a><span>ADAPTIVE DIGITAL PLATFORM</span><div><a href="#work">WORK</a><a href="#projects">YARQIVO LAB</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — BUILT TO MOVE.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>
