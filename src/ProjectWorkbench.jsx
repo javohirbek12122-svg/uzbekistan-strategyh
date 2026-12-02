@@ -634,7 +634,6 @@ export default function ProjectWorkbench({ id }) {
               value={activeContent}
               path={activeFile}
               onChange={updateFile}
-              onCopy={() => navigator.clipboard?.writeText(activeContent)}
             />
           </Suspense>
           <div className="workbench-editor-footer">
