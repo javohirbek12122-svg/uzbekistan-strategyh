@@ -30,6 +30,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 ::selection { color: #080a06; background: var(--acid); }
 .app-shell { position: relative; overflow: clip; isolation: isolate; }
+.app-shell > main { position: relative; z-index: 1; }
+.math-atmosphere-canvas {
+  position: fixed; z-index: 0; inset: 0; display: block; width: 100%; height: 100%;
+  pointer-events: none; opacity: .78; mix-blend-mode: screen;
+}
 .section-wrap { width: min(1440px, calc(100% - 112px)); margin-inline: auto; position: relative; }
 .reading-progress { position: fixed; z-index: 120; inset: 0 auto auto 0; height: 2px; width: 100%; background: var(--acid); transform-origin: left center; pointer-events: none; box-shadow: 0 0 18px rgba(212,255,77,.4); }
 .skip-link {
@@ -140,11 +145,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .hero-foot { position: absolute; bottom: 16px; left: 0; right: 0; display: flex; justify-content: space-between; color: #737a6e; font-size: 9px; }
 .hero-foot a { color: var(--acid); }
 .scene-loading { background: radial-gradient(circle at 50% 50%, rgba(212,255,77,.08), transparent 56%); }
-.scene-webgl-unavailable { background: radial-gradient(circle at 52% 46%, rgba(212,255,77,.2), transparent 20%), radial-gradient(circle at 50% 50%, rgba(212,255,77,.08), transparent 60%); }
-.scene-webgl-unavailable::after { content: ""; position: absolute; width: 43%; aspect-ratio: 1; left: 28%; top: 24%; border: 1px solid rgba(212,255,77,.6); border-radius: 38% 62% 48% 52%; transform: rotate(32deg); box-shadow: 0 0 90px rgba(212,255,77,.15), inset 0 0 60px rgba(212,255,77,.1); }
+.scene-webgl-unavailable { background: radial-gradient(circle at 50% 47%, rgba(28, 92, 128, .18), transparent 42%); }
+.scene-webgl-unavailable::before {
+  content: ""; position: absolute; z-index: 2; width: min(54%, 350px); aspect-ratio: 1; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 70% 44%, rgba(194, 191, 129, .96) 0 8%, transparent 8.5%),
+    radial-gradient(ellipse at 33% 31%, rgba(102, 150, 91, .96) 0 17%, transparent 17.7%),
+    radial-gradient(ellipse at 54% 60%, rgba(135, 158, 92, .94) 0 14%, transparent 14.7%),
+    radial-gradient(circle at 32% 28%, #5c9bb7 0, #17658c 44%, #082644 78%);
+  box-shadow: inset -28px -18px 42px rgba(0, 6, 18, .86), inset 10px 7px 24px rgba(205, 236, 225, .25), 0 0 65px rgba(56, 142, 182, .2);
+}
+.scene-webgl-unavailable::after {
+  content: ""; position: absolute; z-index: 1; width: min(61%, 405px); aspect-ratio: 1; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) rotate(-24deg); border: 1px solid rgba(123, 189, 217, .28);
+  border-radius: 50%; box-shadow: 0 0 45px rgba(56, 142, 182, .12), inset 0 0 38px rgba(56, 142, 182, .07);
+}
 
 /* Kinetic ticker */
-.ticker { overflow: hidden; border-block: 1px solid var(--line); padding: 19px 0; background: #0d100c; }
+.ticker { overflow: hidden; border-block: 1px solid var(--line); padding: 19px 0; background: rgba(13, 16, 12, .84); backdrop-filter: blur(7px); }
 .ticker-track { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
 .ticker-track span { padding-right: 38px; color: #dce2d0; font: 11px var(--mono); letter-spacing: .13em; }
 .ticker-track i { color: var(--acid); font-style: normal; padding: 0 22px; }
@@ -604,4 +624,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     transition-duration: .01ms !important;
   }
   .reveal { opacity: 1; transform: none; }
+}
+
+/* Page-wide mathematical field */
+.math-atmosphere-canvas { contain: strict; }
+.hero, .intro, .services, .work, .projects-section, .process-section, .playground, .brief-section, .manifesto, .faq-section, .contact {
+  isolation: isolate;
+}
+.hero-art { --globe-accent: rgba(102, 178, 211, .24); }
+.hero-art::before {
+  border-color: rgba(113, 187, 218, .16);
+  box-shadow: 0 0 100px rgba(65, 133, 177, .12), inset 0 0 70px rgba(54, 117, 160, .08);
+}
+.hero-art::after { border-color: rgba(113, 187, 218, .17); }
+.art-label { text-shadow: 0 1px 12px rgba(0,0,0,.8); }
+.hero-art .label-bottom span:last-child { color: #8ab6c7; }
+.hero-math-fallback i { color: rgba(160, 211, 230, .72); text-shadow: 0 0 18px rgba(71, 155, 194, .44); }
+
+@media (prefers-reduced-motion: reduce) {
+  .math-atmosphere-canvas { opacity: .34; }
 }
