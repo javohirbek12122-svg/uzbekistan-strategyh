@@ -427,7 +427,9 @@ export function normalizeReaScriptManifest(manifest) {
     captureSha256: optionalDigest(root),
     captureKind: cleanText(root.capture_kind || "", 60),
     limitations: Array.isArray(root.limitations) ? root.limitations.slice(0, 14).map((item) => cleanText(item, 260)).filter(Boolean) : [],
-    analysisInputPath: cleanText(root.analysis_input?.input_path || "", 260),
+    // Local absolute paths can contain the Windows username or private folder layout.
+    // The Workbench does not need this value to import the verified manifest sources.
+    analysisInputPath: "",
     manifestVersion: cleanText(root.version || root.schema_version || "", 80)
   };
 }
