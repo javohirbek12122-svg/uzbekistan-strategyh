@@ -279,7 +279,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .stage-orbit i:nth-child(1) { top: 0; left: 48%; }
 .stage-orbit i:nth-child(2) { bottom: 15%; right: 5%; }
 .stage-orbit i:nth-child(3) { bottom: 10%; left: 12%; }
-.orbit-b { width: 70%; height: 34%; transform: rotate(-40deg); animation-direction: reverse; animation-duration: calc(var(--play-speed) * 1.4); border-style: dashed; opacity: .55; }
+.orbit-b { width: 70%; height: 34%; transform: rotate(-40deg); animation-direction: reverse; animation-duration: calc(var(--play-speed) + 4s); border-style: dashed; opacity: .55; }
 .orbit-b i:nth-child(1) { top: 10%; left: 14%; }
 .orbit-b i:nth-child(2) { top: 52%; right: 6%; }
 .stage-core { width: 110px; aspect-ratio: 1; border: 1px solid var(--play-color); border-radius: 42% 58% 52% 48%; display: grid; place-items: center; background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--play-color) 20%, transparent), rgba(5,8,5,.9)); box-shadow: 0 0 65px color-mix(in srgb, var(--play-color) 22%, transparent), inset 0 0 36px color-mix(in srgb, var(--play-color) 16%, transparent); animation: core-morph calc(var(--play-speed) * 1.5) ease-in-out infinite alternate; }
