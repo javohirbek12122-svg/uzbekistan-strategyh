@@ -85,16 +85,16 @@ test("Rust/WASM engine exports a deterministic particle algorithm", async () => 
   const pointer = engine.talqerin_particle_buffer_ptr();
   assert.ok(Number.isInteger(pointer) && pointer > 0);
 
-  const generated = engine.talqerin_generate_fibonacci_shell(count, 0x59415251, 2.8);
+  const generated = engine.talqerin_generate_fibonacci_shell(count, 0x54414c51, 2.8);
   assert.equal(generated, count);
   const first = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
 
-  assert.equal(engine.talqerin_generate_fibonacci_shell(count, 0x59415251, 2.8), count);
+  assert.equal(engine.talqerin_generate_fibonacci_shell(count, 0x54414c51, 2.8), count);
   const second = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
   assert.deepEqual(second, first);
   assert.ok(first.every(Number.isFinite));
 
-  const changedSeed = engine.talqerin_generate_fibonacci_shell(count, 0x59415252, 2.8);
+  const changedSeed = engine.talqerin_generate_fibonacci_shell(count, 0x54414c52, 2.8);
   assert.equal(changedSeed, count);
   const third = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
   assert.notDeepEqual(third, first);
@@ -104,6 +104,6 @@ test("offline worker ignores non-GET and cross-origin requests", async () => {
   const worker = await readDist("sw.js");
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
-  assert.match(worker, /talqerin-static-v6/);
+  assert.match(worker, /talqerin-static-v7/);
   assert.ok(worker.includes("talqerin_core.wasm"));
 });
