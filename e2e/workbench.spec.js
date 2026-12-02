@@ -99,14 +99,15 @@ test("REA Evidence JSON import stores only sanitized observation metadata", asyn
 
   await expect(page.locator(".workbench-status")).toContainText("REA Evidence xavfsiz summary sifatida import qilindi");
   await expect(page.locator(".cm-content").first()).toContainText("REA Evidence summary");
-  const saved = await page.evaluate(() => localStorage.getItem("talqerin-lab-v1:001"));
-  expect(saved).toContain("Authorized test dashboard");
-  expect(saved).toContain("https://example.test/dashboard");
-  expect(saved).not.toContain("private=token");
-  expect(saved).not.toContain("RAW DOM SECRET");
-  expect(saved).not.toContain("RAW SCRIPT SHOULD NOT PERSIST");
-  expect(saved).not.toContain("RAW NETWORK BODY");
-  expect(saved).not.toContain("RAW CONSOLE");
+  const saved = await expect.poll(() => page.evaluate(() => localStorage.getItem("talqerin-lab-v1:001"))).toBeTruthy(); 
+  const serialized = await page.evaluate(() => localStorage.getItem("talqerin-lab-v1:001"));
+  expect(serialized).toContain("Authorized test dashboard");
+  expect(serialized).toContain("https://example.test/dashboard");
+  expect(serialized).not.toContain("private=token");
+  expect(serialized).not.toContain("RAW DOM SECRET");
+  expect(serialized).not.toContain("RAW SCRIPT SHOULD NOT PERSIST");
+  expect(serialized).not.toContain("RAW NETWORK BODY");
+  expect(serialized).not.toContain("RAW CONSOLE");
 });
 
 test("REA script export ZIP imports verified source files without executing them in Preview", async ({ page }) => {
