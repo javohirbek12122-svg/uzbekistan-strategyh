@@ -114,3 +114,5 @@
 .workbench-rea-note a { color:#bddc8e; font:8px var(--mono); text-decoration:none; }
 .workbench-rea-note a:hover { color:var(--acid); }
 .workbench-loading { display:grid; place-items:center; min-height:55vh; color:var(--acid); font:10px var(--mono); letter-spacing:.14em; }
+
+.workbench-editor-loading { display:grid; place-items:center; height:520px; color:var(--acid); background:#0b0f09; font:9px var(--mono); letter-spacing:.14em; }
