@@ -96,6 +96,7 @@ export default function HeroScene() {
     let renderer;
     let legacyThree = null;
     let rafId = 0;
+    let lastFrameTime = 0;
     let resizeObserver;
     let intersectionObserver;
     let disposed = false;
@@ -104,9 +105,28 @@ export default function HeroScene() {
     let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isMobile = window.matchMedia("(max-width: 700px)").matches;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const deviceMemory = Number(navigator.deviceMemory || 0);
+    const coreCount = Number(navigator.hardwareConcurrency || 0);
+    const lowPower = reducedMotion ||
+      connection?.saveData === true ||
+      connection?.effectiveType === "2g" ||
+      (deviceMemory > 0 && deviceMemory <= 4) ||
+      (coreCount > 0 && coreCount <= 4);
+
+    // Prefer a stable frame rate over maximum detail on constrained hardware.
+    const graphicsProfile = {
+      pixelRatioCap: lowPower ? (isMobile ? 0.9 : 1.15) : (isMobile ? 1.1 : 1.55),
+      particleCount: lowPower ? 160 : (isMobile ? 320 : 720),
+      sphereSegments: lowPower ? 64 : (isMobile ? 80 : 112),
+      wireframeDetail: lowPower ? 2 : 3,
+      ringSegments: lowPower ? 120 : (isMobile ? 160 : 220),
+      maxFps: lowPower ? 30 : 60
+    };
     const pixelRatio = () => Math.min(
       window.devicePixelRatio || 1,
-      window.matchMedia("(max-width: 700px)").matches ? 1.1 : 1.55
+      graphicsProfile.pixelRatioCap
     );
 
     const scene = new THREE.Scene();
@@ -125,13 +145,17 @@ export default function HeroScene() {
     const shaderMaterial = createNodeMaterial(pointerUniform);
 
     const sphere = new THREE.Mesh(
-      new THREE.SphereGeometry(1.12, 112, 112),
+      new THREE.SphereGeometry(
+        1.12,
+        graphicsProfile.sphereSegments,
+        graphicsProfile.sphereSegments
+      ),
       shaderMaterial
     );
     core.add(sphere);
 
     const wireSphere = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.18, 3),
+      new THREE.IcosahedronGeometry(1.18, graphicsProfile.wireframeDetail),
       new THREE.MeshBasicMaterial({
         color: 0xd4ff4d,
         wireframe: true,
@@ -149,7 +173,7 @@ export default function HeroScene() {
 
     const rings = ringSpecs.map((spec) => {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(spec.radius, spec.tube, 5, 220),
+        new THREE.TorusGeometry(spec.radius, spec.tube, 5, graphicsProfile.ringSegments),
         new THREE.MeshBasicMaterial({
           color: spec.color,
           transparent: true,
@@ -162,8 +186,7 @@ export default function HeroScene() {
       return ring;
     });
 
-    const isMobile = window.matchMedia("(max-width: 700px)").matches;
-    const particleCount = isMobile ? 320 : 720;
+    const particleCount = graphicsProfile.particleCount;
     const particlePositions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i += 1) {
       const index = i * 3;
@@ -206,6 +229,27 @@ export default function HeroScene() {
 
     const canAnimate = () => !disposed && inView && pageVisible;
 
+    function useCssFallback(error) {
+      console.warn("NOVA GPU rendering stopped; switching to the CSS artwork.", error);
+      stopLoop();
+      host.classList.add("scene-webgl-unavailable");
+      host.dataset.renderer = "css";
+      renderer?.domElement?.remove();
+      renderer?.dispose();
+      renderer = null;
+    }
+
+    function renderSafely() {
+      if (disposed || !renderer) return false;
+      try {
+        renderer.render(scene, camera);
+        return true;
+      } catch (error) {
+        useCssFallback(error);
+        return false;
+      }
+    }
+
     const resize = () => {
       const width = host.clientWidth;
       const height = host.clientHeight;
@@ -217,8 +261,15 @@ export default function HeroScene() {
       if (reducedMotion) renderOnce();
     };
 
-    const renderFrame = () => {
+    const renderFrame = (timestamp = 0) => {
       if (!canAnimate() || !renderer) return;
+
+      const frameInterval = 1000 / graphicsProfile.maxFps;
+      if (lastFrameTime && timestamp - lastFrameTime < frameInterval) {
+        rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+      lastFrameTime = timestamp;
 
       const elapsed = clock.getElapsedTime();
       const motionScale = reducedMotion ? 0 : 1;
@@ -237,7 +288,7 @@ export default function HeroScene() {
       particles.rotation.y = elapsed * 0.012 * motionScale;
       particles.rotation.x = Math.sin(elapsed * 0.11) * 0.07 * motionScale;
 
-      renderer.render(scene, camera);
+      if (!renderSafely()) return;
       if (!reducedMotion) rafId = requestAnimationFrame(renderFrame);
     };
 
@@ -245,15 +296,16 @@ export default function HeroScene() {
       if (disposed || !renderer) return;
       smoothPointer.copy(pointer);
       shaderMaterial.userData.pointerUniform.value.copy(pointer);
-      renderer.render(scene, camera);
+      renderSafely();
     }
 
     function startLoop() {
       if (!canAnimate() || reducedMotion || rafId) return;
       clock.start();
-      rafId = requestAnimationFrame(() => {
+      lastFrameTime = 0;
+      rafId = requestAnimationFrame((timestamp) => {
         rafId = 0;
-        renderFrame();
+        renderFrame(timestamp);
       });
     }
 
@@ -261,6 +313,11 @@ export default function HeroScene() {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
     }
+
+    const onContextLost = (event) => {
+      event.preventDefault();
+      useCssFallback(new Error("WebGL context was lost"));
+    };
 
     const onPointerMove = (event) => {
       const rect = host.getBoundingClientRect();
@@ -344,6 +401,7 @@ export default function HeroScene() {
         } catch (fallbackError) {
           console.warn("No supported GPU renderer was found; using the CSS fallback.", fallbackError);
           host.classList.add("scene-webgl-unavailable");
+          host.dataset.renderer = "css";
           return;
         }
       }
@@ -355,6 +413,8 @@ export default function HeroScene() {
 
       renderer.domElement.setAttribute("aria-hidden", "true");
       renderer.domElement.className = "hero-canvas";
+      host.dataset.renderer = renderer.isWebGPURenderer ? "three-universal" : "legacy-webgl2";
+      renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
       host.appendChild(renderer.domElement);
 
       host.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -376,6 +436,7 @@ export default function HeroScene() {
       intersectionObserver?.disconnect();
       host.removeEventListener("pointermove", onPointerMove);
       host.removeEventListener("pointerleave", onPointerLeave);
+      renderer?.domElement?.removeEventListener("webglcontextlost", onContextLost, false);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotionQuery.removeEventListener?.("change", onMotionPreferenceChange);
 

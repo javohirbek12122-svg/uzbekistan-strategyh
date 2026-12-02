@@ -71,18 +71,35 @@ class SceneErrorBoundary extends Component {
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
+    <>
+      <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="NOVA bosh sahifa">NOVA<span>®</span></a>
-      <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
+      <nav
+        id="main-navigation"
+        className={menuOpen ? "main-nav is-open" : "main-nav"}
+        aria-label="Asosiy navigatsiya"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setMenuOpen(false);
+        }}
+      >
         <a href="#work" onClick={() => setMenuOpen(false)}>Loyihalar <sup>03</sup></a>
         <a href="#studio" onClick={() => setMenuOpen(false)}>Studio</a>
         <a href="#contact" onClick={() => setMenuOpen(false)}>Aloqa</a>
       </nav>
       <a className="header-cta" href="#contact">Loyihani boshlash <Arrow /></a>
-      <button className="menu-toggle" aria-label="Menyuni ochish" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
+      <button
+        className="menu-toggle"
+        type="button"
+        aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"}
+        aria-controls="main-navigation"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((value) => !value)}
+      >
         <span/><span/>
       </button>
     </header>
+    </>
   );
 }
 
@@ -235,16 +252,18 @@ export default function App() {
       return;
     }
 
-    const { error } = await supabase.from("nova_contact_messages").insert({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      project_type: form.project,
-      message: form.message.trim(),
-      source: "nova-web"
-    });
+    try {
+      const { error } = await supabase.from("nova_contact_messages").insert({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        project_type: form.project,
+        message: form.message.trim(),
+        source: "nova-web"
+      });
 
-    if (error) {
-      console.error("Contact form submission failed:", error);
+      if (error) throw error;
+    } catch (submissionError) {
+      console.error("Contact form submission failed:", submissionError);
       setStatus({ type: "error", text: "Xabar yuborilmadi. Birozdan keyin qayta urinib ko‘ring." });
       return;
     }
@@ -256,7 +275,7 @@ export default function App() {
   return (
     <div className="app-shell" ref={rootRef}>
       <Header />
-      <main>
+      <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
           <div className="hero-grid" aria-hidden="true"/>
           <div className="hero-copy">
@@ -321,7 +340,7 @@ export default function App() {
             <div className="contact-copy reveal"><h2>Let's make<br/><em>something</em><br/>matter.</h2><p>G‘oyangiz bormi? Keling, uni birgalikda raqamli tajribaga aylantiramiz.</p><a href="#top" className="under-link">Yuqoriga qaytish ↑</a></div>
             <form className="contact-form reveal" onSubmit={handleSubmit}>
               <label className="honeypot" aria-hidden="true">Company<input name="company" value={form.company} onChange={updateForm} tabIndex="-1" autoComplete="off"/></label>
-              <div className="form-row"><label>Ismingiz<input name="name" value={form.name} onChange={updateForm} placeholder="Ism familiya" minLength="2" maxLength="90" required/></label><label>Email<input name="email" type="email" value={form.email} onChange={updateForm} placeholder="you@example.com" maxLength="180" required/></label></div>
+              <div className="form-row"><label>Ismingiz<input name="name" value={form.name} onChange={updateForm} placeholder="Ism familiya" minLength="2" maxLength="90" required/></label><label>Email<input name="email" type="email" value={form.email} onChange={updateForm} placeholder="you@example.com" minLength="5" maxLength="180" autoComplete="email" required/></label></div>
               <label>Loyiha turi<select name="project" value={form.project} onChange={updateForm}><option>Web experience</option><option>Digital identity</option><option>Motion design</option><option>Creative development</option><option>Other</option></select></label>
               <label>G‘oyangiz<textarea name="message" value={form.message} onChange={updateForm} placeholder="Loyihangiz haqida qisqacha..." minLength="10" maxLength="3000" rows="4" required/></label>
               <div className="form-submit"><button className="button button-acid" type="submit" disabled={status.type === "loading"}>{status.type === "loading" ? "Yuborilmoqda..." : "Xabar yuborish"} <Arrow/></button><span className={`form-status ${status.type}`} role="status">{status.text}</span></div>

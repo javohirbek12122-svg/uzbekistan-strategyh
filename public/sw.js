@@ -1,4 +1,4 @@
-const CACHE_NAME = "nova-static-v2";
+const CACHE_NAME = "nova-static-v3";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,

@@ -46,3 +46,45 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify deployed HTML, assets, manifest and service worker
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node --input-type=module <<'NODE'
+          const base = new URL(process.env.SITE_URL);
+          const htmlResponse = await fetch(base);
+          if (!htmlResponse.ok) throw new Error(`Homepage returned HTTP ${htmlResponse.status}`);
+          const html = await htmlResponse.text();
+          if (!html.includes("NOVA")) throw new Error("NOVA title not present in deployed HTML");
+
+          const assetPaths = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1]);
+          if (assetPaths.length < 2) throw new Error("Expected production JavaScript and CSS assets were not found");
+
+          for (const path of assetPaths) {
+            const response = await fetch(new URL(path, base));
+            if (!response.ok) throw new Error(`Asset ${path} returned HTTP ${response.status}`);
+          }
+
+          const manifestPath = html.match(/href="([^"]+manifest\.webmanifest)"/)?.[1] ?? "manifest.webmanifest";
+          const manifestResponse = await fetch(new URL(manifestPath, base));
+          if (!manifestResponse.ok) throw new Error(`Manifest returned HTTP ${manifestResponse.status}`);
+          const manifest = await manifestResponse.json();
+          if (manifest.name !== "NOVA — Interactive Digital Studio") throw new Error("Unexpected PWA manifest");
+
+          const workerResponse = await fetch(new URL("sw.js", base));
+          if (!workerResponse.ok) throw new Error(`Service worker returned HTTP ${workerResponse.status}`);
+          const worker = await workerResponse.text();
+          if (!worker.includes("nova-static-v3")) throw new Error("Expected service worker cache version was not published");
+
+          for (const path of ["robots.txt", "sitemap.xml"]) {
+            const response = await fetch(new URL(path, base));
+            if (!response.ok) throw new Error(`${path} returned HTTP ${response.status}`);
+            const content = await response.text();
+            if (!content.includes("javohirbek12122-svg.github.io/uzbekistan-strategyh")) {
+              throw new Error(`${path} does not point to the NOVA public site`);
+            }
+          }
+
+          console.log(`NOVA production smoke test passed: ${assetPaths.length} assets, manifest, service worker, robots and sitemap.`);
+          NODE
