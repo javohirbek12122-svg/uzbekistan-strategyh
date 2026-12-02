@@ -1,10 +1,10 @@
-const CACHE_NAME = "yarqivo-static-v6";
+const CACHE_NAME = "talqerin-static-v7";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,
   new URL("manifest.webmanifest", SCOPE_URL).href,
   new URL("icon.svg", SCOPE_URL).href,
-  new URL("yarqivo_core.wasm", SCOPE_URL).href
+  new URL("talqerin_core.wasm", SCOPE_URL).href
 ];
 
 self.addEventListener("install", (event) => {
@@ -53,7 +53,7 @@ self.addEventListener("fetch", (event) => {
       } catch {
         const cached = await caches.match(shellUrl);
         return cached || new Response(
-          "YARQIVO is offline. Reconnect to the internet and try again.",
+          "TALQERIN is offline. Reconnect to the internet and try again.",
           { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
         );
       }
@@ -64,7 +64,7 @@ self.addEventListener("fetch", (event) => {
   if (requestUrl.pathname.includes("/assets/") ||
       requestUrl.pathname.endsWith("/manifest.webmanifest") ||
       requestUrl.pathname.endsWith("/icon.svg") ||
-      requestUrl.pathname.endsWith("/yarqivo_core.wasm")) {
+      requestUrl.pathname.endsWith("/talqerin_core.wasm")) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;
