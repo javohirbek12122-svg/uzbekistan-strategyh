@@ -1,11 +1,12 @@
-# NOVA® — Interactive Digital Studio
+# YARQIVO — Interactive Digital Studio
 
-NOVA is an original motion-led digital studio experience built as a progressive web application. The project is an independent implementation: it studies interaction patterns and motion craft without copying third-party source code, assets, or proprietary components.
+YARQIVO is an original motion-led digital studio experience built as a progressive web application. The project is an independent implementation: it studies interaction patterns and motion craft without copying third-party source code, assets, or proprietary components.
 
 ## Product experience
 
 - **Generative hero** — Three.js WebGPURenderer + TSL material, WebGL fallback, adaptive detail and CSS recovery.
-- **Interactive portfolio** — category filters and accessible case-study dialogs. Entries are clearly presented as NOVA Lab concept studies, not client claims.
+- **Interactive portfolio** — category filters and accessible case-study dialogs. Entries are clearly presented as YARQIVO Lab concept studies, not client claims.
+- **YARQIVO Lab** — 50 original practical/startup projects from the Yoshlar-Ishi source, each with a distinct real-world reference website and its own shareable project page.
 - **Service system** — expandable service descriptions and deliverable building blocks.
 - **Creative playground** — users can change shape, colour palette and visual density in a local interactive study.
 - **Project brief configurator** — a four-step workflow for service, outcome, scope and timeline; the result can be copied or transferred directly into the contact form.
@@ -58,9 +59,9 @@ npm run test:e2e
 
 ## Supabase and data safety
 
-The browser only writes contact submissions to `public.nova_contact_messages`. RLS is enabled; anonymous visitors have INSERT permission only and no SELECT privilege. Only a Supabase publishable key is used in browser code. Never place secret/service-role keys in frontend files.
+The browser only writes contact submissions to the existing legacy table `public.nova_contact_messages`. Its database identifier is intentionally retained to preserve the existing Supabase schema while the public brand is YARQIVO. RLS is enabled; anonymous visitors have INSERT permission only and no SELECT privilege. Only a Supabase publishable key is used in browser code. Never place secret/service-role keys in frontend files.
 
-The connected Supabase project contains other applications and tables. Their schema, functions and policies are not modified by NOVA changes.
+The connected Supabase project contains other applications and tables. Their schema, functions and policies are not modified by YARQIVO changes.
 
 ## Deployment
 
