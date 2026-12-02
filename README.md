@@ -1,6 +1,6 @@
-# YARQIVO — Interactive Digital Studio
+# YARQIVO — Adaptive Digital Platform
 
-YARQIVO is an original motion-led digital studio experience built as a progressive web application. The project is an independent implementation: it studies interaction patterns and motion craft without copying third-party source code, assets, or proprietary components.
+YARQIVO is a modular adaptive digital platform presented through a focused public studio experience and a practical project library. The project is an independent implementation: it studies interaction patterns and motion craft without copying third-party source code, assets, or proprietary components.
 
 ## Product experience
 
