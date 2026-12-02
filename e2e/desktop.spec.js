@@ -13,7 +13,7 @@ test("desktop landing page hydrates and renders the hero", async ({ page }) => {
   await page.waitForFunction(() => {
     const scene = document.querySelector(".hero-scene");
     return Boolean(scene && (scene.dataset.renderer || scene.classList.contains("scene-webgl-unavailable")));
-  }, { timeout: 20_000 });
+  }, null, { timeout: 20_000 });
 
   expect(pageErrors).toEqual([]);
 });
