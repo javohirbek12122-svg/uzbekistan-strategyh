@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("desktop landing page hydrates and renders the YARQIVO experience", async ({ page }) => {
+test("desktop landing page hydrates and renders the TALQERIN experience", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto("/");
-  await expect(page).toHaveTitle(/YARQIVO/);
+  await expect(page).toHaveTitle(/TALQERIN/);
   await expect(page.locator(".hero-title")).toBeVisible();
   await expect(page.locator(".hero-description")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
@@ -72,7 +72,7 @@ test("brief builder carries the selected service into the contact form", async (
 
   await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
   await expect(page.locator('select[name="project"]')).toHaveValue("Motion systems");
-  await expect(page.locator('textarea[name="message"]')).toHaveValue(/YARQIVO — LOYIHA BRIEFI/);
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/TALQERIN — LOYIHA BRIEFI/);
   await expect(page.locator('textarea[name="message"]')).toHaveValue(/3D \/ motion/);
 });
 
