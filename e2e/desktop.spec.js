@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("desktop landing page hydrates and renders the hero", async ({ page }) => {
+test("desktop landing page hydrates and renders the NOVA experience", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
@@ -8,7 +8,9 @@ test("desktop landing page hydrates and renders the hero", async ({ page }) => {
   await expect(page.locator(".hero-title")).toBeVisible();
   await expect(page.locator(".hero-description")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Loyihani boshlash" })).toHaveAttribute("href", "#contact");
+  await expect(page.getByRole("link", { name: "Brief yaratish" })).toHaveAttribute("href", "#brief");
+  await expect(page.locator("#services .service-row")).toHaveCount(4);
+  await expect(page.locator("#work .project-card")).toHaveCount(4);
 
   await page.waitForFunction(() => {
     const scene = document.querySelector(".hero-scene");
@@ -25,4 +27,70 @@ test("keyboard users can skip to the main content", async ({ page }) => {
   await expect(skipLink).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main-content$/);
+});
+
+test("portfolio filters projects and opens an accessible detail dialog", async ({ page }) => {
+  await page.goto("/#work");
+  await page.getByRole("button", { name: "Motion", exact: true }).click();
+  await expect(page.locator("#work .project-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Flux loyihasi tafsilotlari" }).click();
+
+  const dialog = page.locator(".project-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Flux" })).toBeVisible();
+  await expect(dialog).toContainText("Velocity-driven motion");
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+});
+
+test("brief builder carries the selected service into the contact form", async ({ page }) => {
+  await page.goto("/#brief");
+  await page.getByRole("button", { name: /Motion systems/ }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+
+  await page.getByRole("button", { name: /Mavjud platformani takomillashtirish/ }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+
+  await page.locator(".scope-option").filter({ hasText: "3D / motion" }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+
+  await page.getByRole("button", { name: /3\+ oy/ }).click();
+  await page.getByRole("button", { name: /BRIEF’NI KO‘RISH/ }).click();
+  await expect(page.getByTestId("brief-result")).toContainText("Motion systems");
+  await expect(page.getByTestId("brief-result")).toContainText("3+ oy");
+
+  await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
+  await expect(page.locator('select[name="project"]')).toHaveValue("Motion systems");
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/NOVA — LOYIHA BRIEFI/);
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/3D \/ motion/);
+});
+
+test("playground controls change and reset the visual parameters", async ({ page }) => {
+  await page.goto("/#lab");
+  const stage = page.locator(".playground-stage");
+
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  await expect(stage).toHaveClass(/is-grid/);
+  await page.getByRole("button", { name: "Ultraviolet rangini tanlash" }).click();
+  await expect(page.locator(".stage-core")).toHaveCSS("border-top-color", "rgb(185, 163, 255)");
+  await page.locator("#density-range").focus();
+  await page.keyboard.press("End");
+  await expect(page.locator(".stage-readout")).toContainText("FIELD / 05");
+
+  await page.getByRole("button", { name: "Parametrlarni tiklash" }).click();
+  await expect(stage).toHaveClass(/is-orbit/);
+  await expect(page.locator("#density-range")).toHaveValue("3");
+});
+
+test("service details and FAQ answers expand on demand", async ({ page }) => {
+  await page.goto("/");
+  const service = page.locator(".service-row").first();
+  await service.locator("summary").click();
+  await expect(service).toHaveAttribute("open", "");
+  await expect(service).toContainText("Art direction");
+
+  const faq = page.locator(".faq-item").nth(1);
+  await faq.locator("summary").click();
+  await expect(faq).toHaveAttribute("open", "");
+  await expect(faq).toContainText("Brief-konstruktor");
 });
