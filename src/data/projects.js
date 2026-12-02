@@ -133,7 +133,7 @@ const referenceSites = {
     "url": "https://www.theforage.com/",
     "kind": "Virtual kasbiy simulyatsiyalar",
     "summary": "Turli kasblardagi vazifalarni virtual simulyatsiyalar orqali o‘rganish uchun platforma.",
-    "availabilityNote": "Tashqi platformaning yosh, hudud va ro‘yxatdan o‘tish talablarini alohida tekshiring; bu YARQIVO orqali ishga joylashish va’dasi emas."
+    "availabilityNote": "Tashqi platformaning yosh, hudud va ro‘yxatdan o‘tish talablarini alohida tekshiring; bu TALQERIN orqali ishga joylashish va’dasi emas."
   },
   "010": {
     "name": "Trello",
@@ -259,7 +259,7 @@ const referenceSites = {
       "url": "https://www.sportwey.com/",
       "kind": "Turnir va liga natijalari boshqaruvi",
       "summary": "Sport turnirlarida jamoalar, o‘yin jadvali, natijalar, ochkolar va reytinglarni boshqarish platformasi.",
-      "availabilityNote": "Bu sport tashkilotchilari uchun boshqaruv xizmati; YARQIVO faqat o‘rganish uchun tashqi misolni ko‘rsatadi."
+      "availabilityNote": "Bu sport tashkilotchilari uchun boshqaruv xizmati; TALQERIN faqat o‘rganish uchun tashqi misolni ko‘rsatadi."
   },
   "024": {
     "name": "Zerethon Random Group Generator",
