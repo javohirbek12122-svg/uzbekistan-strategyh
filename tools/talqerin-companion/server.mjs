@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { constants as fsConstants, existsSync } from "node:fs";
 import {
-  access, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile,
+  access, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile,
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -341,6 +341,9 @@ async function startBrowser() {
         browserSession = null;
         latestTargets = new Map();
       }
+      setTimeout(() => {
+        void rm(profileDirectory, { recursive: true, force: true }).catch(() => {});
+      }, 1500).unref();
     });
     return { endpoint, browser: browserName };
   } catch (error) {
@@ -373,7 +376,8 @@ async function stopBrowser() {
   } else {
     current.child.kill();
   }
-  return { stopped: true, message: "Companion ochgan Chrome jarayoni yopildi. Profil papkasi hozircha saqlanadi." };
+  await rm(current.profileDirectory, { recursive: true, force: true }).catch(() => {});
+  return { stopped: true, message: "Companion ochgan Chrome oynasi va vaqtinchalik profil yopildi." };
 }
 
 async function readSafeExportFiles(exportDirectory) {
@@ -538,6 +542,16 @@ async function createCaptureArtifacts(body) {
 }
 
 async function pruneArtifacts() {
+  const onDisk = await readdir(ARTIFACTS, { withFileTypes: true }).catch(() => []);
+  for (const entry of onDisk) {
+    if (!entry.isDirectory()) continue;
+    const directory = path.join(ARTIFACTS, entry.name);
+    const info = await stat(directory).catch(() => null);
+    if (info && Date.now() - info.mtimeMs > 24 * 60 * 60 * 1000) {
+      await rm(directory, { recursive: true, force: true }).catch(() => {});
+      artifactIndex.delete(entry.name);
+    }
+  }
   const entries = [...artifactIndex.entries()].sort((a, b) => b[1].createdAt - a[1].createdAt);
   for (const [id, record] of entries.slice(ARTIFACT_RETENTION)) {
     artifactIndex.delete(id);
@@ -653,6 +667,7 @@ async function main() {
 
   await mkdir(PROFILES, { recursive: true });
   await mkdir(ARTIFACTS, { recursive: true });
+  await pruneArtifacts();
   server = http.createServer((request, response) => {
     void handleRequest(request, response).catch(() => sendError(response, 500, "Local Companion ichki xatosi."));
   });
