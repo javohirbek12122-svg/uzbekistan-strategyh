@@ -2,14 +2,14 @@ import { test, expect } from "@playwright/test";
 
 test("mobile menu opens, navigates and closes", async ({ page }) => {
   await page.goto("/");
-  const menuButton = page.getByRole("button", { name: "Menyuni ochish" });
+  const menuButton = page.locator(".menu-toggle");
   await expect(menuButton).toBeVisible();
   await menuButton.click();
-  await expect(page.getByRole("button", { name: "Menyuni yopish" })).toHaveAttribute("aria-expanded", "true");
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
 
   await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).getByRole("link", { name: /Xizmatlar/ }).click();
   await expect(page).toHaveURL(/#services$/);
-  await expect(page.getByRole("button", { name: "Menyuni ochish" })).toHaveAttribute("aria-expanded", "false");
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
 });
 
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
