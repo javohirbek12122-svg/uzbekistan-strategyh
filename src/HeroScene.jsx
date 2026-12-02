@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three/webgpu";
+import { generateFibonacciShell } from "./engine/fibonacci";
+import { generateParticleField } from "./engine/particleField";
 import {
   abs,
   color,
@@ -187,16 +189,15 @@ export default function HeroScene() {
     });
 
     const particleCount = graphicsProfile.particleCount;
-    const particlePositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i += 1) {
-      const index = i * 3;
-      const radius = 2.0 + Math.random() * 1.6;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      particlePositions[index] = radius * Math.sin(phi) * Math.cos(theta);
-      particlePositions[index + 1] = radius * Math.sin(phi) * Math.sin(theta);
-      particlePositions[index + 2] = radius * Math.cos(phi);
-    }
+    const particleSeed = 0x4e4f5641;
+    const particleRadius = 2.8;
+    // Paint a deterministic TypeScript baseline immediately; the worker then
+    // upgrades it with the identical Rust/WASM kernel when available.
+    const particlePositions = generateFibonacciShell(
+      particleCount,
+      particleSeed,
+      particleRadius
+    );
 
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute(
@@ -228,6 +229,30 @@ export default function HeroScene() {
     const clock = new THREE.Clock();
 
     const canAnimate = () => !disposed && inView && pageVisible;
+
+    async function upgradeParticleDistribution() {
+      host.dataset.computeStatus = "running";
+      try {
+        const result = await generateParticleField(
+          particleCount,
+          particleSeed,
+          particleRadius
+        );
+        if (disposed) return;
+
+        particlePositions.set(result.positions);
+        particleGeometry.attributes.position.needsUpdate = true;
+        host.dataset.computeStatus = "ready";
+        host.dataset.computeBackend = result.backend;
+        host.dataset.computePoints = String(result.count);
+        host.dataset.computeMs = result.computeMs.toFixed(3);
+        host.dataset.computeRoundTripMs = result.roundTripMs.toFixed(3);
+      } catch (error) {
+        host.dataset.computeStatus = "fallback";
+        host.dataset.computeBackend = "typescript-main";
+        console.warn("NOVA compute engine used its deterministic fallback.", error);
+      }
+    }
 
     function useCssFallback(error) {
       console.warn("NOVA GPU rendering stopped; switching to the CSS artwork.", error);
@@ -424,6 +449,7 @@ export default function HeroScene() {
 
       setupObservers();
       renderOnce();
+      void upgradeParticleDistribution();
       if (!reducedMotion) startLoop();
     };
 
