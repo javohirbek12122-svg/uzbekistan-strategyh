@@ -102,7 +102,7 @@ form?.addEventListener("submit", (event) => {
   event.preventDefault();
   const value = input?.value?.trim() || "";
   result.textContent = value
-    ? `Sinov bajarildi: “${value}”. Endi loyihaning haqiqiy algoritmini yarating.`
+    ? "Sinov bajarildi: “" + value + "”. Endi loyihaning haqiqiy algoritmini yarating."
     : "Avval sinov qiymatini kiriting.";
 });
 `,
