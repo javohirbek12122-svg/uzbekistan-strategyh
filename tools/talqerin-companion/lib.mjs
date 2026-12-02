@@ -131,32 +131,50 @@ export function makeSafeExportManifest(rawManifest) {
     throw new Error("REA export manifest.json formati noto‘g‘ri.");
   }
 
-  const scripts = root.scripts.map((item) => {
+  let excludedSourceRecords = 0;
+  const scripts = root.scripts.flatMap((item) => {
     const record = asObject(item) || {};
     const content = asObject(record.content) || {};
     const source = asObject(record.source) || {};
     const state = content.state === "exported" || content.state === "unavailable" ? content.state : "unavailable";
     const url = sanitizeWebUrl(record.url || "");
-    const sourceRecord = {
-      kind: source.kind === "scenario-response" ? "scenario-response" : "page-script",
-      ...(source.kind === "scenario-response"
-        ? {
-            transaction_id: String(source.transaction_id || "").slice(0, 120),
-            request_sequence: Number.isSafeInteger(source.request_sequence) ? source.request_sequence : 1,
-            response_sequence: Number.isSafeInteger(source.response_sequence) ? source.response_sequence : null,
-            status: Number.isFinite(source.status) ? source.status : null,
-          }
-        : {
-            script_key: String(source.script_key || "").slice(0, 140),
-            frame_id: typeof source.frame_id === "string" ? source.frame_id.slice(0, 140) : null,
-            is_module: typeof source.is_module === "boolean" ? source.is_module : null,
-            language: typeof source.language === "string" ? source.language.slice(0, 50) : null,
-            source_map_url: sanitizeWebUrl(source.source_map_url || "") || null,
-          }),
-    };
+
+    let sourceRecord;
+    if (source.kind === "scenario-response") {
+      const transactionId = typeof source.transaction_id === "string" ? source.transaction_id.slice(0, 120) : "";
+      const requestSequence = source.request_sequence;
+      if (!transactionId || !Number.isSafeInteger(requestSequence) || requestSequence < 1) {
+        excludedSourceRecords += 1;
+        return [];
+      }
+      sourceRecord = {
+        kind: "scenario-response",
+        transaction_id: transactionId,
+        request_sequence: requestSequence,
+        response_sequence: Number.isSafeInteger(source.response_sequence) ? source.response_sequence : null,
+        status: Number.isFinite(source.status) ? source.status : null,
+      };
+    } else if (source.kind === "page-script") {
+      const scriptKey = typeof source.script_key === "string" ? source.script_key.slice(0, 140) : "";
+      if (!/^scr_[a-f0-9]{64}(?:_[0-9]+)?$/i.test(scriptKey)) {
+        excludedSourceRecords += 1;
+        return [];
+      }
+      sourceRecord = {
+        kind: "page-script",
+        script_key: scriptKey,
+        frame_id: typeof source.frame_id === "string" ? source.frame_id.slice(0, 140) : null,
+        is_module: typeof source.is_module === "boolean" ? source.is_module : null,
+        language: typeof source.language === "string" ? source.language.slice(0, 50) : null,
+        source_map_url: sanitizeWebUrl(source.source_map_url || "") || null,
+      };
+    } else {
+      excludedSourceRecords += 1;
+      return [];
+    }
 
     if (state === "unavailable") {
-      return {
+      return [{
         source: sourceRecord,
         url,
         content: {
@@ -164,12 +182,12 @@ export function makeSafeExportManifest(rawManifest) {
           reason: String(content.reason || "source_unavailable").slice(0, 120),
           message: String(content.message || "REA did not retain this source.").slice(0, 240),
         },
-      };
+      }];
     }
 
     const relativePath = String(content.relative_path || "");
     if (!isSafeReaPath(relativePath)) {
-      return {
+      return [{
         source: sourceRecord,
         url,
         content: {
@@ -177,13 +195,13 @@ export function makeSafeExportManifest(rawManifest) {
           reason: "unsafe_export_path",
           message: "Source path was excluded by TALQERIN Local Companion safety checks.",
         },
-      };
+      }];
     }
 
     const digest = safeDigest(content.sha256);
     const byteCount = Number.isSafeInteger(content.bytes) && content.bytes >= 0 ? content.bytes : null;
     if (!digest || byteCount === null) {
-      return {
+      return [{
         source: sourceRecord,
         url,
         content: {
@@ -191,7 +209,7 @@ export function makeSafeExportManifest(rawManifest) {
           reason: "missing_integrity_metadata",
           message: "Source did not include a valid SHA-256 digest and byte count.",
         },
-      };
+      }];
     }
 
     const representation = [
@@ -199,22 +217,19 @@ export function makeSafeExportManifest(rawManifest) {
       "playwright-response-body-bytes",
       "browser-decoded-response-bytes",
     ].includes(content.representation) ? content.representation : null;
-    const sourceIdentityValid = sourceRecord.kind === "page-script"
-      ? /^scr_[a-f0-9]{64}(?:_[0-9]+)?$/i.test(sourceRecord.script_key)
-      : Boolean(sourceRecord.transaction_id && Number.isSafeInteger(source.request_sequence) && source.request_sequence > 0);
-    if (!representation || !sourceIdentityValid) {
-      return {
+    if (!representation) {
+      return [{
         source: sourceRecord,
         url,
         content: {
           state: "unavailable",
-          reason: "incomplete_source_metadata",
-          message: "Source identity or representation metadata is incomplete.",
+          reason: "unsupported_representation",
+          message: "Source representation is not supported by the Companion.",
         },
-      };
+      }];
     }
 
-    return {
+    return [{
       source: sourceRecord,
       url,
       content: {
@@ -228,7 +243,7 @@ export function makeSafeExportManifest(rawManifest) {
         redacted: typeof content.redacted === "boolean" ? content.redacted : null,
         representation,
       },
-    };
+    }];
   });
 
   const rawCompleteness = asObject(root.capture_completeness) || {};
@@ -257,9 +272,14 @@ export function makeSafeExportManifest(rawManifest) {
       ? { input_path: "files", format: "directory" }
       : null,
     scripts,
-    limitations: Array.isArray(root.limitations)
-      ? root.limitations.filter((item) => typeof item === "string").slice(0, 40).map((item) => item.slice(0, 260))
-      : [],
+    limitations: [
+      ...(Array.isArray(root.limitations)
+        ? root.limitations.filter((item) => typeof item === "string").slice(0, 38).map((item) => item.slice(0, 260))
+        : []),
+      ...(excludedSourceRecords > 0
+        ? [excludedSourceRecords + " REA source manifest entr(y/ies) were omitted because their source identity was missing or invalid."]
+        : []),
+    ],
   };
 }
 
