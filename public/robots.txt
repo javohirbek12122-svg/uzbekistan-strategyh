@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://javohirbek12122-svg.github.io/uzbekistan-strategyh/sitemap.xml
