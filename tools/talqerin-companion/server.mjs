@@ -84,7 +84,9 @@ async function findReaInstall() {
       const repository = typeof packageInfo.repository === "string"
         ? packageInfo.repository
         : packageInfo.repository?.url;
-      if (typeof repository !== "string" || !/^git\\+https:\\/\\/github\\.com\\/morluto\\/rea(?:\\.git)?$/i.test(repository)) continue;
+      if (typeof repository !== "string") continue;
+      const canonicalRepository = repository.replace(/^git\\+/, "").replace(/\\.git$/i, "").replace(/\\/$/, "").toLowerCase();
+      if (canonicalRepository !== "https://github.com/morluto/rea") continue;
       const version = String(packageInfo.version || "");
       const major = Number(version.split(".")[0]);
       if (!Number.isFinite(major) || major < 7) continue;
@@ -155,6 +157,12 @@ function checkOrigin(request, required = false) {
 
 function checkApiRequest(request) {
   if (!checkHost(request) || !checkOrigin(request, true)) return false;
+  if (request.headers["sec-fetch-site"] && request.headers["sec-fetch-site"] !== "same-origin") return false;
+  return constantTimeToken(request.headers["x-talqerin-token"]);
+}
+
+function checkDownloadRequest(request) {
+  if (!checkHost(request) || !checkOrigin(request, false)) return false;
   if (request.headers["sec-fetch-site"] && request.headers["sec-fetch-site"] !== "same-origin") return false;
   return constantTimeToken(request.headers["x-talqerin-token"]);
 }
@@ -617,7 +625,10 @@ async function handleRequest(request, response) {
     return serveStatic(response, "app.js", "text/javascript; charset=utf-8");
   }
   if (request.method === "GET" && pathname === "/api/bootstrap") {
-    if (!checkOrigin(request, true)) return sendError(response, 403, "Origin rad etildi.");
+    if (!checkHost(request) || !checkOrigin(request, false)) return sendError(response, 403, "Origin rad etildi.");
+    if (request.headers["sec-fetch-site"] && request.headers["sec-fetch-site"] !== "same-origin") {
+      return sendError(response, 403, "Cross-site request rad etildi.");
+    }
     const install = await findReaInstall();
     reaInstall = install;
     return sendJson(response, 200, {
