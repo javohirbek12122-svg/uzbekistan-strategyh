@@ -70,7 +70,7 @@ test("playground controls change and reset the visual parameters", async ({ page
   const stage = page.locator(".playground-stage");
 
   await page.getByRole("button", { name: "Grid", exact: true }).click();
-  await expect(stage).toHaveClass(/stage-grid/);
+  await expect(stage).toHaveClass(/is-grid/);
   await page.getByRole("button", { name: "Ultraviolet rangini tanlash" }).click();
   await expect(page.locator(".stage-core")).toHaveCSS("border-top-color", "rgb(185, 163, 255)");
   await page.locator("#density-range").focus();
@@ -78,7 +78,7 @@ test("playground controls change and reset the visual parameters", async ({ page
   await expect(page.locator(".stage-readout")).toContainText("FIELD / 05");
 
   await page.getByRole("button", { name: "Parametrlarni tiklash" }).click();
-  await expect(stage).toHaveClass(/stage-orbit/);
+  await expect(stage).toHaveClass(/is-orbit/);
   await expect(page.locator("#density-range")).toHaveValue("3");
 });
 
