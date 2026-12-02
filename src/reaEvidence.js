@@ -200,7 +200,7 @@ export function summarizeReaCapture(raw) {
 export async function importReaScriptExportZip(file, existingFiles) {
   if (!file || file.size > 2_000_000) throw new Error("REA export ZIP 2 MB dan oshmasin.");
   const { default: JSZip } = await import("jszip");
-  const zip = await JSZip.loadAsync(file, { checkCRC32: true });
+  const zip = await JSZip.loadAsync(file, { checkCRC32: false });
   const entries = Object.values(zip.files).filter((entry) => !entry.dir);
   if (!entries.length || entries.length > 1200) throw new Error("REA ZIP ichidagi fayllar soni me’yordan oshdi.");
 
