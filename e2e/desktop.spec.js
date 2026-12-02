@@ -5,6 +5,7 @@ test("desktop landing page hydrates and renders the YARQIVO experience", async (
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto("/");
+  await expect(page).toHaveTitle(/YARQIVO/);
   await expect(page.locator(".hero-title")).toBeVisible();
   await expect(page.locator(".hero-description")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
