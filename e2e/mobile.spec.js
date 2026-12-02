@@ -23,13 +23,13 @@ test("mobile layout has no horizontal page overflow", async ({ page }) => {
 
 test("mobile brief builder can be completed and moved to the contact form", async ({ page }) => {
   await page.goto("/#brief");
-  await page.getByRole("button", { name: "Digital identity", exact: true }).click();
+  await page.getByRole("button", { name: /Digital identity/ }).click();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
-  await page.getByRole("button", { name: "Brendni yangilash" }).click();
+  await page.getByRole("button", { name: /Brendni yangilash/ }).click();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
-  await page.getByLabel("Visual design").check();
+  await page.locator(".scope-option").filter({ hasText: "Visual design" }).click();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
-  await page.getByRole("button", { name: "Muddat moslashuvchan" }).click();
+  await page.getByRole("button", { name: /Muddat moslashuvchan/ }).click();
   await page.getByRole("button", { name: /BRIEF’NI KO‘RISH/ }).click();
   await expect(page.getByTestId("brief-result")).toContainText("Digital identity");
   await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
