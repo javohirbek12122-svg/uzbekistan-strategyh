@@ -5,6 +5,26 @@ const BLOCKED_SEGMENTS = new Set(["node_modules", ".git", "dist", "build", "cove
 const DIGEST_PATTERN = /^[a-f0-9]{64}$/i;
 const EVIDENCE_ID_PATTERN = /^ev_[a-f0-9]{64}$/i;
 
+export function isOfficialReaRepository(value) {
+  if (typeof value !== "string") return false;
+  let candidate = value.trim().toLowerCase();
+  if (candidate.startsWith("git+")) candidate = candidate.slice(4);
+  if (candidate.endsWith(".git")) candidate = candidate.slice(0, -4);
+  if (candidate.endsWith("/")) candidate = candidate.slice(0, -1);
+  return candidate === "https://github.com/morluto/rea";
+}
+
+export function isSupportedNodeVersion(value) {
+  if (typeof value !== "string") return false;
+  const parts = value.split(".").map(Number);
+  if (parts.length !== 3 || parts.some((part) => !Number.isSafeInteger(part) || part < 0)) return false;
+  const [major, minor, patch] = parts;
+  if (major === 22) return minor > 23 || (minor === 23 && patch >= 4);
+  if (major === 24) return minor > 22 || (minor === 22 && patch >= 1);
+  if (major === 26) return minor > 12 || (minor === 12 && patch >= 1);
+  return major > 26;
+}
+
 export function sanitizeWebUrl(value) {
   if (typeof value !== "string" || value.length > 4096) return "";
   try {
