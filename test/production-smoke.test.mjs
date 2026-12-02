@@ -29,7 +29,7 @@ test("production HTML contains a valid YARQIVO entry point", async () => {
 
 test("PWA manifest and icon are emitted", async () => {
   const manifest = JSON.parse(await readDist("manifest.webmanifest"));
-  assert.equal(manifest.name, "YARQIVO — Interactive Digital Studio");
+  assert.equal(manifest.name, "YARQIVO — Adaptive Digital Platform");
   assert.equal(manifest.display, "standalone");
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
   await access(new URL("icon.svg", distUrl));
