@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("YARQIVO Lab project library preserves all 50 original projects and uses unique reference hosts", async ({ page }) => {
+test("TALQERIN Lab project library preserves all 50 original projects and uses unique reference hosts", async ({ page }) => {
   await page.goto("/#projects");
   const section = page.locator("#projects");
   await expect(section).toBeVisible();
@@ -25,7 +25,7 @@ test("each project opens on its own shareable page with its original brief and r
   await expect(page.locator(".project-reference-brand")).toContainText("Crossword Labs");
   await expect(page.locator(".project-reference-link")).toHaveAttribute("href", "https://crosswordlabs.com/");
 
-  await page.getByRole("link", { name: /YARQIVO LAB’GA QAYTISH/ }).click();
+  await page.getByRole("link", { name: /TALQERIN LAB’GA QAYTISH/ }).click();
   await expect(page).toHaveURL(/#projects$/);
   await expect(page.locator("#projects .project-card")).toHaveCount(50);
 });
