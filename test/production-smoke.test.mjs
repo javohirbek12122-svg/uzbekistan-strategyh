@@ -105,5 +105,5 @@ test("offline worker ignores non-GET and cross-origin requests", async () => {
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
   assert.match(worker, /nova-static-v5/);
-  assert.match(worker, /nova_core\\.wasm/);
+  assert.ok(worker.includes("nova_core.wasm"));
 });
