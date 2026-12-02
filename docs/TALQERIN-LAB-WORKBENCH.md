@@ -6,7 +6,7 @@ TALQERIN LAB har bir PROJECT 001–050 uchun mustaqil ish maydonini beradi. Maqs
 
 1. **PROJECT sahifasi** — asl topshiriq, qabul mezonlari va reference platformani ko‘ring.
 2. **Open Workbench** — `#studio/001` … `#studio/050` route orqali mustaqil editor sahifasini oching.
-3. **Reference** — tegishli tashqi saytni yangi oynada yoki, sayt ruxsat bersa, ichki iframe’da oching.
+3. **Reference** — tegishli tashqi saytni yangi oynada yoki, sayt ruxsat bersa, ichki iframe’da oching. Lokal REA capture va script export’ni Evidence Bridge panelidan import qiling.
 4. **Inspect site** — login talab qiladigan server funksiyasi reference HTML metadata va same-origin JavaScript/CSS URL inventarini yig‘adi.
 5. **Edit** — CodeMirror 6 orqali o‘z fayllaringizni tahrirlang, fayllar qo‘shing yoki olib tashlang.
 6. **Run Preview** — izolyatsiyalangan iframe’da HTML/CSS/classic JavaScript prototipini tekshiring.
@@ -91,7 +91,7 @@ Secret sozlanmagan bo‘lsa, AI endpoint `AI_PROVIDER_NOT_CONFIGURED` bilan 503 
 
 - AI: har bir hisob uchun 2 so‘rov/daqiqada.
 - Reference Inspector: har bir hisob uchun 8 so‘rov/daqiqada.
-- AI input: 30 tagacha fayl, 14 KB/fayl, 42 KB umumiy kod va 2,600 belgigacha prompt.
+- AI input: 30 tagacha tanlangan fayl, 14 KB/fayl, 42 KB umumiy kod va 2,600 belgigacha prompt. REA Evidence summary va 8 tagacha imported-source metama’lumoti reference konteksti sifatida uzatiladi.
 - AI output: 12 tagacha fayl, 14 KB/fayl va 70 KB umumiy javob.
 
 ## Edge Functions va SQL
