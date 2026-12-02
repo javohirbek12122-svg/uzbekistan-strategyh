@@ -198,6 +198,7 @@ export default function HeroScene() {
       particleSeed,
       particleRadius
     );
+    const referenceParticlePositions = particlePositions.slice();
 
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute(
@@ -240,6 +241,17 @@ export default function HeroScene() {
         );
         if (disposed) return;
 
+        let maxParityError = 0;
+        for (let index = 0; index < referenceParticlePositions.length; index += 1) {
+          maxParityError = Math.max(
+            maxParityError,
+            Math.abs(referenceParticlePositions[index] - result.positions[index])
+          );
+        }
+        if (maxParityError > 1e-4) {
+          throw new Error("Rust/WASM and TypeScript particle fields exceeded the parity tolerance.");
+        }
+
         particlePositions.set(result.positions);
         particleGeometry.attributes.position.needsUpdate = true;
         host.dataset.computeStatus = "ready";
@@ -247,6 +259,7 @@ export default function HeroScene() {
         host.dataset.computePoints = String(result.count);
         host.dataset.computeMs = result.computeMs.toFixed(3);
         host.dataset.computeRoundTripMs = result.roundTripMs.toFixed(3);
+        host.dataset.computeParityError = maxParityError.toExponential(3);
       } catch (error) {
         host.dataset.computeStatus = "fallback";
         host.dataset.computeBackend = "typescript-main";
