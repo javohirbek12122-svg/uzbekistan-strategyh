@@ -1,4 +1,4 @@
-name: Deploy NOVA to GitHub Pages
+name: Deploy YARQIVO to GitHub Pages
 
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
       - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: engine/nova-core -> engine/nova-core/target
+          workspaces: engine/yarqivo-core -> engine/yarqivo-core/target
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -79,7 +79,7 @@ jobs:
           const htmlResponse = await fetch(base);
           if (!htmlResponse.ok) throw new Error(`Homepage returned HTTP ${htmlResponse.status}`);
           const html = await htmlResponse.text();
-          if (!html.includes("NOVA")) throw new Error("NOVA title not present in deployed HTML");
+          if (!html.includes("YARQIVO")) throw new Error("YARQIVO title not present in deployed HTML");
 
           const assetPaths = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1]);
           if (assetPaths.length < 2) throw new Error("Expected production JavaScript and CSS assets were not found");
@@ -93,29 +93,29 @@ jobs:
           const manifestResponse = await fetch(new URL(manifestPath, base));
           if (!manifestResponse.ok) throw new Error(`Manifest returned HTTP ${manifestResponse.status}`);
           const manifest = await manifestResponse.json();
-          if (manifest.name !== "NOVA — Interactive Digital Studio") throw new Error("Unexpected PWA manifest");
+          if (manifest.name !== "YARQIVO — Adaptive Digital Platform") throw new Error("Unexpected PWA manifest");
 
           const workerResponse = await fetch(new URL("sw.js", base));
           if (!workerResponse.ok) throw new Error(`Service worker returned HTTP ${workerResponse.status}`);
           const worker = await workerResponse.text();
-          if (!worker.includes("nova-static-v5")) throw new Error("Expected service worker cache version was not published");
+          if (!worker.includes("yarqivo-static-v6")) throw new Error("Expected service worker cache version was not published");
 
-          const wasmResponse = await fetch(new URL("nova_core.wasm", base));
+          const wasmResponse = await fetch(new URL("yarqivo_core.wasm", base));
           if (!wasmResponse.ok) throw new Error(`Rust/WASM engine returned HTTP ${wasmResponse.status}`);
           const wasmBytes = await wasmResponse.arrayBuffer();
           const { instance } = await WebAssembly.instantiate(wasmBytes, {});
           const engine = instance.exports;
-          if (engine.nova_engine_version() !== 1) throw new Error("Rust/WASM engine ABI check failed");
-          if (engine.nova_particle_capacity() < 720) throw new Error("Rust/WASM engine capacity is too small");
+          if (engine.yarqivo_engine_version() !== 1) throw new Error("Rust/WASM engine ABI check failed");
+          if (engine.yarqivo_particle_capacity() < 720) throw new Error("Rust/WASM engine capacity is too small");
 
           for (const path of ["robots.txt", "sitemap.xml"]) {
             const response = await fetch(new URL(path, base));
             if (!response.ok) throw new Error(`${path} returned HTTP ${response.status}`);
             const content = await response.text();
             if (!content.includes("javohirbek12122-svg.github.io/uzbekistan-strategyh")) {
-              throw new Error(`${path} does not point to the NOVA public site`);
+              throw new Error(`${path} does not point to the YARQIVO public site`);
             }
           }
 
-          console.log(`NOVA production smoke test passed: ${assetPaths.length} assets, Rust/WASM engine ABI, manifest, service worker, robots and sitemap.`);
+          console.log(`YARQIVO production smoke test passed: ${assetPaths.length} assets, Rust/WASM engine ABI, manifest, service worker, robots and sitemap.`);
           NODE
