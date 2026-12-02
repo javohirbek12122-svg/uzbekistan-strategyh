@@ -121,7 +121,7 @@ function countValue(counts, key) {
 
 function renderCapture(result) {
   elements.resultPanel.hidden = false;
-  elements.resultSummary.textContent = result.target.title + " · " + result.target.safeUrl;
+  elements.resultSummary.textContent = result.target.title + " · " + result.target.url;
   const metrics = [
     ["Frames", "frames"],
     ["DOM nodes", "dom_nodes"],
