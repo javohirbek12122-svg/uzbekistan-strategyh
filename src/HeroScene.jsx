@@ -263,12 +263,12 @@ export default function HeroScene() {
       } catch (error) {
         host.dataset.computeStatus = "fallback";
         host.dataset.computeBackend = "typescript-main";
-        console.warn("YARQIVO compute engine used its deterministic fallback.", error);
+        console.warn("TALQERIN compute engine used its deterministic fallback.", error);
       }
     }
 
     function useCssFallback(error) {
-      console.warn("YARQIVO GPU rendering stopped; switching to the CSS artwork.", error);
+      console.warn("TALQERIN GPU rendering stopped; switching to the CSS artwork.", error);
       stopLoop();
       host.classList.add("scene-webgl-unavailable");
       host.dataset.renderer = "css";
