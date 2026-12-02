@@ -25,7 +25,7 @@ The Companion does not download or install REA itself. Get REA only from the off
 ## Start
 
 1. Download and extract the Windows Companion ZIP from the GitHub Actions artifact named `talqerin-local-companion-windows`.
-2. Open the extracted `talqerin-companion` folder.
+2. Open the folder where you extracted the ZIP.
 3. Double-click `Start-TALQERIN-Companion.cmd`.
 4. Your default browser opens a local control panel at `http://127.0.0.1:<random-port>`.
 
