@@ -97,7 +97,7 @@ test("REA Evidence JSON import stores only sanitized observation metadata", asyn
     buffer: Buffer.from(JSON.stringify(capture))
   });
 
-  await expect(page.locator(".workbench-status")).toContainText("REA Evidence xavfsiz summary sifatida import qilindi");
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("REA capture metadata import qilindi");
   await expect(page.locator(".cm-content").first()).toContainText("REA Evidence summary");
   const saved = await expect.poll(() => page.evaluate(() => localStorage.getItem("talqerin-lab-v1:001"))).toBeTruthy(); 
   const serialized = await page.evaluate(() => localStorage.getItem("talqerin-lab-v1:001"));
@@ -135,8 +135,8 @@ test("REA script export ZIP imports verified source files without executing them
     buffer: await zip.generateAsync({ type: "nodebuffer" })
   });
 
-  await expect(page.locator(".workbench-status")).toContainText("REA script export import qilindi");
-  await expect(page.locator(".workbench-status")).toContainText("1 ta source import qilindi");
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("REA script export import qilindi");
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("1 ta source import qilindi");
   await expect(page.locator(".workbench-file")).toHaveCount(7);
   await expect(page.locator(".cm-content").first()).toContainText("reaEvidenceExecuted");
 
@@ -158,6 +158,6 @@ test("REA source manifest traversal paths are rejected without changing the curr
     mimeType: "application/zip",
     buffer: await zip.generateAsync({ type: "nodebuffer" })
   });
-  await expect(page.locator(".workbench-status")).toContainText("Import qilish mumkin bo‘lgan");
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("Import qilish mumkin bo‘lgan");
   await expect(page.locator(".workbench-file")).toHaveCount(4);
 });
