@@ -199,13 +199,13 @@ const referenceSites = {
     "availabilityNote": "Katalog asosan Shimoliy Amerika punktlariga yo‘naltirilgan; O‘zbekiston bo‘yicha natijalar bo‘lmasligi mumkin."
   },
   "017": {
-    "name": "Australian Energy Rating",
-    "domain": "energy.gov.au",
-    "logoDomain": "energy.gov.au",
-    "url": "https://www.energy.gov.au/rebates/energy-rating-label",
-    "kind": "Maishiy texnika energiya reytingi",
-    "summary": "Maishiy texnika energiya samaradorligi, iste’mol ko‘rsatkichlari va ishlatish xarajatlarini taqqoslash uchun davlat axborot xizmati.",
-    "availabilityNote": "Avstraliya energiya yorliqlash tizimiga tegishli; O‘zbekistonda sotiladigan barcha modellar bazada bo‘lmasligi mumkin."
+      "name": "Power Usage Calculator",
+      "domain": "powerusagecalculator.com",
+      "logoDomain": "powerusagecalculator.com",
+      "url": "https://powerusagecalculator.com/",
+      "kind": "Elektr energiyasi sarfi kalkulyatori",
+      "summary": "Jihozning quvvati, kunlik ishlash vaqti va elektr tarifini kiritib kWh sarfi hamda taxminiy xarajatni hisoblaydigan onlayn vosita.",
+      "availabilityNote": "Tarifni o‘zingizning elektr hisobingizdagi qiymat bilan almashtiring; boshqa mamlakat valyutasi yoki standart tarifni O‘zbekiston tarifi deb qabul qilmang."
   },
   "018": {
     "name": "Plant Spacing Calculator",
@@ -253,13 +253,13 @@ const referenceSites = {
     "availabilityNote": ""
   },
   "023": {
-    "name": "Challonge",
-    "domain": "challonge.com",
-    "logoDomain": "challonge.com",
-    "url": "https://challonge.com/",
-    "kind": "Turnir va ochkolar jadvali",
-    "summary": "Turnir ishtirokchilari, bosqichlar, natijalar va reytinglarni boshqarish tizimi.",
-    "availabilityNote": ""
+      "name": "Sportwey",
+      "domain": "sportwey.com",
+      "logoDomain": "sportwey.com",
+      "url": "https://www.sportwey.com/",
+      "kind": "Turnir va liga natijalari boshqaruvi",
+      "summary": "Sport turnirlarida jamoalar, o‘yin jadvali, natijalar, ochkolar va reytinglarni boshqarish platformasi.",
+      "availabilityNote": "Bu sport tashkilotchilari uchun boshqaruv xizmati; NOVA faqat o‘rganish uchun tashqi misolni ko‘rsatadi."
   },
   "024": {
     "name": "Zerethon Random Group Generator",
@@ -298,13 +298,12 @@ const referenceSites = {
     "availabilityNote": ""
   },
   "028": {
-    "name": "Taqqoz",
-    "domain": "taqqoz.uz",
-    "logoDomain": "taqqoz.uz",
-    "url": "https://taqqoz.uz/en",
-    "kind": "Narxlarni taqqoslash",
-    "summary": "O‘zbekiston onlayn do‘konlaridagi mahsulot narxlari va takliflarini bir joyda solishtirish xizmati.",
-    "availabilityNote": ""
+      "name": "Taqqoz",
+      "domain": "taqqoz.uz",
+      "logoDomain": "taqqoz.uz",
+      "url": "https://taqqoz.uz/uz/about",
+      "kind": "O‘zbekistondagi narxlarni taqqoslash",
+      "summary": "O‘zbekiston internet-do‘konlaridagi mahsulot narxlari va takliflarini bir sahifada solishtirish xizmati."
   },
   "029": {
     "name": "Zoho Inventory",
@@ -361,13 +360,12 @@ const referenceSites = {
     "availabilityNote": "Professional biznes uchun mo‘ljallangan tijoriy xizmat; ayrim funksiyalar pullik rejada."
   },
   "035": {
-    "name": "Miniteur",
-    "domain": "miniteur.com",
-    "logoDomain": "miniteur.com",
-    "url": "https://miniteur.com/",
-    "kind": "Bir nechta mustaqil taymer",
-    "summary": "Oshxona va kundalik ishlar uchun bir vaqtda bir nechta nomlangan taymerni ishga tushirish vositasi.",
-    "availabilityNote": ""
+      "name": "Miniteur — Multiple Timers",
+      "domain": "miniteur.com",
+      "logoDomain": "miniteur.com",
+      "url": "https://miniteur.com/multiple-timers/",
+      "kind": "Bir nechta mustaqil taymer",
+      "summary": "Bir vaqtda bir nechta nomlangan taymerlarni ishga tushirish, alohida pauza qilish va ulashish vositasi."
   },
   "036": {
     "name": "Travelmath Driving Time",
