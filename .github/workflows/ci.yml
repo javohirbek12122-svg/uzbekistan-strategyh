@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nova-ci-${{ github.ref }}
+  group: talqerin-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
       - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: engine/nova-core -> engine/nova-core/target
+          workspaces: engine/talqerin-core -> engine/talqerin-core/target
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -71,7 +71,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: nova-playwright-report
+          name: talqerin-playwright-report
           path: |
             playwright-report/
             test-results/

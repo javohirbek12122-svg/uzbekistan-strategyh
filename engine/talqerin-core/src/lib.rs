@@ -62,25 +62,25 @@ fn fibonacci_shell_into(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn nova_engine_version() -> u32 {
+pub extern "C" fn talqerin_engine_version() -> u32 {
     1
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn nova_particle_capacity() -> u32 {
+pub extern "C" fn talqerin_particle_capacity() -> u32 {
     MAX_PARTICLES as u32
 }
 
 /// Return the address of the fixed output buffer in WebAssembly linear memory.
 #[unsafe(no_mangle)]
-pub extern "C" fn nova_particle_buffer_ptr() -> u32 {
+pub extern "C" fn talqerin_particle_buffer_ptr() -> u32 {
     core::ptr::addr_of_mut!(OUTPUT) as *mut f32 as usize as u32
 }
 
 /// Generate `count` deterministic XYZ particles into the exported output buffer.
 /// Returns zero for invalid input, otherwise the number of generated points.
 #[unsafe(no_mangle)]
-pub extern "C" fn nova_generate_fibonacci_shell(
+pub extern "C" fn talqerin_generate_fibonacci_shell(
     count: u32,
     seed: u32,
     radius: f32,
@@ -109,8 +109,8 @@ mod tests {
         let mut first = [0.0_f32; 96];
         let mut second = [0.0_f32; 96];
 
-        assert_eq!(fibonacci_shell_into(&mut first, 32, 0x4E4F_5641, 2.8), 32);
-        assert_eq!(fibonacci_shell_into(&mut second, 32, 0x4E4F_5641, 2.8), 32);
+        assert_eq!(fibonacci_shell_into(&mut first, 32, 0x5441_4C51, 2.8), 32);
+        assert_eq!(fibonacci_shell_into(&mut second, 32, 0x5441_4C51, 2.8), 32);
         assert_eq!(first, second);
     }
 

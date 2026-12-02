@@ -1,6 +1,6 @@
-// Original 50 practical/startup tickets from Yoshlar-Ishi's biletlar-data.js.
-// Ticket titles, goals, steps and acceptance tests are retained as authored in the source.
-const originalMissions = [
+// Original 50 practical and startup project briefs recovered from the Yoshlar-Ishi source.
+// Original titles, goals, steps and acceptance tests are retained as authored in the source.
+const originalProjects = [
 {id:"001",title:"Mavzu bo‘yicha bilim testi",cat:"Ta’lim va mustaqil o‘rganish",level:"A",levelName:"Asosiy",ref:"006",startup:false,engine:"quiz",goal:"O‘quvchiga darsdan oldin bilimini tekshirishga yordam beradigan veb-sayt yarating.",steps:["Bitta mavzuda beshta savol bering.","Har savolga javob tanlash mumkin bo‘lsin.","Yakunlash tugmasi natijani hisoblansin.","To‘g‘ri javoblar va qisqa izohlar chiqsin."],test:"Beshta savoldan uchtasiga to‘g‘ri javob berilsa, 3/5 natija chiqsin."},
 {id:"002",title:"Imtihonga tayyorgarlik rejalashtirgichi",cat:"Ta’lim va mustaqil o‘rganish",level:"B",levelName:"O‘rta",ref:"Startap g‘oyasi",startup:true,engine:"study-plan",goal:"Imtihonga tayyorlanayotgan o‘quvchiga vaqtni mavzular bo‘yicha taqsimlash va bajarilgan ishni kuzatishga yordam beradigan xizmat prototipini yarating.",client:"O‘quvchi va uning o‘qituvchisi.",revenue:"O‘quvchi uchun bir nechta o‘quvchi rejasini kuzatish obunasi.",steps:["Kunlar soni, kunlik daqiqa va oltita mavzu kiriting.","Mavzularni kunlarga imkon qadar teng taqsimlang: nol kunni rad eting.","Har kunning mavzulari va ajratilgan umumiy vaqtini ko‘rsating.","Mavzularni bajarilgan deb belgilash, umumiy bajarilish foizi va rejani saqlash ishlasin."],test:"6 mavzu, 3 kun va kuniga 60 daqiqada har kunga 2 mavzu chiqsin; 3 mavzu bajarilsa, natija 50 foiz bo‘lsin."},
 {id:"003",title:"O‘zlashtirish jadvali",cat:"Ta’lim va mustaqil o‘rganish",level:"B",levelName:"O‘rta",ref:"010",startup:false,engine:"mastery",goal:"O‘quvchiga qaysi mavzuni ko‘proq takrorlashni bilishga yordam beradigan veb-sayt yarating.",steps:["Bitta mavzu ro‘yxatini bering.","Har biriga 1 dan 5 gacha tayyorgarlik bahosi kiritilsin.","Mavzular past bahodan yuqoriga saralansin.","Baholarini o‘zgartirish va saqlash mumkin bo‘lsin."],test:"Algebra 2, geometriya 4 bo‘lsa, algebra oldin chiqsin; algebra 5 ga o‘zgartirilsa, tartib yangilansin."},
@@ -133,7 +133,7 @@ const referenceSites = {
     "url": "https://www.theforage.com/",
     "kind": "Virtual kasbiy simulyatsiyalar",
     "summary": "Turli kasblardagi vazifalarni virtual simulyatsiyalar orqali o‘rganish uchun platforma.",
-    "availabilityNote": "Tashqi platformaning yosh, hudud va ro‘yxatdan o‘tish talablarini alohida tekshiring; bu NOVA orqali ishga joylashish va’dasi emas."
+    "availabilityNote": "Tashqi platformaning yosh, hudud va ro‘yxatdan o‘tish talablarini alohida tekshiring; bu TALQERIN orqali ishga joylashish va’dasi emas."
   },
   "010": {
     "name": "Trello",
@@ -259,7 +259,7 @@ const referenceSites = {
       "url": "https://www.sportwey.com/",
       "kind": "Turnir va liga natijalari boshqaruvi",
       "summary": "Sport turnirlarida jamoalar, o‘yin jadvali, natijalar, ochkolar va reytinglarni boshqarish platformasi.",
-      "availabilityNote": "Bu sport tashkilotchilari uchun boshqaruv xizmati; NOVA faqat o‘rganish uchun tashqi misolni ko‘rsatadi."
+      "availabilityNote": "Bu sport tashkilotchilari uchun boshqaruv xizmati; TALQERIN faqat o‘rganish uchun tashqi misolni ko‘rsatadi."
   },
   "024": {
     "name": "Zerethon Random Group Generator",
@@ -503,9 +503,9 @@ const referenceSites = {
   }
 };
 
-export const missions = originalMissions.map((mission) => ({
-  ...mission,
-  reference: referenceSites[mission.id],
+export const projects = originalProjects.map((project) => ({
+  ...project,
+  reference: referenceSites[project.id],
 }));
 
-export const missionCategories = [...new Set(missions.map((mission) => mission.cat))];
+export const projectCategories = [...new Set(projects.map((project) => project.cat))];

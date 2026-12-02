@@ -1,4 +1,4 @@
-# NOVA technical decisions
+# TALQERIN — Platform technical decisions
 
 ## Rendering
 The hero uses Three.js WebGPURenderer and TSL NodeMaterial. TSL is used to describe vertex displacement and fragment color procedurally. WebGPURenderer may use WebGPU where supported and its WebGL 2 backend otherwise. If initialization still fails, the component attempts a conventional WebGL renderer; if that also fails, the CSS fallback remains.
@@ -13,7 +13,7 @@ GSAP, ScrollTrigger, and Observer are imported asynchronously. Reduced-motion us
 The hero renderer is a lazy React chunk. Vite/Rolldown manually separates React, Supabase, GSAP, and Three.js modules to improve cache granularity and parallel transfer.
 
 ## Backend security
-The contact form inserts into `public.nova_contact_messages`. RLS is enabled. The anonymous role is granted INSERT only; SELECT is not granted. No privileged key is included in the browser bundle.
+The contact form inserts into the existing legacy table `public.nova_contact_messages`; its technical name remains unchanged to preserve the current Supabase schema. RLS is enabled. The anonymous role is granted INSERT only; SELECT is not granted. No privileged key is included in the browser bundle.
 
 ## Deterministic compute engine
 The hero particle field is produced by a seeded Fibonacci-lattice sampler. It runs in O(N), keeps samples close to uniform over a sphere, adds bounded seeded radial jitter, and is deterministic for a given seed/count/radius. The native implementation is Rust 1.100.1 compiled to `wasm32-unknown-unknown`; TypeScript 7.0.2 is the typed orchestration layer and reference implementation.

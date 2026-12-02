@@ -18,7 +18,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
         scope: import.meta.env.BASE_URL
       })
       .catch((error) => {
-        console.warn("NOVA offline support could not be enabled.", error);
+        console.warn("TALQERIN offline support could not be enabled.", error);
       });
   }, { once: true });
 }

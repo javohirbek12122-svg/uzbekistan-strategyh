@@ -1,5 +1,5 @@
 {
-  "name": "nova-interactive-studio",
+  "name": "talqerin-adaptive-digital-platform",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -13,8 +13,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "engine:test": "cargo test --manifest-path engine/nova-core/Cargo.toml --locked",
-    "engine:build": "cargo build --manifest-path engine/nova-core/Cargo.toml --release --target wasm32-unknown-unknown --locked && node scripts/copy-engine-wasm.mjs"
+    "engine:test": "cargo test --manifest-path engine/talqerin-core/Cargo.toml --locked",
+    "engine:build": "cargo build --manifest-path engine/talqerin-core/Cargo.toml --release --target wasm32-unknown-unknown --locked && node scripts/copy-engine-wasm.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

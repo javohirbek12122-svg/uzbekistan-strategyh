@@ -17,19 +17,19 @@ type WorkerResponse = {
   buffer: ArrayBuffer;
 };
 
-type NovaWasmExports = {
+type TalqerinWasmExports = {
   memory: WebAssembly.Memory;
-  nova_engine_version: () => number;
-  nova_particle_capacity: () => number;
-  nova_particle_buffer_ptr: () => number;
-  nova_generate_fibonacci_shell: (count: number, seed: number, radius: number) => number;
+  talqerin_engine_version: () => number;
+  talqerin_particle_capacity: () => number;
+  talqerin_particle_buffer_ptr: () => number;
+  talqerin_generate_fibonacci_shell: (count: number, seed: number, radius: number) => number;
 };
 
 const workerScope = self as unknown as DedicatedWorkerGlobalScope;
-const wasmUrl = new URL(`${import.meta.env.BASE_URL}nova_core.wasm`, workerScope.location.origin);
-let wasmInstancePromise: Promise<NovaWasmExports> | undefined;
+const wasmUrl = new URL(`${import.meta.env.BASE_URL}talqerin_core.wasm`, workerScope.location.origin);
+let wasmInstancePromise: Promise<TalqerinWasmExports> | undefined;
 
-async function loadWasmEngine(): Promise<NovaWasmExports> {
+async function loadWasmEngine(): Promise<TalqerinWasmExports> {
   wasmInstancePromise ??= (async () => {
     const response = await fetch(wasmUrl, { cache: "force-cache" });
     if (!response.ok) {
@@ -38,11 +38,11 @@ async function loadWasmEngine(): Promise<NovaWasmExports> {
 
     const bytes = await response.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
-    const exports = instance.exports as unknown as NovaWasmExports;
+    const exports = instance.exports as unknown as TalqerinWasmExports;
 
     if (
-      exports.nova_engine_version() !== 1 ||
-      exports.nova_particle_capacity() < 1 ||
+      exports.talqerin_engine_version() !== 1 ||
+      exports.talqerin_particle_capacity() < 1 ||
       !(exports.memory instanceof WebAssembly.Memory)
     ) {
       throw new Error("Rust/WASM core ABI check failed.");
@@ -72,7 +72,7 @@ async function handleGenerate(request: GenerateRequest): Promise<void> {
     }
 
     const kernelStartedAt = performance.now();
-    const written = engine.nova_generate_fibonacci_shell(
+    const written = engine.talqerin_generate_fibonacci_shell(
       count,
       request.seed >>> 0,
       request.radius
@@ -81,7 +81,7 @@ async function handleGenerate(request: GenerateRequest): Promise<void> {
       throw new Error("Rust/WASM engine rejected the particle request.");
     }
 
-    const pointer = engine.nova_particle_buffer_ptr();
+    const pointer = engine.talqerin_particle_buffer_ptr();
     positions = new Float32Array(engine.memory.buffer, pointer, count * 3).slice();
     computeMs = performance.now() - kernelStartedAt;
     backend = "rust-wasm-worker";
