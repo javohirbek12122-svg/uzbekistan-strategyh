@@ -104,3 +104,25 @@ SQL migration:
 - `supabase/migrations/202612020001_create_talqerin_lab_workspaces.sql`
 
 Har ikki Edge Function JWT tekshiruvi bilan deploy qilinadi. Service/secret key faqat server muhitida ishlatiladi; frontendga chiqarilmaydi.
+
+## Chuqur script tahlili — REA bilan
+
+Agar sizda saytni tahlil qilishga ruxsat bo‘lsa va JavaScript manbalarini chuqurroq o‘rganish kerak bo‘lsa, buni o‘zingizning kompyuteringizda REA bilan bajaring:
+
+1. REA’ni faqat rasmiy manbadan oling: https://github.com/morluto/rea
+2. O‘zingiz boshqaradigan Chrome/Chromium brauzer sessiyasiga lokal CDP orqali ulang. CDP portini internet yoki lokal tarmoqda ochiq qoldirmang; faqat loopback/local host’dan foydalaning.
+3. REA inspect_web_page observation’ida include_script_sources: true parametrini tanlang. Bu sahifaning Debugger ko‘rsatgan script manbalarini capture Evidence’ga kiritadi.
+4. To‘liq capture Evidence’ni lokal JSON faylga saqlang. Keyin quyidagi buyruqlarni ishlating:
+
+    rea export-web-scripts /analysis/capture.json /analysis/exported-scripts --json
+    rea analyze-javascript-application /analysis/exported-scripts/files --json
+
+5. Export qilingan fayllarni TALQERIN Workbench’ga ZIP orqali faqat ularga egalik qilsangiz yoki litsenziya/egasining ruxsati tahrirlashga imkon bersa import qiling.
+
+REA export URL manzillarni qayta fetch qilmaydi va JavaScript’ni ishga tushirmaydi; u oldindan olingan capture’dagi Debugger sources’ni eksport qiladi. Export to‘liq sayt manbasi yoki backend kodini anglatmaydi. Dinamik/import-map/runtime xatti-harakatlari va yetishmayotgan source’lar alohida noma’lum bo‘lib qolishi mumkin. Source map’lar export bosqichida avtomatik fetch qilinmaydi.
+
+Rasmiy yo‘riqnomalar:
+- Browser observation: https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md
+- Captured website script export: https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md
+
+TALQERIN hosted serveri foydalanuvchining Chrome CDP portiga ulanmaydi. Hosted inspector faqat ruxsat etilgan 50 reference saytdan passiv HTML metadata yig‘adi; chuqur capture va script export lokal REA’da bajariladi.
