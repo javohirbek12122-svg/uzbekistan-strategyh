@@ -574,6 +574,12 @@ export default function ProjectWorkbench({ id }) {
                 </div>
               )}
               <p>{project.reference.summary}</p>
+              <div className="workbench-rea-note">
+                <span className="eyebrow">REA / REVERSE ENGINEER ANYTHING</span>
+                <p>TALQERIN’dagi inspector hozircha ochiq HTML metadata va same-origin asset URL’larini passiv ko‘radi. Chuqur DOM, CDP session va captured-script tahlili uchun REA’ni o‘zingizga tegishli lokal Chrome’da ishga tushirish kerak.</p>
+                <a href="https://github.com/morluto/rea" target="_blank" rel="noopener noreferrer">REA rasmiy GitHub ↗</a>
+                <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md" target="_blank" rel="noopener noreferrer">Browser observation qo‘llanmasi ↗</a>
+              </div>
               {!session && <small>HTML metadata tahlili uchun hisobga kiring.</small>}
               {referenceError && <p className="workbench-error">{referenceError}</p>}
             </div>
