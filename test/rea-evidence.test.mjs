@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  importReaScriptExportZip,
   normalizeReaScriptManifest,
   safeReaRelativePath,
   summarizeReaCapture
@@ -97,4 +98,42 @@ test("normalizes a REA script export manifest and leaves unsafe paths unavailabl
   assert.equal(manifest.scripts[0].bytes, 2048);
   assert.equal(manifest.scripts[1].safe, false);
   assert.throws(() => normalizeReaScriptManifest({ scripts: "not-an-array" }), /scripts ro‘yxati topilmadi/);
+});
+
+
+test("imports a REA manifest ZIP into non-executable evidence files only", async () => {
+  const zip = new JSZip();
+  const source = 'document.body.dataset.reaEvidenceExecuted = "yes";';
+  const sourceBytes = new TextEncoder().encode(source);
+  const digest = await crypto.subtle.digest("SHA-256", sourceBytes);
+  const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  zip.file("manifest.json", JSON.stringify({
+    version: "1",
+    source_evidence_id: evidenceId,
+    scripts: [{ relative_path: "example.test/assets/app.js", url: "https://example.test/assets/app.js?token=private", sha256, byte_count: sourceBytes.length }]
+  }));
+  zip.file("files/example.test/assets/app.js", source);
+  const blob = new Blob([await zip.generateAsync({ type: "uint8array" })]);
+  const result = await importReaScriptExportZip(blob, {
+    "index.html": "<!doctype html><html><body><h1>Starter</h1></body></html>",
+    "styles.css": "body{color:green}",
+    "app.js": "console.log('starter')",
+    "README.md": "# Starter"
+  });
+  assert.equal(result.importedScripts.length, 1);
+  assert.equal(result.files["rea-evidence/example.test/assets/app.js"], source);
+  assert.ok(result.files["index.html"].includes("Starter"));
+  assert.ok(result.files["REA-EVIDENCE.json"].includes(evidenceId));
+  assert.ok(!result.files["REA-EVIDENCE.json"].includes("token=private"));
+  assert.ok(!result.files["REA-EVIDENCE.json"].includes(source));
+  assert.ok(result.files["REA-EVIDENCE.md"].includes("rea-evidence/example.test/assets/app.js"));
+});
+
+test("rejects REA ZIP when the manifest path contains traversal", async () => {
+  const zip = new JSZip();
+  zip.file("manifest.json", JSON.stringify({
+    scripts: [{ relative_path: "../escape.js", url: "https://example.test/escape.js" }]
+  }));
+  const blob = new Blob([await zip.generateAsync({ type: "uint8array" })]);
+  await assert.rejects(importReaScriptExportZip(blob, { "index.html": "<p>ok</p>" }), /Import qilish mumkin bo‘lgan/);
 });
