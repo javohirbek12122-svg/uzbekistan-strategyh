@@ -167,3 +167,8 @@
 .workbench-rea-summary details li { margin:4px 0; color:#829078; overflow-wrap:anywhere; }
 .workbench-rea-summary code { color:#b8c995; font-size:8px; }
 .workbench-rea-summary .workbench-muted-button { width:100%; margin:0; }
+
+.workbench-rea-quickstart { display:grid; gap:7px; padding-top:7px; border-top:1px solid rgba(240,245,232,.09); }
+.workbench-rea-quickstart summary { color:#c9e0a9; font:8px var(--mono); cursor:pointer; }
+.workbench-rea-quickstart p { margin:0; color:#829077; font-size:8px; line-height:1.55; }
+.workbench-rea-quickstart pre { max-width:100%; margin:0; padding:8px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid rgba(240,245,232,.1); background:#080b07; color:#bbd68d; font:8px/1.6 var(--mono); }
