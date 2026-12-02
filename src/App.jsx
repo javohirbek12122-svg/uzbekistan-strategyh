@@ -267,7 +267,7 @@ export default function App() {
   const rootRef = useRef(null);
   const [form, setForm] = useState({ name: "", email: "", project: "Interactive web", message: "", company: "" });
   const [status, setStatus] = useState({ type: "idle", text: "" });
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressRef = useRef(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -328,7 +328,8 @@ export default function App() {
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        setScrollProgress(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+        const progress = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        if (progressRef.current) progressRef.current.style.transform = "scaleX(" + progress / 100 + ")";
       });
     };
     updateProgress();
@@ -391,7 +392,7 @@ export default function App() {
 
   return (
     <div className="app-shell" ref={rootRef}>
-      <div className="reading-progress" style={{ transform: "scaleX(" + scrollProgress / 100 + ")" }} aria-hidden="true" />
+      <div className="reading-progress" ref={progressRef} aria-hidden="true" />
       <Header />
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
