@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"};
-const extOK = new Set(["html","htm","css","js","jsx","ts","tsx","json","md","svg","xml","txt"]);
+const extOK = new Set(["html","htm","css","js","mjs","cjs","jsx","ts","tsx","json","md","svg","xml","txt"]);
 function json(status:number,value:Record<string,unknown>){return new Response(JSON.stringify(value),{status,headers:cors});}
 function serviceKey():string {
  const old=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"); if(old)return old;

@@ -8,7 +8,7 @@ import { oneDark } from "@codemirror/theme-one-dark";
 function languageFor(path) {
   const ext = path.split(".").pop()?.toLowerCase();
   if (ext === "html" || ext === "htm" || ext === "svg" || ext === "xml") return htmlLanguage();
-  if (["js","jsx","ts","tsx"].includes(ext)) return javascript({ jsx: true, typescript: ext === "ts" || ext === "tsx" });
+  if (["js","mjs","cjs","jsx","ts","tsx"].includes(ext)) return javascript({ jsx: true, typescript: ext === "ts" || ext === "tsx" });
   if (ext === "css") return css();
   if (ext === "json") return jsonLanguage();
   return [];

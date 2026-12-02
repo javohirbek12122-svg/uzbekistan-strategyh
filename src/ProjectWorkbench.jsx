@@ -2,12 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 const WorkbenchCodeEditor = lazy(() => import("./WorkbenchCodeEditor.jsx"));
 import { projects } from "./data/projects.js";
 import { supabase } from "./lib/supabase.js";
+import { importReaScriptExportZip, summarizeReaCapture } from "./reaEvidence.js";
 import "./project-workbench.css";
 
 const MAX_FILES = 30;
 const MAX_FILE_CHARS = 14000;
 const MAX_PROJECT_CHARS = 280000;
-const ALLOWED_EXTENSIONS = new Set(["html","htm","css","js","jsx","ts","tsx","json","md","svg","xml","txt"]);
+const ALLOWED_EXTENSIONS = new Set(["html","htm","css","js","mjs","cjs","jsx","ts","tsx","json","md","svg","xml","txt"]);
 
 function safePath(path) {
   if (!path || path.length > 160 || path.startsWith("/") || path.includes(String.fromCharCode(92))) return false;
@@ -141,8 +142,10 @@ function makePreview(files) {
     .replace(/<link\b[^>]*rel=["'][^"']*stylesheet[^"']*["'][^>]*>/gi, "")
     .replace(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>\s*<\/script>/gi, "")
     .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, "<!-- Nested frames are disabled in TALQERIN preview. -->");
-  const styles = Object.entries(files).filter(([path]) => /\.css$/i.test(path)).map(([,value]) => value).join("\n");
-  const scripts = Object.entries(files).filter(([path]) => /\.(?:js|jsx|ts|tsx)$/i.test(path)).map(([,value]) => value).join("\n");
+  // REA-exported files are forensic/reference evidence, never runnable preview code.
+  const runnableEntries = Object.entries(files).filter(([path]) => !path.startsWith("rea-evidence/"));
+  const styles = runnableEntries.filter(([path]) => /\.css$/i.test(path)).map(([,value]) => value).join("\n");
+  const scripts = runnableEntries.filter(([path]) => /\.(?:js|mjs|cjs|jsx|ts|tsx)$/i.test(path)).map(([,value]) => value).join("\n");
   const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'; frame-src \'none\'">';
   const styleTag = `<style> ${styles.replace(/<\/style/gi, "<\\/style")} </style>`;
   const scriptTag = `<script> ${scripts.replace(/<\/script/gi, "<\\/script")} </script>`;
@@ -177,6 +180,15 @@ export default function ProjectWorkbench({ id }) {
   const [cloudVersions, setCloudVersions] = useState([]);
   const [showHistory, setShowHistory] = useState(false);
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
+  const [reaImportMessage, setReaImportMessage] = useState("");
+  const reaEvidenceSummary = useMemo(() => {
+    try {
+      const parsed = JSON.parse(workspace.files["REA-EVIDENCE.json"] || "null");
+      return parsed?.schema === "talqerin-rea-evidence/v1" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }, [workspace.files]);
   const previewDoc = useMemo(() => makePreview(workspace.files), [workspace.files]);
   const activeContent = workspace.files[activeFile] ?? "";
   useEffect(() => {
@@ -389,18 +401,62 @@ export default function ProjectWorkbench({ id }) {
     if (Object.keys(workspace.files).some((path) => isSensitive(workspace.files[path]))) {
       return setStatus("Kodda maxfiy kalitga o‘xshash ma’lumot bor. Uni olib tashlang.");
     }
+
+    const preferred = [
+      activeFile,
+      "index.html",
+      "styles.css",
+      "style.css",
+      "app.js",
+      "main.js"
+    ];
+    const entries = Object.entries(workspace.files)
+      .filter(([path]) => path !== "REA-EVIDENCE.json" && path !== "REA-EVIDENCE.md")
+      .sort(([a], [b]) => {
+        const ai = preferred.indexOf(a);
+        const bi = preferred.indexOf(b);
+        const ap = ai < 0 ? (a.startsWith("rea-evidence/") ? 30 : 10) : ai;
+        const bp = bi < 0 ? (b.startsWith("rea-evidence/") ? 30 : 10) : bi;
+        return ap - bp;
+      });
+    const aiFiles = [];
+    let aiBytes = 0;
+    for (const [path, content] of entries) {
+      const size = new TextEncoder().encode(String(content)).byteLength;
+      if (size > 14_000 || aiBytes + size > 42_000 || aiFiles.length >= 30) continue;
+      aiFiles.push({ path, content });
+      aiBytes += size;
+    }
+    if (!aiFiles.length) return setStatus("AI uchun yuboriladigan kod fayli topilmadi.");
+
+    const reaContext = reaEvidenceSummary ? {
+      operation: reaEvidenceSummary.operation,
+      evidenceId: reaEvidenceSummary.evidenceId,
+      target: reaEvidenceSummary.target,
+      counts: reaEvidenceSummary.counts,
+      scriptReferences: (reaEvidenceSummary.scriptReferences || []).slice(0, 8),
+      importedScripts: (reaEvidenceSummary.importedScripts || []).slice(0, 8).map((item) => ({
+        path: item.path,
+        url: item.url,
+        sha256: item.sha256,
+        bytes: item.bytes
+      })),
+      limitations: (reaEvidenceSummary.limitations || []).slice(0, 6)
+    } : null;
+
     setBusy("ai");
     setProposal(null);
     const { data, error } = await supabase.functions.invoke("talqerin-lab-ai", {
       body: {
         projectId: id,
         task: aiTask,
-        files: Object.entries(workspace.files).map(([path, content]) => ({ path, content })),
-        referenceEvidence: referenceReport ? {
-          reference: referenceReport.reference,
-          observation: referenceReport.observation,
-          limitations: referenceReport.limitations
-        } : null
+        files: aiFiles,
+        referenceEvidence: {
+          reference: referenceReport?.reference || null,
+          observation: referenceReport?.observation || null,
+          limitations: referenceReport?.limitations || [],
+          reaEvidence: reaContext
+        }
       }
     });
     setBusy("");
@@ -408,7 +464,7 @@ export default function ProjectWorkbench({ id }) {
     if (data?.error) return setStatus(data.error);
     setProposal(data);
     setProposalFile(data.files?.[0]?.path || "");
-    setStatus("AI mustaqil kod taklifini tayyorladi. Qo‘llashdan oldin fayllarni tekshiring.");
+    setStatus("AI mustaqil kod taklifini tayyorladi. " + aiFiles.length + " ta fayl va REA Evidence konteksti yuborildi. Qo‘llashdan oldin fayllarni tekshiring.");
   };
 
   const applyProposal = () => {
@@ -475,6 +531,62 @@ export default function ProjectWorkbench({ id }) {
     }
   };
 
+  const importReaEvidenceJson = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!rightsConfirmed) return setStatus("Importdan oldin capture sizga tegishli yoki tahlil qilishga ruxsatli ekanini tasdiqlang.");
+    if (file.size > 1_500_000) return setStatus("REA Evidence JSON 1.5 MB dan katta bo‘lmasin.");
+    setBusy("rea-json");
+    setReaImportMessage("");
+    try {
+      const result = summarizeReaCapture(await file.text());
+      saveSnapshot();
+      const nextFiles = {
+        ...workspace.files,
+        "REA-EVIDENCE.json": result.json,
+        "REA-EVIDENCE.md": result.markdown
+      };
+      const total = Object.values(nextFiles).reduce((sum, value) => sum + new TextEncoder().encode(String(value)).byteLength, 0);
+      if (Object.keys(nextFiles).length > MAX_FILES || total > MAX_PROJECT_CHARS) {
+        throw new Error("REA Evidence hisobotini saqlash uchun workspace’da joy yetarli emas.");
+      }
+      setWorkspace((current) => ({ ...current, files: nextFiles }));
+      setActiveFile("REA-EVIDENCE.md");
+      setReaImportMessage("REA capture metadata import qilindi. Xom DOM, cookie, storage qiymatlari va kod body’lari saqlanmadi.");
+      setStatus("REA Evidence xavfsiz summary sifatida import qilindi.");
+    } catch (error) {
+      setReaImportMessage(error.message || "REA Evidence import xatosi.");
+      setStatus(error.message || "REA Evidence import xatosi.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const importReaScriptZipFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!rightsConfirmed) return setStatus("Script manbalariga egalik qilishingiz yoki tahrirlash huquqingiz borligini tasdiqlang.");
+    setBusy("rea-zip");
+    setReaImportMessage("");
+    try {
+      const result = await importReaScriptExportZip(file, workspace.files);
+      saveSnapshot();
+      setWorkspace((current) => ({ ...current, files: result.files }));
+      setActiveFile(result.importedScripts[0]?.path || "REA-EVIDENCE.md");
+      const note = result.importedScripts.length + " ta source import qilindi";
+      const skipped = result.skippedScripts.length ? ", " + result.skippedScripts.length + " ta source limit yoki format sabab chetlatildi." : ".";
+      setReaImportMessage(note + skipped + " Source fayllar rea-evidence/ ichida saqlandi va Preview’da ishlatilmaydi.");
+      setStatus("REA script export import qilindi · " + note + skipped);
+    } catch (error) {
+      setReaImportMessage(error.message || "REA script export import xatosi.");
+      setStatus(error.message || "REA script export import xatosi.");
+    } finally {
+      setBusy("");
+    }
+  };
+
   const runPreview = () => {
     setPreviewKey((value) => value + 1);
     setPreviewOpen(true);
@@ -486,7 +598,7 @@ export default function ProjectWorkbench({ id }) {
   }
 
   const totalSize = Object.values(workspace.files).reduce((sum, text) => sum + text.length, 0);
-  const moduleWarning = Object.values(workspace.files).some((text) => /\b(import|export)\s/m.test(text));
+  const moduleWarning = Object.entries(workspace.files).some(([path, text]) => !path.startsWith("rea-evidence/") && /\b(import|export)\s/m.test(text));
 
   return (
     <section className="workbench-page section-wrap" aria-labelledby="workbench-title">
@@ -564,9 +676,53 @@ export default function ProjectWorkbench({ id }) {
               <p>{project.reference.summary}</p>
               <div className="workbench-rea-note">
                 <span className="eyebrow">REA / REVERSE ENGINEER ANYTHING</span>
-                <p>TALQERIN’dagi inspector hozircha ochiq HTML metadata va same-origin asset URL’larini passiv ko‘radi. Chuqur DOM, CDP session va captured-script tahlili uchun REA’ni o‘zingizga tegishli lokal Chrome’da ishga tushirish kerak.</p>
+                <p>REA’ni faqat rasmiy GitHub, rea.tools yoki rasmiy npm manbasidan oling. U o‘zingiz boshqaradigan Chrome sessiyasini CDP orqali passiv kuzatadi; hosted TALQERIN sizning kompyuteringizdagi Chrome yoki CDP portiga ulanmaydi.</p>
                 <a href="https://github.com/morluto/rea" target="_blank" rel="noopener noreferrer">REA rasmiy GitHub ↗</a>
+                <a href="https://rea.tools/" target="_blank" rel="noopener noreferrer">REA rasmiy sayti ↗</a>
                 <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md" target="_blank" rel="noopener noreferrer">Browser observation qo‘llanmasi ↗</a>
+                <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md" target="_blank" rel="noopener noreferrer">Captured script export qo‘llanmasi ↗</a>
+                <details className="workbench-rea-quickstart">
+                  <summary>Local REA quickstart · 3 qadam</summary>
+                  <p>O‘zingiz boshqaradigan Chrome CDP sessiyasida, faqat loopback endpoint’dan foydalaning.</p>
+                  <pre>{`rea list-browser-targets http://127.0.0.1:9222 --json`}</pre>
+                  <pre>{`rea inspect-web-page http://127.0.0.1:9222 TARGET_ID --observation-ms 1000 --include-script-sources --json > capture.json`}</pre>
+                  <pre>{`rea export-web-scripts capture.json exported-scripts --json`}</pre>
+                  <p>exported-scripts papkasidagi manifest.json va files/ papkasini nisbiy tuzilishini saqlagan holda ZIP qiling; keyin yuqoridagi ZIP importdan foydalaning.</p>
+                </details>
+              </div>
+              <div className="workbench-rea-import">
+                <span className="eyebrow">REA EVIDENCE BRIDGE / IMPORT</span>
+                <label className="workbench-import-rights">
+                  <input type="checkbox" checked={rightsConfirmed} onChange={(event)=>setRightsConfirmed(event.target.checked)}/>
+                  Capture yoki script source sizga tegishli, o‘zingiz boshqaradigan muhitdan olingan yoki tahrirlash/litsenziya bo‘yicha ruxsatingiz bor.
+                </label>
+                <label className="workbench-rea-import-button workbench-rea-import-json">
+                  {busy==="rea-json" ? "Evidence o‘qilmoqda..." : "REA Evidence JSON import"}
+                  <input type="file" accept=".json,application/json" onChange={importReaEvidenceJson} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
+                </label>
+                <label className="workbench-rea-import-button workbench-rea-import-zip">
+                  {busy==="rea-zip" ? "Script export tekshirilmoqda..." : "REA script export ZIP import"}
+                  <input type="file" accept=".zip,application/zip" onChange={importReaScriptZipFile} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
+                </label>
+                <small>Evidence JSON’dan faqat title, URL (query/hash olib tashlanadi), sanalar, count va limitations summary saqlanadi. ZIP manbalari rea-evidence/ ichiga import qilinadi; Preview ularni ishga tushirmaydi. Source fayllarda embedded token, endpoint, shaxsiy yoki maxfiy ma’lumot bo‘lishi mumkin: cloud save yoki AI so‘rovidan oldin fayllarni ko‘zdan kechiring. Secret scan to‘liq DLP kafolati emas.</small>
+                {reaImportMessage && <p className="workbench-rea-import-status" role="status">{reaImportMessage}</p>}
+                {reaEvidenceSummary && (
+                  <div className="workbench-rea-summary">
+                    <strong>{reaEvidenceSummary.operation} · {reaEvidenceSummary.target?.title || "REA capture"}</strong>
+                    <span>{reaEvidenceSummary.target?.url || "Target URL mavjud emas"}</span>
+                    <div className="workbench-chip-list">
+                      {Object.entries(reaEvidenceSummary.counts || {}).slice(0,8).map(([label,value])=><span key={label}>{label}: {value}</span>)}
+                    </div>
+                    {(reaEvidenceSummary.importedScripts || []).length > 0 && (
+                      <details>
+                        <summary>{reaEvidenceSummary.importedScripts.length} ta import qilingan source</summary>
+                        <ul>{reaEvidenceSummary.importedScripts.slice(0,8).map((item)=><li key={item.path}><code>{item.path}</code></li>)}</ul>
+                      </details>
+                    )}
+                    {(reaEvidenceSummary.limitations || []).slice(0,4).map((item,index)=><small key={index}>{item}</small>)}
+                    <button type="button" className="workbench-muted-button" onClick={()=>setActiveFile("REA-EVIDENCE.md")} disabled={!workspace.files["REA-EVIDENCE.md"]}>Evidence hisobotini ochish</button>
+                  </div>
+                )}
               </div>
               {!session && <small>HTML metadata tahlili uchun hisobga kiring.</small>}
               {referenceError && <p className="workbench-error">{referenceError}</p>}
@@ -587,7 +743,7 @@ export default function ProjectWorkbench({ id }) {
           </section>
           <section className="workbench-panel">
             <div className="workbench-panel-heading"><span>03 / AI REBUILD</span><span className="workbench-ai-mark">AI</span></div>
-            <p className="workbench-hint">AI faqat sizning workspace kodingiz va reference metadata asosida mustaqil variant taklif qiladi.</p>
+            <p className="workbench-hint">AI workspace kodi, reference metadata va import qilingan REA Evidence asosida mustaqil variant taklif qiladi. REA source fayllari tahlil konteksti, bajariladigan preview kodi emas.</p>
             <textarea value={aiTask} onChange={(event)=>setAiTask(event.target.value)} maxLength={2600} rows={4} placeholder="Masalan: Shu loyihani mobilga moslashtir, qidiruv va saqlash funksiyalarini qo‘sh..."/>
             <button className="workbench-full-button" type="button" onClick={requestAI} disabled={!session||busy==="ai"}>{busy==="ai"?"AI ishlayapti...":"AI bilan kod taklifini yaratish"}</button>
             <small>AI limiti: 2 so‘rov / daqiqa / hisob. Yuborgan kodingiz Groq AI xizmatiga qayta ishlash uchun uzatiladi. Maxfiy kalit, email yoki shaxsiy ma’lumot yubormang.</small>
@@ -637,7 +793,6 @@ export default function ProjectWorkbench({ id }) {
             />
           </Suspense>
           <div className="workbench-editor-footer">
-            <label className="workbench-import-rights"><input type="checkbox" checked={rightsConfirmed} onChange={(event)=>setRightsConfirmed(event.target.checked)}/> Import qilinadigan kod o‘zimga tegishli yoki litsenziya bo‘yicha tahrirlashga ruxsatim bor.</label>
             <label className="workbench-import-button">ZIP import<input type="file" accept=".zip,application/zip" onChange={importZip} disabled={!rightsConfirmed||busy==="import"}/></label>
             <button type="button" onClick={exportZip}>ZIP eksport ↓</button>
           </div>
@@ -649,6 +804,7 @@ export default function ProjectWorkbench({ id }) {
           <div className="workbench-preview-notes">
             <span>ISOLATED PREVIEW</span>
             <p>Preview iframe tarmoq so‘rovlarini, cookie va parent sahifaga kirishni cheklaydi. External assetlar yuklanmaydi. HTML/CSS/classic JavaScript uchun mo‘ljallangan; bundler yoki ES module importlari to‘liq qo‘llab-quvvatlanmaydi.</p>
+            <p>rea-evidence/ ichidagi import qilingan REA source fayllari faqat o‘rganish va AI konteksti uchun saqlanadi; preview’da avtomatik ishlatilmaydi.</p>
             {moduleWarning && <p className="workbench-warning">Kodda ES module import/export belgisi bor. Bu izolyatsiyalangan preview’da modul resolver ishlamaydi.</p>}
           </div>
         </section>

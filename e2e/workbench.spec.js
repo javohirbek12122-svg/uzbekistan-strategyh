@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { createHash } from "node:crypto";
 import { test, expect } from "@playwright/test";
 
 test("all 50 projects open a dedicated editor workbench", async ({ page }) => {
@@ -66,4 +67,97 @@ test("authorized ZIP import validates files and runs the imported project in the
   await page.getByRole("button", { name: "Run Preview" }).click();
   const preview = page.frameLocator('iframe[title="PROJECT 027 isolated preview"]');
   await expect(preview.locator("h1")).toHaveText("Authorized ZIP import PASS");
+});
+
+
+test("REA Evidence JSON import stores only sanitized observation metadata", async ({ page }) => {
+  await page.goto("/#studio/001");
+  await page.locator(".workbench-import-rights input").check();
+
+  const capture = {
+    operation: "inspect_web_page",
+    evidence_id: "ev_" + "c".repeat(64),
+    created_at: "2026-12-02T12:00:00Z",
+    result: {
+      target: { title: "Authorized test dashboard", url: "https://example.test/dashboard?private=token" },
+      frames: [],
+      dom: { nodes: [{ node_name: "BODY", node_value: "RAW DOM SECRET SHOULD NOT PERSIST" }] },
+      accessibility: { total_nodes: 2, nodes: [] },
+      scripts: { total: 1, items: [{ url: "https://example.test/app.js?key=secret", source: { status: "included", text: "RAW SCRIPT SHOULD NOT PERSIST" } }] },
+      resources: [],
+      network: { requests: [{ url: "https://example.test/api?private=1", body: "RAW NETWORK BODY SHOULD NOT PERSIST" }] },
+      console: { events: [{ text_capture: { values: [{ text: "RAW CONSOLE SHOULD NOT PERSIST" }] } }] },
+      workers: [],
+      limitations: ["Passive capture is partial."]
+    }
+  };
+  await page.locator(".workbench-rea-import-json input[type=file]").setInputFiles({
+    name: "rea-evidence.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(capture))
+  });
+
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("REA capture metadata import qilindi");
+  await expect(page.locator(".cm-content").first()).toContainText("REA Evidence summary");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("talqerin-lab-v1:001"))).toContain("Authorized test dashboard");
+  const serialized = await page.evaluate(() => localStorage.getItem("talqerin-lab-v1:001"));
+  expect(serialized).toContain("Authorized test dashboard");
+  expect(serialized).toContain("https://example.test/dashboard");
+  expect(serialized).not.toContain("private=token");
+  expect(serialized).not.toContain("RAW DOM SECRET");
+  expect(serialized).not.toContain("RAW SCRIPT SHOULD NOT PERSIST");
+  expect(serialized).not.toContain("RAW NETWORK BODY");
+  expect(serialized).not.toContain("RAW CONSOLE");
+});
+
+test("REA script export ZIP imports verified source files without executing them in Preview", async ({ page }) => {
+  await page.goto("/#studio/002");
+  await page.locator(".workbench-import-rights input").check();
+
+  const zip = new JSZip();
+  const source = 'document.body.dataset.reaEvidenceExecuted = "yes";';
+  const sha256 = createHash("sha256").update(source, "utf8").digest("hex");
+  zip.file("manifest.json", JSON.stringify({
+    version: "1",
+    source_evidence_id: "ev_" + "d".repeat(64),
+    scripts: [{
+      relative_path: "example.test/assets/app.js",
+      url: "https://example.test/assets/app.js?cache=secret",
+      sha256,
+      byte_count: Buffer.byteLength(source)
+    }]
+  }));
+  zip.file("files/example.test/assets/app.js", source);
+
+  await page.locator(".workbench-rea-import-zip input[type=file]").setInputFiles({
+    name: "rea-export.zip",
+    mimeType: "application/zip",
+    buffer: await zip.generateAsync({ type: "nodebuffer" })
+  });
+
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("1 ta source import qilindi");
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("1 ta source import qilindi");
+  await expect(page.locator(".workbench-file")).toHaveCount(7);
+  await expect(page.locator(".cm-content").first()).toContainText("reaEvidenceExecuted");
+
+  await page.getByRole("button", { name: "Run Preview" }).click();
+  const preview = page.frameLocator('iframe[title="PROJECT 002 isolated preview"]');
+  await expect(preview.locator("body")).not.toHaveAttribute("data-rea-evidence-executed", "yes");
+  await expect(preview.locator("h1")).toBeVisible();
+});
+
+test("REA source manifest traversal paths are rejected without changing the current workspace", async ({ page }) => {
+  await page.goto("/#studio/003");
+  await page.locator(".workbench-import-rights input").check();
+  const zip = new JSZip();
+  zip.file("manifest.json", JSON.stringify({
+    scripts: [{ relative_path: "../outside.js", url: "https://example.test/outside.js" }]
+  }));
+  await page.locator(".workbench-rea-import-zip input[type=file]").setInputFiles({
+    name: "unsafe-rea-export.zip",
+    mimeType: "application/zip",
+    buffer: await zip.generateAsync({ type: "nodebuffer" })
+  });
+  await expect(page.locator(".workbench-rea-import-status")).toContainText("Import qilish mumkin bo‘lgan");
+  await expect(page.locator(".workbench-file")).toHaveCount(4);
 });

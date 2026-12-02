@@ -6,7 +6,7 @@ TALQERIN LAB har bir PROJECT 001–050 uchun mustaqil ish maydonini beradi. Maqs
 
 1. **PROJECT sahifasi** — asl topshiriq, qabul mezonlari va reference platformani ko‘ring.
 2. **Open Workbench** — `#studio/001` … `#studio/050` route orqali mustaqil editor sahifasini oching.
-3. **Reference** — tegishli tashqi saytni yangi oynada yoki, sayt ruxsat bersa, ichki iframe’da oching.
+3. **Reference** — tegishli tashqi saytni yangi oynada yoki, sayt ruxsat bersa, ichki iframe’da oching. Lokal REA capture va script export’ni Evidence Bridge panelidan import qiling.
 4. **Inspect site** — login talab qiladigan server funksiyasi reference HTML metadata va same-origin JavaScript/CSS URL inventarini yig‘adi.
 5. **Edit** — CodeMirror 6 orqali o‘z fayllaringizni tahrirlang, fayllar qo‘shing yoki olib tashlang.
 6. **Run Preview** — izolyatsiyalangan iframe’da HTML/CSS/classic JavaScript prototipini tekshiring.
@@ -91,7 +91,7 @@ Secret sozlanmagan bo‘lsa, AI endpoint `AI_PROVIDER_NOT_CONFIGURED` bilan 503 
 
 - AI: har bir hisob uchun 2 so‘rov/daqiqada.
 - Reference Inspector: har bir hisob uchun 8 so‘rov/daqiqada.
-- AI input: 30 tagacha fayl, 14 KB/fayl, 42 KB umumiy kod va 2,600 belgigacha prompt.
+- AI input: 30 tagacha tanlangan fayl, 14 KB/fayl, 42 KB umumiy kod va 2,600 belgigacha prompt. REA Evidence summary va 8 tagacha imported-source metama’lumoti reference konteksti sifatida uzatiladi.
 - AI output: 12 tagacha fayl, 14 KB/fayl va 70 KB umumiy javob.
 
 ## Edge Functions va SQL
@@ -126,3 +126,49 @@ Rasmiy yo‘riqnomalar:
 - Captured website script export: https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md
 
 TALQERIN hosted serveri foydalanuvchining Chrome CDP portiga ulanmaydi. Hosted inspector faqat ruxsat etilgan 50 reference saytdan passiv HTML metadata yig‘adi; chuqur capture va script export lokal REA’da bajariladi.
+
+### REA Evidence’ni Workbench’ga olib kirish
+
+REA lokal capture va export tayyor bo‘lgach, tegishli loyiha sahifasidagi **Open Workbench → REA Evidence Bridge** panelidan foydalaning.
+
+**1. Evidence JSON — kuzatuv xulosasi**
+
+Agar REA CLI yoki MCP’dan `inspect_web_page` uchun to‘liq Evidence JSON saqlagan bo‘lsangiz, `REA Evidence JSON import` tugmasini tanlang. Workbench raw capture’ni saqlamaydi. U faqat operation, Evidence ID, target title/URL (query va fragment olib tashlanadi), DOM/accessibility/script/resource/network/console/worker count’lari, script URL ro‘yxati va limitations’ni sanitizatsiya qilingan `REA-EVIDENCE.json` hamda `REA-EVIDENCE.md` hisobotlariga aylantiradi. DOM matni, console text, network body, cookie/storage qiymatlari va script source content’lari bu summary’ga ko‘chirilmaydi.
+
+REA’ning qisqa `inspect_web_page` summary JSON’i ham qabul qilinadi; unda script URL ro‘yxati bo‘lmasa, Workbench uni o‘ylab topmaydi.
+
+**2. Script Export ZIP — source fayllarni editor’ga olib kirish**
+
+REA qo‘llanmasidagi export oqimini bajaring:
+
+```bash
+rea list-browser-targets http://127.0.0.1:9222 --json
+rea inspect-web-page http://127.0.0.1:9222 TARGET_ID --observation-ms 1000 --include-script-sources --json > capture.json
+rea export-web-scripts capture.json exported-scripts --json
+rea analyze-javascript-application exported-scripts/files --json
+```
+
+Agar sizda to‘liq capture Evidence allaqachon bo‘lsa, `inspect-web-page`ni qayta ishlatish shart emas — `export-web-scripts`ni shu faylga qo‘llang. `--include-script-sources` kod manbalarini Evidence’ga qo‘shishi mumkin; uni ishlatishdan oldin sahifada maxfiy token, shaxsiy ma’lumot yoki litsenziya bilan cheklangan kod yo‘qligini tekshiring. CDP faqat loopback `127.0.0.1`da qolsin; portni LAN yoki internetga ochmang.
+
+`exported-scripts` papkasining ichidagi `manifest.json` va `files/` papkasini bitta ZIP’ga, o‘zaro nisbiy tuzilishini saqlagan holda joylang. Workbench’da **REA script export ZIP import** tugmasini tanlang. Import:
+- manifestdagi `relative_path` va archive’dagi `files/` fayllarini moslaydi;
+- manifest SHA-256 digest bergan bo‘lsa, source byte’larini tekshiradi;
+- path traversal, yashirin yo‘l va symbolic link’larni rad etadi;
+- faqat UTF-8 matnli source’larni `rea-evidence/` papkasiga saqlaydi;
+- limitdan katta, topilmagan, binary yoki tekshiruvdan o‘tmagan manbalarni skip qilib, sababini hisobotda ko‘rsatadi.
+
+Hozirgi REA import limitlari: ZIP 2 MB, bitta source 14 KB, jami workspace 280 KB, 30 ta umumiy workspace fayli va bir importda ko‘pi bilan 22 ta source. Katta bundle’ni to‘liq import qilishga da’vo qilinmaydi; kattaroq fayllar chetlatiladi va REA’ning o‘z lokal export/analyzer natijasida qoladi.
+
+**3. O‘rganilgan kodni xavfsiz qayta yaratish**
+
+Import qilingan `rea-evidence/` fayllari editor’da ko‘rinadi va tahrirlanadi, lekin izolyatsiyalangan Preview’da avtomatik bajarilmaydi. Ularni AI uchun manba konteksti sifatida tanlab yuborish mumkin. AI’ga yuborishdan oldin secret/PII’ni tekshiring; 14 KB/fayl va 42 KB umumiy input limiti amal qiladi. AI `rea-evidence/` fayllarini ustidan yozmaydi — mustaqil implementatsiyani odatiy loyiha fayllariga taklif qiladi. Natijani ko‘rib, Snapshot oling, Apply qiling, so‘ng Preview yoki o‘zingizning development muhitida test qiling.
+
+Bu import manba fayllarni “saytning to‘liq kodi”ga aylantirmaydi. Backend, private API, server-side logic, yetishmagan chunk’lar, binary assets va runtime-only xatti-harakatlar faqat mavjud Evidence orqali aniqlanadi; noma’lum bo‘lgan qism noma’lum deb qoladi.
+
+**Ruxsat va rasmiy download:** faqat o‘zingiz boshqaradigan Chrome/browser va tahlil qilish/tahrirlashga haqli bo‘lgan sahifalarni tekshiring. REA’ni faqat rasmiy `morluto/rea` GitHub repository, `rea.tools` yoki shu rasmiy repository ko‘rsatgan `rea-agents` npm paketidan oling. O‘xshash nomdagi fork, ZIP yoki noma’lum executable’ni o‘rnatmang; videoda ko‘rsatilgan fake-copy/malware xavfi sabab source va release manbasini tekshiring.
+
+Rasmiy yo‘riqnomalar:
+- [Browser observation with CDP](https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md)
+- [Captured website scripts and static JavaScript analysis](https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md)
+
+**Maxfiylik eslatmasi:** import qilingan REA source fayllar ichida tokenlar, ichki URL yoki shaxsiy ma’lumot bo‘lishi mumkin. Cloud/AI’ga yuborishdan oldin fayllarni tekshiring; avtomatik secret scan to‘liq himoya bermaydi.
