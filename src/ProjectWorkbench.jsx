@@ -124,7 +124,10 @@ ${project.test || "Qabul mezonlarini belgilang."}
 `
   };
 }
-function readLocalSnapshots(projectId) {\n  try { return JSON.parse(localStorage.getItem("talqerin-lab-history-v1:" + projectId) || "[]").slice(0, 5); }\n  catch { return []; }\n}\nfunction readLocal(projectId, project) {
+function readLocalSnapshots(projectId) {
+  try { return JSON.parse(localStorage.getItem("talqerin-lab-history-v1:" + projectId) || "[]").slice(0, 5); }
+  catch { return []; }
+}
   try {
     const saved = localStorage.getItem(`talqerin-lab-v1:${projectId}`);
     if (saved) {
@@ -169,7 +172,8 @@ function isSensitive(text) {
 export default function ProjectWorkbench({ id }) {
   const project = projects.find((item) => item.id === id);
   const [workspace, setWorkspace] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]));
-  const [activeFile, setActiveFile] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]).activeFile);\n  const [localSnapshots, setLocalSnapshots] = useState(() => readLocalSnapshots(id));
+  const [activeFile, setActiveFile] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]).activeFile);
+  const [localSnapshots, setLocalSnapshots] = useState(() => readLocalSnapshots(id));
   const [previewKey, setPreviewKey] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(true);
   const [status, setStatus] = useState("Lokal autosave tayyor");
@@ -187,15 +191,14 @@ export default function ProjectWorkbench({ id }) {
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const previewDoc = useMemo(() => makePreview(workspace.files), [workspace.files]);
   const activeContent = workspace.files[activeFile] ?? "";
-
   useEffect(() => {
     const key = `talqerin-lab-v1:${id}`;
     const timer = window.setTimeout(() => {
       try {
-        const payload = { ...workspace, activeFile, savedAt: new Date().toISOString() };
+        const payload = { files: workspace.files, activeFile, title: workspace.title, savedAt: new Date().toISOString() };
         const serialized = JSON.stringify(payload);
-        if (serialized.length > 350000) {
-          setStatus("Lokal saqlash limiti: 350 KB dan oshdi.");
+        if (new TextEncoder().encode(serialized).length > 330000) {
+          setStatus("Lokal saqlash limiti: 330 KB dan oshdi.");
           return;
         }
         localStorage.setItem(key, serialized);
@@ -205,7 +208,12 @@ export default function ProjectWorkbench({ id }) {
       }
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [workspace, activeFile, id]);
+  }, [workspace.files, workspace.title, activeFile, id]);
+
+  useEffect(() => {
+    try { localStorage.setItem("talqerin-lab-history-v1:" + id, JSON.stringify(localSnapshots.slice(0, 5))); }
+    catch { /* local history is best-effort */ }
+  }, [localSnapshots, id]);
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -295,8 +303,8 @@ export default function ProjectWorkbench({ id }) {
 
   const saveCloud = async () => {
     if (!supabase || !session?.user) return setAuthMessage("Avval email orqali kiring.");
-    const size = JSON.stringify(workspace.files).length;
-    if (size > MAX_PROJECT_CHARS) return setStatus("Cloud saqlash limiti 280 KB.");
+    const size = new TextEncoder().encode(JSON.stringify(workspace.files)).length;
+    if (size > 320000) return setStatus("Cloud saqlash limiti 320 KB.");
     setBusy("cloud");
     setStatus("Cloud saqlanmoqda...");
     const existing = await supabase.from("talqerin_lab_workspaces")
@@ -320,7 +328,8 @@ export default function ProjectWorkbench({ id }) {
       setStatus("Cloud saqlashda xato: " + error.message);
       return;
     }
-    setWorkspace((current) => ({ ...current, cloudId: data.id, revision: data.revision }));\n    const version = await supabase.from("talqerin_lab_workspace_versions").insert({
+    setWorkspace((current) => ({ ...current, cloudId: data.id, revision: data.revision }));
+    const version = await supabase.from("talqerin_lab_workspace_versions").insert({
       workspace_id: data.id,
       owner_id: session.user.id,
       revision: data.revision,
