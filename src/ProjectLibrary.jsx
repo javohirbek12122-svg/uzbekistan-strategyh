@@ -45,13 +45,13 @@ export default function ProjectLibrary() {
   return (
     <section className="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
       <div className="section-heading">
-        <span className="eyebrow">04 / YARQIVO LAB · 50 PROJECTS</span>
+        <span className="eyebrow">04 / YARQIVO LAB · PROJECT INDEX</span>
         <span className="section-note">PRACTICE · BUILD · LEARN</span>
       </div>
       <div className="projects-intro">
         <div>
           <span className="eyebrow eyebrow-acid">YARQIVO LAB / 50 PROJECTS</span>
-          <h2 id="projects-title">50 projects, one standard.<br /><em>Real-world references.</em></h2>
+          <h2 id="projects-title">50 projects. One platform.<br /><em>Real-world references.</em></h2>
         </div>
         <p>
           Yoshlar-Ishi manbasidagi 50 ta original amaliy va startap loyihasi saqlangan. Har biriga shu vazifaga mos,
