@@ -679,6 +679,14 @@ export default function ProjectWorkbench({ id }) {
                 <a href="https://rea.tools/" target="_blank" rel="noopener noreferrer">REA rasmiy sayti ↗</a>
                 <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md" target="_blank" rel="noopener noreferrer">Browser observation qo‘llanmasi ↗</a>
                 <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md" target="_blank" rel="noopener noreferrer">Captured script export qo‘llanmasi ↗</a>
+                <details className="workbench-rea-quickstart">
+                  <summary>Local REA quickstart · 3 qadam</summary>
+                  <p>O‘zingiz boshqaradigan Chrome CDP sessiyasida, faqat loopback endpoint’dan foydalaning.</p>
+                  <pre>{`rea list-browser-targets http://127.0.0.1:9222 --json`}</pre>
+                  <pre>{`rea inspect-web-page http://127.0.0.1:9222 TARGET_ID --observation-ms 1000 --include-script-sources --json > capture.json`}</pre>
+                  <pre>{`rea export-web-scripts capture.json exported-scripts --json`}</pre>
+                  <p>exported-scripts papkasidagi manifest.json va files/ papkasini nisbiy tuzilishini saqlagan holda ZIP qiling; keyin yuqoridagi ZIP importdan foydalaning.</p>
+                </details>
               </div>
               <div className="workbench-rea-import">
                 <span className="eyebrow">REA EVIDENCE BRIDGE / IMPORT</span>
