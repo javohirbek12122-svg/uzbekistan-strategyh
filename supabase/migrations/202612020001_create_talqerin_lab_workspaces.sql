@@ -121,3 +121,47 @@ $$;
 
 revoke all on function public.consume_talqerin_lab_ai_quota(uuid, timestamptz) from public, anon, authenticated;
 grant execute on function public.consume_talqerin_lab_ai_quota(uuid, timestamptz) to service_role;
+
+
+-- Authenticated server-only quota for read-only inspections of the 50 curated references.
+create table if not exists public.talqerin_lab_inspect_usage (
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  minute_bucket timestamptz not null,
+  request_count smallint not null default 1 check (request_count between 1 and 8),
+  primary key (owner_id, minute_bucket)
+);
+alter table public.talqerin_lab_inspect_usage enable row level security;
+revoke all on table public.talqerin_lab_inspect_usage from public, anon, authenticated;
+grant select, insert, update on table public.talqerin_lab_inspect_usage to service_role;
+drop policy if exists "TALQERIN server manages inspect quota" on public.talqerin_lab_inspect_usage;
+create policy "TALQERIN server manages inspect quota"
+  on public.talqerin_lab_inspect_usage for all to service_role
+  using (true) with check (true);
+
+create or replace function public.consume_talqerin_lab_inspect_quota(
+  p_owner_id uuid,
+  p_minute_bucket timestamptz
+) returns boolean
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare v_count smallint;
+begin
+  insert into public.talqerin_lab_inspect_usage(owner_id, minute_bucket, request_count)
+  values (p_owner_id, p_minute_bucket, 1)
+  on conflict (owner_id, minute_bucket)
+  do update set request_count = public.talqerin_lab_inspect_usage.request_count + 1
+    where public.talqerin_lab_inspect_usage.request_count < 8
+  returning request_count into v_count;
+  return v_count is not null;
+end;
+$$;
+revoke all on function public.consume_talqerin_lab_inspect_quota(uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.consume_talqerin_lab_inspect_quota(uuid, timestamptz) to service_role;
+
+-- The AI quota has no user-facing policy. Only the server role is allowed to manage it.
+drop policy if exists "TALQERIN server manages AI quota" on public.talqerin_lab_ai_usage;
+create policy "TALQERIN server manages AI quota"
+  on public.talqerin_lab_ai_usage for all to service_role
+  using (true) with check (true);
