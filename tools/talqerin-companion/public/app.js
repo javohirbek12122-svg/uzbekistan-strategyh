@@ -145,8 +145,16 @@ function renderCapture(result) {
   }
 
   elements.evidenceDownload.href = result.evidenceUrl;
+  elements.zipDownload.href = result.zipUrl || "#";
   elements.zipDownload.hidden = !result.zipUrl;
-  if (result.zipUrl) elements.zipDownload.href = result.zipUrl;
+  elements.evidenceDownload.onclick = (event) => {
+    event.preventDefault();
+    void downloadArtifact(result.evidenceUrl, "REA-EVIDENCE.json").catch((error) => toast(error.message, true));
+  };
+  elements.zipDownload.onclick = (event) => {
+    event.preventDefault();
+    if (result.zipUrl) void downloadArtifact(result.zipUrl, "REA-SCRIPTS.zip").catch((error) => toast(error.message, true));
+  };
   elements.workbench.href = result.workbenchUrl;
 
   const note = result.importedScriptCount
@@ -156,6 +164,27 @@ function renderCapture(result) {
     ? " " + result.skippedScriptCount + " ta source cheklov yoki mavjud emasligi sabab chetlatildi."
     : "";
   toast(note + skipped);
+}
+
+async function downloadArtifact(path, filename) {
+  if (!path || !state.token) throw new Error("Download uchun local session tayyor emas.");
+  const response = await fetch(path, {
+    headers: { "X-TALQERIN-TOKEN": state.token },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.error || "Download bajarilmadi.");
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
 }
 
 async function startBrowser() {
