@@ -68,3 +68,13 @@ The connected Supabase project contains other applications and tables. Their sch
 Pushes to `main` build and publish the site to GitHub Pages. A second step checks the deployed HTML, assets, PWA manifest, service worker, robots file and sitemap.
 
 Public site: https://javohirbek12122-svg.github.io/uzbekistan-strategyh/
+
+## TALQERIN LAB — 50 project workbench
+
+Every PROJECT 001–050 has a dedicated editor route. The workbench includes local autosave, snapshots, CodeMirror editing, isolated HTML/CSS/JavaScript preview, ZIP import/export, Supabase cloud revisions, a curated passive reference inspector and an optional AI rebuild proposal flow.
+
+- Workbench guide, security limits and AI setup: docs/TALQERIN-LAB-WORKBENCH.md
+- Reference inspector Edge Function: supabase/functions/talqerin-reference-inspect/index.ts
+- AI rebuild Edge Function: supabase/functions/talqerin-lab-ai/index.ts
+
+The hosted inspector is passive HTML metadata/resource inventory, not a full website source-code downloader or REA runtime. For authorized deep browser observation and captured script export, use the official local REA project and follow its browser capture/export guides. AI provider secrets belong in Supabase Edge Function Secrets, never in the browser or repository.
