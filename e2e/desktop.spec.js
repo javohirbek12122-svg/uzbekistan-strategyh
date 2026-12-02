@@ -22,8 +22,10 @@ test("desktop landing page hydrates and renders the NOVA experience", async ({ p
   await expect(scene).toHaveAttribute("data-compute-backend", "rust-wasm-worker");
   const computeMs = Number(await scene.getAttribute("data-compute-ms"));
   const pointCount = Number(await scene.getAttribute("data-compute-points"));
+  const parityError = Number(await scene.getAttribute("data-compute-parity-error"));
   expect(Number.isFinite(computeMs) && computeMs >= 0).toBe(true);
   expect(pointCount).toBeGreaterThan(0);
+  expect(Number.isFinite(parityError) && parityError <= 1e-4).toBe(true);
 
   expect(pageErrors).toEqual([]);
 });
