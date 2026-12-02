@@ -3,7 +3,9 @@ import test from "node:test";
 import { inflateRawSync } from "node:zlib";
 import {
   buildZip,
+  isOfficialReaRepository,
   isSafeReaPath,
+  isSupportedNodeVersion,
   makeCompactEvidence,
   makeSafeExportManifest,
   sanitizeWebUrl,
@@ -29,6 +31,21 @@ function readLocalZipEntries(zip) {
   }
   return entries;
 }
+
+test("accepts only the official REA repository and supported runtime versions", () => {
+  assert.equal(isOfficialReaRepository("git+https://github.com/morluto/rea.git"), true);
+  assert.equal(isOfficialReaRepository("https://github.com/morluto/rea"), true);
+  assert.equal(isOfficialReaRepository("https://github.com/untrusted/rea"), false);
+  assert.equal(isOfficialReaRepository("https://github.com/morluto/rea-fork"), false);
+  assert.equal(isSupportedNodeVersion("22.23.3"), false);
+  assert.equal(isSupportedNodeVersion("22.23.4"), true);
+  assert.equal(isSupportedNodeVersion("24.22.0"), false);
+  assert.equal(isSupportedNodeVersion("24.22.1"), true);
+  assert.equal(isSupportedNodeVersion("26.12.0"), false);
+  assert.equal(isSupportedNodeVersion("26.12.1"), true);
+  assert.equal(isSupportedNodeVersion("27.0.0"), true);
+  assert.equal(isSupportedNodeVersion("23.1.0"), false);
+});
 
 test("sanitizes URLs by removing credentials, query values and fragments", () => {
   assert.equal(
