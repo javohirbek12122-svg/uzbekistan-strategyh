@@ -180,6 +180,20 @@ export function makeSafeExportManifest(rawManifest) {
       };
     }
 
+    const digest = safeDigest(content.sha256);
+    const byteCount = Number.isSafeInteger(content.bytes) && content.bytes >= 0 ? content.bytes : null;
+    if (!digest || byteCount === null) {
+      return {
+        source: sourceRecord,
+        url,
+        content: {
+          state: "unavailable",
+          reason: "missing_integrity_metadata",
+          message: "Source did not include a valid SHA-256 digest and byte count.",
+        },
+      };
+    }
+
     const representation = [
       "debugger-source-utf8",
       "playwright-response-body-bytes",
@@ -194,8 +208,8 @@ export function makeSafeExportManifest(rawManifest) {
         relative_path: relativePath,
         layout: content.layout === "isolated" ? "isolated" : "url-path",
         layout_reason: typeof content.layout_reason === "string" ? content.layout_reason.slice(0, 180) : null,
-        sha256: safeDigest(content.sha256) || "0".repeat(64),
-        bytes: Number.isSafeInteger(content.bytes) && content.bytes >= 0 ? content.bytes : 0,
+        sha256: digest,
+        bytes: byteCount,
         media_type: typeof content.media_type === "string" ? content.media_type.slice(0, 120) : null,
         redacted: typeof content.redacted === "boolean" ? content.redacted : null,
         representation,
@@ -203,11 +217,16 @@ export function makeSafeExportManifest(rawManifest) {
     };
   });
 
-  const captureCompleteness = asObject(root.capture_completeness) || {
-    status: "unknown",
-    equality_eligible: false,
-    missing_sections: [],
-    truncated_sections: [],
+  const rawCompleteness = asObject(root.capture_completeness) || {};
+  const captureCompleteness = {
+    status: ["complete", "partial", "incomplete", "unknown"].includes(rawCompleteness.status) ? rawCompleteness.status : "unknown",
+    equality_eligible: Boolean(rawCompleteness.equality_eligible),
+    missing_sections: Array.isArray(rawCompleteness.missing_sections)
+      ? rawCompleteness.missing_sections.filter((item) => typeof item === "string").slice(0, 30).map((item) => item.slice(0, 80))
+      : [],
+    truncated_sections: Array.isArray(rawCompleteness.truncated_sections)
+      ? rawCompleteness.truncated_sections.filter((item) => typeof item === "string").slice(0, 30).map((item) => item.slice(0, 80))
+      : [],
   };
   const sourceEvidenceId = typeof root.source_evidence_id === "string" && /^ev_[a-f0-9]{64}$/i.test(root.source_evidence_id)
     ? root.source_evidence_id
