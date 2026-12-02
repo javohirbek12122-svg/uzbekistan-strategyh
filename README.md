@@ -1,30 +1,31 @@
-# NOVA — Interactive Digital Studio
+# NOVA® — Interactive Digital Studio
 
-An original motion-led digital experience inspired by contemporary experimental web design. This project is an independent implementation; it does not copy DICH Fashion source code, assets, or proprietary components.
+NOVA is an original motion-led digital studio experience built as a progressive web application. The project is an independent implementation: it studies interaction patterns and motion craft without copying third-party source code, assets, or proprietary components.
+
+## Product experience
+
+- **Generative hero** — Three.js WebGPURenderer + TSL material, WebGL fallback, adaptive detail and CSS recovery.
+- **Interactive portfolio** — category filters and accessible case-study dialogs. Entries are clearly presented as NOVA Lab concept studies, not client claims.
+- **Service system** — expandable service descriptions and deliverable building blocks.
+- **Creative playground** — users can change shape, colour palette and visual density in a local interactive study.
+- **Project brief configurator** — a four-step workflow for service, outcome, scope and timeline; the result can be copied or transferred directly into the contact form.
+- **Process timeline** — discover, define, build and refine.
+- **FAQ** — native accessible disclosure elements.
+- **Contact workflow** — submits only to the isolated `public.nova_contact_messages` table; client-side validation follows the existing RLS insert checks.
+- **Responsive experience** — keyboard navigation, reduced-motion support, mobile menu, reading progress and mobile-specific layout.
 
 ## Production stack
 
 - **React 19 + Vite 8** — application shell and production build.
 - **Three.js WebGPURenderer + TSL** — node-based procedural material and vertex displacement.
-- **WebGL 2 fallback** — WebGPURenderer can select its WebGL 2 backend where WebGPU is unavailable; if renderer initialization fails, the app falls back to a conventional Three.js WebGL renderer.
-- **GSAP + ScrollTrigger + Observer** — scroll reveals, motion timelines, and velocity-aware ticker response.
-- **Supabase** — isolated `public.nova_contact_messages` contact table with Row Level Security.
-- **GitHub Actions + GitHub Pages** — automated build and static deployment.
+- **WebGL 2 fallback** — progressive enhancement; unsupported or failed renderers fall back to a CSS artwork.
+- **GSAP + Observer** — entrance motion and velocity-aware ticker.
+- **Supabase** — contact message storage with Row Level Security.
+- **GitHub Actions + GitHub Pages** — dependency audit, build, smoke tests, Playwright desktop/mobile tests, and post-deploy asset checks.
 
 ## Graphics strategy
 
-The hero uses TSL node materials so Three.js can compile the material for WebGPU/WGSL or the WebGL 2 backend. The scene uses GPU-side vertex displacement, procedural contour/flow fields, pointer response, orbital geometry, and particles.
-
-WebGPU is treated as progressive enhancement rather than a hard requirement. Browser support is not universal, and Three.js documents WebGPURenderer as experimental; the application keeps a WebGL fallback. The TSL path is preferred over raw ShaderMaterial because raw ShaderMaterial is not supported by WebGPURenderer.
-
-## Performance
-
-- The hero scene is loaded with React `lazy()`.
-- GSAP plugins are loaded only when the motion system starts.
-- Vendor modules are split into separate chunks using Vite/Rolldown code splitting.
-- DPR and particle counts are capped on smaller screens.
-- Rendering pauses when the hero leaves the viewport or the tab is hidden.
-- `prefers-reduced-motion` is respected.
+The hero uses TSL node materials for the WebGPU/WGSL path and preserves a WebGL 2 route. The scene is lazy-loaded and adapts pixel ratio, geometry and particles based on memory, CPU, data saver, viewport and reduced-motion preferences. Rendering pauses when the scene is not visible or the page is hidden.
 
 ## Local development
 
@@ -33,12 +34,23 @@ npm install
 npm run dev
 ```
 
-## Supabase
+Production validation:
 
-The contact form writes only to `public.nova_contact_messages`. RLS is enabled; anonymous visitors can insert valid contact messages but cannot select or read rows. Do not expose Supabase secret/service-role keys in frontend code.
+```bash
+npm run build
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+## Supabase and data safety
+
+The browser only writes contact submissions to `public.nova_contact_messages`. RLS is enabled; anonymous visitors have INSERT permission only and no SELECT privilege. Only a Supabase publishable key is used in browser code. Never place secret/service-role keys in frontend files.
+
+The connected Supabase project contains other applications and tables. Their schema, functions and policies are not modified by NOVA changes.
 
 ## Deployment
 
-Pushes to `main` run the build and GitHub Pages deployment workflows. The public site is:
+Pushes to `main` build and publish the site to GitHub Pages. A second step checks the deployed HTML, assets, PWA manifest, service worker, robots file and sitemap.
 
-https://javohirbek12122-svg.github.io/uzbekistan-strategyh/
+Public site: https://javohirbek12122-svg.github.io/uzbekistan-strategyh/
