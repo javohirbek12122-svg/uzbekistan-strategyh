@@ -33,6 +33,11 @@ export default defineConfig({
         hasTouch: true
       },
       testMatch: /mobile\.spec\.js/
+    },
+    {
+      name: "workbench-chromium",
+      use: { browserName: "chromium", viewport: { width: 1440, height: 1000 } },
+      testMatch: /workbench\.spec\.js/
     }
   ],
   webServer: {
