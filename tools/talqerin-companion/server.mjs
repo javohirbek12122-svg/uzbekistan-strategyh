@@ -1,6 +1,6 @@
 import http from "node:http";
 import { spawn } from "node:child_process";
-import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { constants as fsConstants, existsSync } from "node:fs";
 import {
   access, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile,
@@ -430,6 +430,21 @@ async function readSafeExportFiles(exportDirectory) {
       const bytes = await readFile(sourcePath);
       if (bytes.includes(0)) {
         skipped.push({ path: relativePath, reason: "Binary source import qilinmaydi." });
+        continue;
+      }
+      if (bytes.length !== record.content.bytes) {
+        skipped.push({ path: relativePath, reason: "Manifest byte count mos kelmadi." });
+        continue;
+      }
+      const digest = createHash("sha256").update(bytes).digest("hex");
+      if (digest !== record.content.sha256) {
+        skipped.push({ path: relativePath, reason: "SHA-256 digest mos kelmadi." });
+        continue;
+      }
+      try {
+        new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        skipped.push({ path: relativePath, reason: "Source UTF-8 matn emas." });
         continue;
       }
       fileEntries.push({ name: "files/" + relativePath, data: bytes });
