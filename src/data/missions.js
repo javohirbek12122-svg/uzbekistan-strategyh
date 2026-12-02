@@ -199,13 +199,13 @@ const referenceSites = {
     "availabilityNote": "Katalog asosan Shimoliy Amerika punktlariga yo‘naltirilgan; O‘zbekiston bo‘yicha natijalar bo‘lmasligi mumkin."
   },
   "017": {
-      "name": "Power Usage Calculator",
-      "domain": "powerusagecalculator.com",
-      "logoDomain": "powerusagecalculator.com",
-      "url": "https://powerusagecalculator.com/",
-      "kind": "Elektr energiyasi sarfi kalkulyatori",
-      "summary": "Jihozning quvvati, kunlik ishlash vaqti va elektr tarifini kiritib kWh sarfi hamda taxminiy xarajatni hisoblaydigan onlayn vosita.",
-      "availabilityNote": "Tarifni o‘zingizning elektr hisobingizdagi qiymat bilan almashtiring; boshqa mamlakat valyutasi yoki standart tarifni O‘zbekiston tarifi deb qabul qilmang."
+      "name": "RapidTables — Electricity Bill Calculator",
+      "domain": "rapidtables.com",
+      "logoDomain": "rapidtables.com",
+      "url": "https://www.rapidtables.com/calc/electric/electricity-calculator.html",
+      "kind": "Elektr energiyasi sarfi va xarajati kalkulyatori",
+      "summary": "Jihozning quvvati, kunlik ishlatish vaqti va kWh tarifidan elektr sarfi hamda taxminiy kunlik, oylik va yillik xarajatni hisoblaydi.",
+      "availabilityNote": "Tarifni o‘zingizning elektr hisobingizdagi qiymat bilan kiriting; saytdagi namunaviy tariflar O‘zbekiston tarifi o‘rnini bosmaydi."
   },
   "018": {
     "name": "Plant Spacing Calculator",
@@ -324,22 +324,21 @@ const referenceSites = {
     "availabilityNote": "Tashuvchilar, narxlar va qamrov yuboruvchi hamda qabul qiluvchi mamlakatga bog‘liq."
   },
   "031": {
-    "name": "UnitPrice.org",
-    "domain": "unitprice.org",
-    "logoDomain": "unitprice.org",
-    "url": "https://unitprice.org/",
-    "kind": "Birlik narxi kalkulyatori",
-    "summary": "Turli qadoqlarning kilogramm yoki litr uchun narxini hisoblab, tejamkor variantni solishtirish vositasi.",
-    "availabilityNote": ""
+      "name": "AZRS — Grocery Price Comparison Calculator",
+      "domain": "azrscorp.com",
+      "logoDomain": "azrscorp.com",
+      "url": "https://www.azrscorp.com/features/grocery-price-comparison-calculator/",
+      "kind": "Mahsulot birligi narxini taqqoslash kalkulyatori",
+      "summary": "Turli qadoqdagi mahsulotlar narxini umumiy o‘lchov birligiga keltirib, gramm, kilogramm, millilitr yoki litr uchun eng tejamkor variantni ko‘rsatadi."
   },
   "032": {
-    "name": "Dayfork Recipe Scaler",
-    "domain": "dayforkapp.com",
-    "logoDomain": "dayforkapp.com",
-    "url": "https://dayforkapp.com/tools/recipe-scaler/",
-    "kind": "Retsept porsiyasini moslashtirish",
-    "summary": "Retsept masalliqlarining miqdorini kerakli porsiya soniga mutanosib qayta hisoblaydigan brauzer kalkulyatori.",
-    "availabilityNote": ""
+      "name": "Toolyoga — Recipe Scaler",
+      "domain": "toolyoga.com",
+      "logoDomain": "toolyoga.com",
+      "url": "https://toolyoga.com/t/recipe-scaler",
+      "kind": "Retsept porsiyasini moslashtirish kalkulyatori",
+      "summary": "Boshlang‘ich va kerakli porsiya sonini kiritib, masalliqlar miqdorini mos ravishda qayta hisoblashga yordam beradi.",
+      "availabilityNote": "Sayt bu vositani brauzerda ishlashini bildiradi; maxfiy retsept yoki shaxsiy ma’lumot kiritishdan avval maxfiylik shartlarini tekshiring."
   },
   "033": {
     "name": "Supercook",
@@ -360,12 +359,12 @@ const referenceSites = {
     "availabilityNote": "Professional biznes uchun mo‘ljallangan tijoriy xizmat; ayrim funksiyalar pullik rejada."
   },
   "035": {
-      "name": "Miniteur — Multiple Timers",
-      "domain": "miniteur.com",
-      "logoDomain": "miniteur.com",
-      "url": "https://miniteur.com/multiple-timers/",
+      "name": "Lab Laps — Multi Timer",
+      "domain": "lablaps.com",
+      "logoDomain": "lablaps.com",
+      "url": "https://www.lablaps.com/multi-timer",
       "kind": "Bir nechta mustaqil taymer",
-      "summary": "Bir vaqtda bir nechta nomlangan taymerlarni ishga tushirish, alohida pauza qilish va ulashish vositasi."
+      "summary": "Nomlangan bir nechta taymerni parallel ishga tushirish, ularni alohida pauza qilish yoki qayta sozlash uchun brauzer vositasi."
   },
   "036": {
     "name": "Travelmath Driving Time",
@@ -386,13 +385,13 @@ const referenceSites = {
     "availabilityNote": ""
   },
   "038": {
-    "name": "QUALITAS TR Tolerance Calculator",
-    "domain": "qualitas.tr",
-    "logoDomain": "qualitas.tr",
-    "url": "https://qualitas.tr/tools/tolerance-calculator/",
-    "kind": "O‘lcham toleransi kalkulyatori",
-    "summary": "Nominal o‘lcham, yuqori-pastki og‘ishlar va haqiqiy o‘lchovlarni ruxsat chegarasi bilan solishtirish vositasi.",
-    "availabilityNote": "Bu o‘quv kalkulyatori; ishlab chiqarish yoki sifat nazoratida amaldagi standart, o‘lchov noaniqligi va muhandis tasdig‘i zarur."
+      "name": "Precision Tolerance Fit Calculator",
+      "domain": "tolerancecalculator.online",
+      "logoDomain": "tolerancecalculator.online",
+      "url": "https://tolerancecalculator.online/en",
+      "kind": "ISO 286 o‘lcham va moslik toleransi kalkulyatori",
+      "summary": "Nominal o‘lcham va teshik/val tolerans sinflaridan ruxsat chegaralari, bo‘shliq yoki siqilma moslikni hisoblaydi.",
+      "availabilityNote": "Bu muhandislik ma’lumotnoma vositasi. Real ishlab chiqarish va sifat nazoratida amaldagi standart, kalibrlangan o‘lchov va mutaxassis tasdig‘i shart."
   },
   "039": {
     "name": "Microsoft Presidio",
