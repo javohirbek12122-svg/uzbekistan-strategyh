@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("desktop landing page hydrates and renders the NOVA experience", async ({ page }) => {
+test("desktop landing page hydrates and renders the YARQIVO experience", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
@@ -71,7 +71,7 @@ test("brief builder carries the selected service into the contact form", async (
 
   await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
   await expect(page.locator('select[name="project"]')).toHaveValue("Motion systems");
-  await expect(page.locator('textarea[name="message"]')).toHaveValue(/NOVA — LOYIHA BRIEFI/);
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/YARQIVO — LOYIHA BRIEFI/);
   await expect(page.locator('textarea[name="message"]')).toHaveValue(/3D \/ motion/);
 });
 
