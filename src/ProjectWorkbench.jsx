@@ -554,8 +554,10 @@ export default function ProjectWorkbench({ id }) {
       setWorkspace((current) => ({ ...current, files: nextFiles }));
       setActiveFile("REA-EVIDENCE.md");
       setReaImportMessage("REA capture metadata import qilindi. Xom DOM, cookie, storage qiymatlari va kod body’lari saqlanmadi.");
+      setReaImportMessage("REA capture metadata import qilindi. Xom DOM, cookie, storage qiymatlari va kod body’lari saqlanmadi.");
       setStatus("REA Evidence xavfsiz summary sifatida import qilindi.");
     } catch (error) {
+      setReaImportMessage(error.message || "REA Evidence import xatosi.");
       setStatus(error.message || "REA Evidence import xatosi.");
     } finally {
       setBusy("");
@@ -579,6 +581,7 @@ export default function ProjectWorkbench({ id }) {
       setReaImportMessage(note + skipped + " Source fayllar rea-evidence/ ichida saqlandi va Preview’da ishlatilmaydi.");
       setStatus("REA script export import qilindi · " + note + skipped);
     } catch (error) {
+      setReaImportMessage(error.message || "REA script export import xatosi.");
       setStatus(error.message || "REA script export import xatosi.");
     } finally {
       setBusy("");
