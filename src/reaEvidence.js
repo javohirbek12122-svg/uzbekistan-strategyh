@@ -243,7 +243,7 @@ export async function importReaScriptExportZip(file, existingFiles) {
       continue;
     }
     if (!script.safe) {
-      skippedScripts.push({ path: "unsafe path", reason: "Manifest yo‘li xavfsiz emas" });
+      skippedScripts.push({ path: script.relativePath || ("script " + (script.index + 1)), reason: script.reason || "Manifest yo‘li xavfsiz emas yoki source mavjud emas" });
       continue;
     }
     const relative = script.relativePath.replace(/^files\//, "");
@@ -310,6 +310,9 @@ export async function importReaScriptExportZip(file, existingFiles) {
     schema: "talqerin-rea-evidence/v1",
     operation: "export_web_scripts",
     evidenceId: normalized.sourceEvidenceId,
+    captureKind: normalized.captureKind,
+    captureSha256: normalized.captureSha256,
+    analysisInputPath: normalized.analysisInputPath,
     capturedAt: "",
     target: { title: "REA exported browser sources", url: "", origin: "" },
     counts: { scriptsInManifest: normalized.total, scriptsImported: importedScripts.length, scriptsSkipped: skippedScripts.length },
@@ -320,6 +323,7 @@ export async function importReaScriptExportZip(file, existingFiles) {
     importedScripts,
     skippedScripts: skippedScripts.slice(0, 30),
     limitations: [
+      ...normalized.limitations,
       "REA export oldindan olingan local Chrome capture’dagi Debugger sources’ni chiqaradi; bu to‘liq sayt yoki server/backend kodi degani emas.",
       "Manbalar rea-evidence/ papkasiga joylashtirildi va preview’da avtomatik bajarilmaydi.",
       "Faqat 14 KB dan kichik UTF-8 manbalar import qilindi; katta, binary yoki yetishmayotgan fayllar chetlatildi."
@@ -373,6 +377,9 @@ function optionalDigest(record) {
   const candidates = [
     record?.sha256,
     record?.source_sha256,
+    record?.capture_sha256,
+    record?.content?.sha256,
+    record?.content?.source_sha256,
     record?.digest,
     record?.source?.sha256,
     record?.source?.digest?.sha256
@@ -386,26 +393,36 @@ export function normalizeReaScriptManifest(manifest) {
     throw new Error("REA script export manifest.json ichida scripts ro‘yxati topilmadi.");
   }
   const scripts = root.scripts.map((item, index) => {
-    const relativePath = String(item?.relative_path || item?.path || "");
-    const safe = safeReaRelativePath(relativePath);
+    const content = object(item?.content) || {};
+    const state = cleanText(content.state || item?.state || "", 40);
+    const relativePath = String(content.relative_path || item?.relative_path || item?.path || "");
+    const safe = state !== "unavailable" && safeReaRelativePath(relativePath);
+    const bytes = Number.isSafeInteger(content.bytes) ? content.bytes :
+      Number.isSafeInteger(item?.byte_count) ? item.byte_count :
+      Number.isSafeInteger(item?.size_bytes) ? item.size_bytes :
+      Number.isSafeInteger(item?.bytes) ? item.bytes : null;
     return {
       index,
+      state: state || (safe ? "exported" : "unavailable"),
       relativePath: safe ? relativePath : "",
       safe,
+      reason: state === "unavailable" ? cleanText(content.reason || item?.reason || "REA source unavailable", 160) : "",
       url: safeWebUrl(item?.url || item?.source_url || ""),
       sha256: optionalDigest(item),
-      bytes: Number.isSafeInteger(item?.byte_count) ? item.byte_count :
-        Number.isSafeInteger(item?.size_bytes) ? item.size_bytes :
-        Number.isSafeInteger(item?.bytes) ? item.bytes : null,
-      layout: cleanText(item?.layout || "", 80),
-      layoutReason: cleanText(item?.layout_reason || "", 180)
+      bytes,
+      layout: cleanText(content.layout || item?.layout || "", 80),
+      layoutReason: cleanText(content.layout_reason || item?.layout_reason || "", 180),
+      sourceKind: cleanText(item?.source?.kind || "", 60)
     };
   });
   return {
     scripts,
     total: scripts.length,
     sourceEvidenceId: safeEvidenceId(root.source_evidence_id || root.evidence_id),
-    captureSha256: optionalDigest(root.capture || root.input || {}),
+    captureSha256: optionalDigest(root),
+    captureKind: cleanText(root.capture_kind || "", 60),
+    limitations: Array.isArray(root.limitations) ? root.limitations.slice(0, 14).map((item) => cleanText(item, 260)).filter(Boolean) : [],
+    analysisInputPath: cleanText(root.analysis_input?.input_path || "", 260),
     manifestVersion: cleanText(root.version || root.schema_version || "", 80)
   };
 }
