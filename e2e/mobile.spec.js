@@ -27,7 +27,13 @@ test("contact form exposes required fields without submitting", async ({ page })
   await expect(form).toBeVisible();
   await expect(form.locator('input[name="name"]')).toHaveAttribute("required", "");
   await expect(form.locator('input[name="email"]')).toHaveAttribute("required", "");
+  await expect(form.locator('input[name="email"]')).toHaveAttribute("minLength", "5");
+  await expect(form.locator('input[name="email"]')).toHaveAttribute("maxLength", "180");
+  await expect(form.locator('input[name="name"]')).toHaveAttribute("minLength", "2");
+  await expect(form.locator('input[name="name"]')).toHaveAttribute("maxLength", "90");
   await expect(form.locator('textarea[name="message"]')).toHaveAttribute("required", "");
+  await expect(form.locator('textarea[name="message"]')).toHaveAttribute("minLength", "10");
+  await expect(form.locator('textarea[name="message"]')).toHaveAttribute("maxLength", "3000");
   expect(await form.locator('input[name="name"]').evaluate((element) => element.validity.valueMissing)).toBe(true);
 });
 
