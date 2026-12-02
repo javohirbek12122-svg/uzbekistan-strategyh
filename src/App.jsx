@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
+import MathAtmosphere from "./MathAtmosphere.jsx";
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
@@ -431,6 +432,7 @@ export default function App() {
 
   return (
     <div className="app-shell" ref={rootRef}>
+      {!workbenchRoute && !projectRoute && <MathAtmosphere />}
       <div className="reading-progress" ref={progressRef} aria-hidden="true" />
       <Header />
       {workbenchRoute ? (
