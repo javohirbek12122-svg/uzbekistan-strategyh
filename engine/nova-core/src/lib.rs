@@ -149,12 +149,18 @@ mod tests {
         let mut output = vec![0.0_f32; count * 3];
         fibonacci_shell_into(&mut output, count, 42, 1.0);
 
-        let mean_y = output
+        let mean_direction_y = output
             .chunks_exact(3)
-            .map(|point| f64::from(point[1]))
+            .map(|point| {
+                let x = f64::from(point[0]);
+                let y = f64::from(point[1]);
+                let z = f64::from(point[2]);
+                let measured_radius = (x * x + y * y + z * z).sqrt();
+                y / measured_radius
+            })
             .sum::<f64>()
             / count as f64;
-        assert!(mean_y.abs() < 1.0e-6);
+        assert!(mean_direction_y.abs() < 1.0e-6);
     }
 
     #[test]
