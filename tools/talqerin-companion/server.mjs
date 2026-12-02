@@ -10,7 +10,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import {
-  buildZip, isSafeReaPath, makeCompactEvidence, makeSafeExportManifest, sanitizeWebUrl,
+  buildZip, isOfficialReaRepository, isSafeReaPath, isSupportedNodeVersion, makeCompactEvidence, makeSafeExportManifest, sanitizeWebUrl,
 } from "./lib.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -37,12 +37,7 @@ function log(message) {
 }
 
 function supportedNode() {
-  const [major, minor, patch] = process.versions.node.split(".").map(Number);
-  if (major === 22) return minor > 23 || (minor === 23 && patch >= 4);
-  if (major === 24) return minor > 22 || (minor === 22 && patch >= 1);
-  if (major > 26) return true;
-  if (major === 26) return minor > 12 || (minor === 12 && patch >= 1);
-  return false;
+  return isSupportedNodeVersion(process.versions.node);
 }
 
 function addReaCandidate(set, prefix) {
@@ -85,14 +80,9 @@ async function findReaInstall() {
         ? packageInfo.repository
         : packageInfo.repository?.url;
       if (typeof repository !== "string") continue;
-      let canonicalRepository = repository.trim().toLowerCase();
-      if (canonicalRepository.startsWith("git+")) canonicalRepository = canonicalRepository.slice(4);
-      if (canonicalRepository.endsWith(".git")) canonicalRepository = canonicalRepository.slice(0, -4);
-      if (canonicalRepository.endsWith("/")) canonicalRepository = canonicalRepository.slice(0, -1);
-      if (canonicalRepository !== "https://github.com/morluto/rea") continue;
+      if (!isOfficialReaRepository(repository)) continue;
       const version = String(packageInfo.version || "");
-      const major = Number(version.split(".")[0]);
-      if (!Number.isFinite(major) || major < 7) continue;
+      if (!/^7\\./.test(version)) continue;
       return { entrypoint, version, packagePath };
     } catch {
       // Try the next known npm global prefix.
