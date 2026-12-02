@@ -647,7 +647,6 @@ async function handleRequest(request, response) {
 
   if (pathname.startsWith("/download/") && request.method === "GET") {
     if (!checkDownloadRequest(request)) return sendError(response, 403, "Download uchun local token tasdiqlanmadi.");
-    if (!checkDownloadRequest(request)) return sendError(response, 403, "Download uchun local token tasdiqlanmadi.");
     const match = /^\/download\/([0-9a-f-]{36})\/(evidence|scripts)$/i.exec(pathname);
     if (!match) return sendError(response, 404, "Download manzili topilmadi.");
     const record = artifactIndex.get(match[1]);
