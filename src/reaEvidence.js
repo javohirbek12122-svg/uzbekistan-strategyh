@@ -35,7 +35,7 @@ function unwrapCandidates(root) {
   const queue = [{ value: root, depth: 0 }];
   const seen = new Set();
   const found = [];
-  const keys = ["structuredContent", "result", "evidence", "data", "capture", "inspection", "payload", "output", "record"];
+  const keys = ["structuredContent", "result", "evidence", "data", "capture", "inspection", "normalized_result", "payload", "output", "record"];
   while (queue.length && seen.size < 500) {
     const current = queue.shift();
     const value = object(current?.value);
@@ -143,10 +143,12 @@ export function summarizeReaCapture(raw) {
   const domItems = Array.isArray(inspection?.dom?.nodes) ? inspection.dom.nodes : [];
   const axItems = Array.isArray(inspection?.accessibility?.nodes) ? inspection.accessibility.nodes : [];
   const scenarioSteps = scenario?.steps || scenario?.actions || scenario?.scenario?.steps || scenario?.scenario?.actions || [];
+  const recordLimitations = candidates.find((item) => Array.isArray(item.limitations))?.limitations;
   const limitations = Array.isArray(inspection?.limitations)
     ? inspection.limitations
     : Array.isArray(compactInspection?.limitations) ? compactInspection.limitations
-      : Array.isArray(scenario?.limitations) ? scenario.limitations : [];
+      : Array.isArray(scenario?.limitations) ? scenario.limitations
+        : Array.isArray(recordLimitations) ? recordLimitations : [];
 
   const seenScriptUrls = new Set();
   const scriptReferences = scriptItems.slice(0, 80).map((script) => {
