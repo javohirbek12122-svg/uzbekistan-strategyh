@@ -29,8 +29,28 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up Rust 1.100.1 and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine/nova-core -> engine/nova-core/target
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Type-check the compute engine
+        run: npm run typecheck
+
+      - name: Run Rust core unit tests
+        run: npm run engine:test
+
+      - name: Build Rust/WASM compute core
+        run: npm run engine:build
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
