@@ -353,7 +353,7 @@ function safeArchivePath(path) {
 }
 
 export function safeReaRelativePath(path) {
-  if (typeof path !== "string" || !path || path.length > 180 || path.includes("\\") || path.includes("\u0000")) return false;
+  if (typeof path !== "string" || !path || path.length > 145 || path.includes("\\") || path.includes("\u0000")) return false;
   if (path.startsWith("/") || /^[A-Za-z]:/.test(path)) return false;
   const segments = path.split("/");
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.startsWith("."))) return false;
