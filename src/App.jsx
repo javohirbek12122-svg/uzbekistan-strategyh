@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
-const HeroScene = lazy(() => import("./HeroScene.jsx"));
 import MissionHub, { MissionPage } from "./MissionHub.jsx";
+
+const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
 const projects = [
   { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], role: "NOVA LAB · CONCEPT STUDY" },
@@ -265,8 +266,8 @@ function Faq() {
 }
 
 function readMissionRoute() {
-  const match = window.location.hash.match(/^#missions\\/(\\d{3})$/);
-  return match ? match[1] : null;
+  const [route, id, ...extra] = window.location.hash.slice(1).split("/");
+  return route === "missions" && /^\d{3}$/.test(id || "") && extra.length === 0 ? id : null;
 }
 
 export default function App() {
