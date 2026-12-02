@@ -7,7 +7,7 @@ import { json as jsonLanguage } from "@codemirror/lang-json";
 import { oneDark } from "@codemirror/theme-one-dark";
 import JSZip from "jszip";
 import { projects } from "./data/projects.js";
-import { supabase, isSupabaseConfigured } from "./lib/supabase.js";
+import { supabase } from "./lib/supabase.js";
 import "./project-workbench.css";
 
 const MAX_FILES = 30;
@@ -16,7 +16,7 @@ const MAX_PROJECT_CHARS = 280000;
 const ALLOWED_EXTENSIONS = new Set(["html","htm","css","js","jsx","ts","tsx","json","md","svg","xml","txt"]);
 
 function safePath(path) {
-  if (!path || path.length > 160 || path.startsWith("/") || path.includes("\\\\")) return false;
+  if (!path || path.length > 160 || path.startsWith("/") || path.includes(String.fromCharCode(92))) return false;
   const parts = path.split("/");
   if (parts.some((part) => !part || part === "." || part === ".." || part.startsWith("."))) return false;
   if (parts.some((part) => ["node_modules", ".git", "dist", "build", "coverage"].includes(part.toLowerCase()))) return false;
@@ -124,7 +124,7 @@ ${project.test || "Qabul mezonlarini belgilang."}
 `
   };
 }
-function readLocal(projectId, project) {
+function readLocalSnapshots(projectId) {\n  try { return JSON.parse(localStorage.getItem("talqerin-lab-history-v1:" + projectId) || "[]").slice(0, 5); }\n  catch { return []; }\n}\nfunction readLocal(projectId, project) {
   try {
     const saved = localStorage.getItem(`talqerin-lab-v1:${projectId}`);
     if (saved) {
@@ -132,7 +132,7 @@ function readLocal(projectId, project) {
       if (parsed && parsed.files && typeof parsed.files === "object") return parsed;
     }
   } catch { /* ignore corrupt local workspace */ }
-  return { files: starterFiles(project), activeFile: "index.html", snapshots: [], title: project.title };
+  return { files: starterFiles(project), activeFile: "index.html", title: project.title };
 }
 function makePreview(files) {
   let html = files["index.html"] || files["index.htm"] || "<!doctype html><html><head><meta charset='utf-8'></head><body><main><h1>TALQERIN preview</h1></main></body></html>";
@@ -169,7 +169,7 @@ function isSensitive(text) {
 export default function ProjectWorkbench({ id }) {
   const project = projects.find((item) => item.id === id);
   const [workspace, setWorkspace] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]));
-  const [activeFile, setActiveFile] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]).activeFile);
+  const [activeFile, setActiveFile] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]).activeFile);\n  const [localSnapshots, setLocalSnapshots] = useState(() => readLocalSnapshots(id));
   const [previewKey, setPreviewKey] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(true);
   const [status, setStatus] = useState("Lokal autosave tayyor");
@@ -272,7 +272,7 @@ export default function ProjectWorkbench({ id }) {
       note: "Manual local snapshot",
       files: workspace.files
     };
-    setWorkspace((current) => ({ ...current, snapshots: [snapshot, ...(current.snapshots || [])].slice(0, 20) }));
+    setLocalSnapshots((current) => [snapshot, ...current].slice(0, 5));
     setStatus("Versiya lokal history’ga saqlandi.");
   };
 
@@ -320,7 +320,7 @@ export default function ProjectWorkbench({ id }) {
       setStatus("Cloud saqlashda xato: " + error.message);
       return;
     }
-    const version = await supabase.from("talqerin_lab_workspace_versions").insert({
+    setWorkspace((current) => ({ ...current, cloudId: data.id, revision: data.revision }));\n    const version = await supabase.from("talqerin_lab_workspace_versions").insert({
       workspace_id: data.id,
       owner_id: session.user.id,
       revision: data.revision,
@@ -586,7 +586,7 @@ export default function ProjectWorkbench({ id }) {
             {showHistory && (
               <div className="workbench-history">
                 <strong>Local snapshots</strong>
-                {(workspace.snapshots||[]).map((snapshot)=>(
+                {localSnapshots.map((snapshot)=>(
                   <button type="button" key={snapshot.id} onClick={()=>{
                     if(window.confirm("Local snapshot tiklansinmi?")){setWorkspace((v)=>({...v,files:snapshot.files}));setActiveFile(Object.keys(snapshot.files)[0]||"index.html");}
                   }}>#{snapshot.id.slice(-6)} · {new Date(snapshot.createdAt).toLocaleString()}</button>
