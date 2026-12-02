@@ -61,8 +61,8 @@ test("brief builder carries the selected service into the contact form", async (
 
   await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
   await expect(page.locator('select[name="project"]')).toHaveValue("Motion systems");
-  await expect(page.locator('textarea[name="message"]')).toContainText("NOVA — LOYIHA BRIEFI");
-  await expect(page.locator('textarea[name="message"]')).toContainText("3D / motion");
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/NOVA — LOYIHA BRIEFI/);
+  await expect(page.locator('textarea[name="message"]')).toHaveValue(/3D \/ motion/);
 });
 
 test("playground controls change and reset the visual parameters", async ({ page }) => {
