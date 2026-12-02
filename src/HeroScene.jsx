@@ -189,7 +189,7 @@ export default function HeroScene() {
     });
 
     const particleCount = graphicsProfile.particleCount;
-    const particleSeed = 0x4e4f5641;
+    const particleSeed = 0x54414c51;
     const particleRadius = 2.8;
     // Paint a deterministic TypeScript baseline immediately; the worker then
     // upgrades it with the identical Rust/WASM kernel when available.
