@@ -4,8 +4,11 @@ test("TALQERIN Lab project library preserves all 50 original projects and uses u
   await page.goto("/#projects");
   const section = page.locator("#projects");
   await expect(section).toBeVisible();
+  await expect(section.locator(".project-card")).toHaveCount(12);
+  await expect(section).toContainText("12 STARTAP G‘OYASI");
+  await expect(section.getByRole("button", { name: /Barchasini ko‘rish/ })).toBeVisible();
+  await section.getByRole("button", { name: /Barchasini ko‘rish/ }).click();
   await expect(section.locator(".project-card")).toHaveCount(50);
-  await expect(section).toContainText("12 STARTAP · 38 AMALIY");
 
   const hosts = await section.locator(".project-card").evaluateAll((cards) =>
     cards.map((card) => {
@@ -27,6 +30,8 @@ test("each project opens on its own shareable page with its original brief and r
 
   await page.getByRole("link", { name: /TALQERIN LAB’GA QAYTISH/ }).click();
   await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator("#projects .project-card")).toHaveCount(12);
+  await page.locator("#projects").getByRole("button", { name: /Barchasini ko‘rish/ }).click();
   await expect(page.locator("#projects .project-card")).toHaveCount(50);
 });
 
