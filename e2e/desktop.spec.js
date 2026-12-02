@@ -45,16 +45,16 @@ test("portfolio filters projects and opens an accessible detail dialog", async (
 
 test("brief builder carries the selected service into the contact form", async ({ page }) => {
   await page.goto("/#brief");
-  await page.getByRole("button", { name: "Motion systems", exact: true }).click();
+  await page.getByRole("button", { name: /Motion systems/ }).click();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
-  await page.getByRole("button", { name: "Mavjud platformani takomillashtirish" }).click();
+  await page.getByRole("button", { name: /Mavjud platformani takomillashtirish/ }).click();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
   await page.getByLabel("3D / motion").check();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
-  await page.getByRole("button", { name: "3+ oy" }).click();
+  await page.getByRole("button", { name: /3\+ oy/ }).click();
   await page.getByRole("button", { name: /BRIEF’NI KO‘RISH/ }).click();
   await expect(page.getByTestId("brief-result")).toContainText("Motion systems");
   await expect(page.getByTestId("brief-result")).toContainText("3+ oy");
@@ -73,7 +73,8 @@ test("playground controls change and reset the visual parameters", async ({ page
   await expect(stage).toHaveClass(/stage-grid/);
   await page.getByRole("button", { name: "Ultraviolet rangini tanlash" }).click();
   await expect(page.locator(".stage-core")).toHaveCSS("border-top-color", "rgb(185, 163, 255)");
-  await page.locator("#density-range").fill("5");
+  await page.locator("#density-range").focus();
+  await page.keyboard.press("End");
   await expect(page.locator(".stage-readout")).toContainText("FIELD / 05");
 
   await page.getByRole("button", { name: "Parametrlarni tiklash" }).click();
