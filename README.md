@@ -12,7 +12,7 @@ YARQIVO is a modular adaptive digital platform presented through a focused publi
 - **Project brief configurator** — a four-step workflow for service, outcome, scope and timeline; the result can be copied or transferred directly into the contact form.
 - **Process timeline** — discover, define, build and refine.
 - **FAQ** — native accessible disclosure elements.
-- **Contact workflow** — submits only to the isolated `public.nova_contact_messages` table; client-side validation follows the existing RLS insert checks.
+- **Contact workflow** — submits only to the existing Supabase table `public.nova_contact_messages`; this legacy database identifier is retained to preserve the live schema, while the public brand is YARQIVO.
 - **Responsive experience** — keyboard navigation, reduced-motion support, mobile menu, reading progress and mobile-specific layout.
 
 ## Production stack
