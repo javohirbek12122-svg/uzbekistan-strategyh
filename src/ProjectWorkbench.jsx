@@ -128,6 +128,7 @@ function readLocalSnapshots(projectId) {
   try { return JSON.parse(localStorage.getItem("talqerin-lab-history-v1:" + projectId) || "[]").slice(0, 5); }
   catch { return []; }
 }
+function readLocal(projectId, project) {
   try {
     const saved = localStorage.getItem(`talqerin-lab-v1:${projectId}`);
     if (saved) {
