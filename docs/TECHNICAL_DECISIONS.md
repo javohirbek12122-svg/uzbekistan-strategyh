@@ -1,4 +1,4 @@
-# YARQIVO technical decisions
+# YARQIVO — Platform technical decisions
 
 ## Rendering
 The hero uses Three.js WebGPURenderer and TSL NodeMaterial. TSL is used to describe vertex displacement and fragment color procedurally. WebGPURenderer may use WebGPU where supported and its WebGL 2 backend otherwise. If initialization still fails, the component attempts a conventional WebGL renderer; if that also fails, the CSS fallback remains.
