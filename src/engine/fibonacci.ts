@@ -22,7 +22,7 @@ export function generateFibonacciShell(
   requestedCount: number,
   seed: number,
   radius: number
-): Float32Array {
+): Float32Array<ArrayBuffer> {
   if (!Number.isFinite(requestedCount) || !Number.isInteger(requestedCount)) {
     throw new TypeError("Particle count must be a finite integer.");
   }
