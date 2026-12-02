@@ -59,6 +59,21 @@ test("SEO crawler files are emitted and point to the public site", async () => {
   assert.ok(sitemap.includes("https://javohirbek12122-svg.github.io/uzbekistan-strategyh/"));
 });
 
+test("expanded studio experience sections are included in the production source", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  for (const marker of [
+    'className="project-dialog"',
+    'id="lab"',
+    'id="brief"',
+    'id="faq"',
+    'data-testid="brief-result"',
+    'className="playground-grid"',
+    'className="process-grid"'
+  ]) {
+    assert.ok(app.includes(marker), "Expected NOVA feature marker: " + marker);
+  }
+});
+
 test("offline worker ignores non-GET and cross-origin requests", async () => {
   const worker = await readDist("sw.js");
   assert.match(worker, /request\.method !== "GET"/);
