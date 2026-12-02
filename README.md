@@ -16,7 +16,7 @@ NOVA is an original motion-led digital studio experience built as a progressive 
 
 ## Production stack
 
-- **React 19 + Vite 8** — application shell and production build.
+- **React 19.3.1 + Vite 8.4.0 + TypeScript 7.0.2** — application shell, bundling and strict compute-engine checks.
 - **Three.js WebGPURenderer + TSL** — node-based procedural material and vertex displacement.
 - **Rust 1.100.1 + WebAssembly** — a deterministic O(N) Fibonacci-lattice particle sampler compiled for `wasm32-unknown-unknown`.
 - **TypeScript 7.0.2 + Web Worker** — strict typed orchestration and off-main-thread compute, with a numerically equivalent TypeScript fallback.
