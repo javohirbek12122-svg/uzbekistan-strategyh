@@ -40,7 +40,8 @@ function supportedNode() {
   const [major, minor, patch] = process.versions.node.split(".").map(Number);
   if (major === 22) return minor > 23 || (minor === 23 && patch >= 4);
   if (major === 24) return minor > 22 || (minor === 22 && patch >= 1);
-  if (major >= 26) return major > 26 || (major === 26 && minor >= 12);
+  if (major > 26) return true;
+  if (major === 26) return minor > 12 || (minor === 12 && patch >= 1);
   return false;
 }
 
@@ -80,6 +81,10 @@ async function findReaInstall() {
       const packagePath = path.resolve(path.dirname(entrypoint), "..", "package.json");
       const packageInfo = JSON.parse(await readFile(packagePath, "utf8"));
       if (packageInfo.name !== "rea-agents") continue;
+      const repository = typeof packageInfo.repository === "string"
+        ? packageInfo.repository
+        : packageInfo.repository?.url;
+      if (typeof repository !== "string" || !/^git\\+https:\\/\\/github\\.com\\/morluto\\/rea(?:\\.git)?$/i.test(repository)) continue;
       const version = String(packageInfo.version || "");
       const major = Number(version.split(".")[0]);
       if (!Number.isFinite(major) || major < 7) continue;
@@ -106,8 +111,8 @@ function detectChromium() {
 }
 
 function constantTimeToken(received) {
-  if (typeof received !== "string") return false;
-  const value = Buffer.from(received);
+  if (typeof received !== "string" || !/^[a-f0-9]{64}$/i.test(received)) return false;
+  const value = Buffer.from(received, "hex");
   return value.length === SESSION_TOKEN.length && timingSafeEqual(value, SESSION_TOKEN);
 }
 
@@ -332,6 +337,7 @@ async function startBrowser() {
     "about:blank",
   ], { windowsHide: false, stdio: "ignore" });
 
+  child.once("error", () => {});
   try {
     const endpoint = await waitForDevTools(profileDirectory, child);
     browserSession = { child, endpoint, profileDirectory, browserName, pid: child.pid };
@@ -348,7 +354,8 @@ async function startBrowser() {
     return { endpoint, browser: browserName };
   } catch (error) {
     if (child.pid) {
-      spawn("taskkill.exe", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+      const killer = spawn("taskkill.exe", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+      killer.on("error", () => {});
     }
     await rm(profileDirectory, { recursive: true, force: true });
     throw error;
@@ -710,6 +717,7 @@ async function main() {
       stdio: "ignore",
       windowsHide: true,
     });
+    launcher.on("error", () => log("Local panel avtomatik ochilmadi. URL’ni terminaldan nusxalab brauzerda oching: " + url));
     launcher.unref();
   });
 
