@@ -273,6 +273,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .playground-heading > p { max-width: 340px; margin-bottom: 5px; }
 .playground-grid { display: grid; grid-template-columns: 1.15fr .85fr; min-height: 480px; border: 1px solid var(--line); }
 .playground-stage { --play-color: var(--acid); --play-density: 3; --play-speed: 8s; min-height: 480px; overflow: hidden; position: relative; display: grid; place-items: center; background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--play-color) 13%, transparent), transparent 48%), #11150f; isolation: isolate; }
+.stage-noise, .stage-orbit, .stage-core, .stage-readout, .stage-coordinates { pointer-events: none; }
 .stage-noise { position: absolute; inset: 0; opacity: .14; background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(circle, black, transparent 75%); }
 .stage-orbit { position: absolute; width: 52%; height: 52%; border: 1px solid color-mix(in srgb, var(--play-color) 55%, transparent); border-radius: 50%; animation: stage-spin var(--play-speed) linear infinite; }
 .stage-orbit i { position: absolute; width: calc(5px + var(--play-density) * 2px); height: calc(5px + var(--play-density) * 2px); background: var(--play-color); border-radius: 50%; box-shadow: 0 0 22px var(--play-color); }
@@ -284,13 +285,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .orbit-b i:nth-child(2) { top: 52%; right: 6%; }
 .stage-core { width: 110px; aspect-ratio: 1; border: 1px solid var(--play-color); border-radius: 42% 58% 52% 48%; display: grid; place-items: center; background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--play-color) 20%, transparent), rgba(5,8,5,.9)); box-shadow: 0 0 65px color-mix(in srgb, var(--play-color) 22%, transparent), inset 0 0 36px color-mix(in srgb, var(--play-color) 16%, transparent); animation: core-morph calc(var(--play-speed) * 1.5) ease-in-out infinite alternate; }
 .stage-core span { color: var(--play-color); font-size: 38px; font-weight: 500; letter-spacing: -.12em; }
-.stage-grid .stage-orbit { border-radius: 0; transform: rotate(45deg); }
-.stage-grid .orbit-b { transform: rotate(-45deg); }
-.stage-grid .stage-core { border-radius: 8px; transform: rotate(45deg) scale(.85); }
-.stage-grid .stage-core span { transform: rotate(-45deg); }
-.stage-wave .stage-orbit { width: 80%; height: 28%; border-radius: 50%; transform: rotate(0); }
-.stage-wave .orbit-b { transform: rotate(90deg); width: 35%; height: 82%; }
-.stage-wave .stage-core { border-radius: 50%; transform: scaleX(1.4) scaleY(.7); }
+.playground-stage.is-grid .stage-orbit { border-radius: 0; transform: rotate(45deg); }
+.playground-stage.is-grid .orbit-b { transform: rotate(-45deg); }
+.playground-stage.is-grid .stage-core { border-radius: 8px; transform: rotate(45deg) scale(.85); }
+.playground-stage.is-grid .stage-core span { transform: rotate(-45deg); }
+.playground-stage.is-wave .stage-orbit { width: 80%; height: 28%; border-radius: 50%; transform: rotate(0); }
+.playground-stage.is-wave .orbit-b { transform: rotate(90deg); width: 35%; height: 82%; }
+.playground-stage.is-wave .stage-core { border-radius: 50%; transform: scaleX(1.4) scaleY(.7); }
 .stage-readout { position: absolute; left: 24px; top: 23px; right: 24px; display: flex; justify-content: space-between; color: #818d76; font: 9px var(--mono); letter-spacing: .1em; }
 .stage-coordinates { position: absolute; right: 24px; bottom: 22px; color: #687260; font: 9px var(--mono); letter-spacing: .1em; }
 .playground-controls { padding: 34px; display: flex; flex-direction: column; justify-content: center; gap: 30px; background: #0c100b; }
