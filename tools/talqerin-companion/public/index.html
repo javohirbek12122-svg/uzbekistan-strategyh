@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0d09">
+  <title>TALQERIN Local Companion</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="TALQERIN Local Companion">
+        <span class="brand-mark">T</span>
+        <span><strong>TALQERIN</strong><small>LOCAL COMPANION / WINDOWS</small></span>
+      </a>
+      <div class="local-indicator"><i></i> LOCAL ONLY</div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">PRIVATE BROWSER BRIDGE · BUILD 0.1.0</p>
+      <h1>O‘rgan. Tahlil qil. <span>O‘zing yarat.</span></h1>
+      <p class="lead">REA’ni o‘z kompyuteringda ishga tushir, ruxsatli sahifani alohida Chrome profilida kuzat va tekshirilgan Evidence fayllarini TALQERIN Workbench’ga olib o‘t.</p>
+      <div class="hero-pills">
+        <span>127.0.0.1 only</span><span>Separate browser profile</span><span>No cloud capture</span>
+      </div>
+    </section>
+
+    <section class="status-grid" aria-label="Local status">
+      <article class="status-card"><small>RUNTIME</small><strong id="node-status">Tekshirilmoqda…</strong><span id="node-detail">Node.js</span></article>
+      <article class="status-card"><small>REA ENGINE</small><strong id="rea-status">Tekshirilmoqda…</strong><span id="rea-detail">Official rea-agents CLI</span></article>
+      <article class="status-card"><small>BROWSER</small><strong id="browser-status">Yopiq</strong><span id="browser-detail">Dedicated profile</span></article>
+    </section>
+
+    <section class="workflow">
+      <div class="section-head"><span class="step">01</span><div><p class="eyebrow">ISOLATED BROWSER</p><h2>Alohida Chrome oynasini och</h2></div></div>
+      <p class="muted">Companion yangi, bo‘sh browser profilini ishga tushiradi. Asosiy Chrome profiling, saqlangan parollar va login sessiyalaring ishlatilmaydi.</p>
+      <div class="action-row">
+        <button class="primary" id="start-browser">Chrome / Edge’ni ochish <span>↗</span></button>
+        <button class="secondary" id="stop-browser" disabled>Companion oynasini yopish</button>
+      </div>
+      <p class="micro">Chrome, Edge yoki Brave avtomatik topiladi. CDP porti tasodifiy tanlanadi va faqat 127.0.0.1’da tinglaydi.</p>
+    </section>
+
+    <section class="workflow">
+      <div class="section-head"><span class="step">02</span><div><p class="eyebrow">TARGET SELECTION</p><h2>O‘zing tanlagan sahifani belgila</h2></div></div>
+      <p class="muted">Yangi browser oynasida ruxsating bor sahifaga o‘zing o‘t. Keyin targetlar ro‘yxatini yangila va kerakli tabni tanla.</p>
+      <div class="target-actions">
+        <button class="secondary" id="refresh-targets" disabled>Targetlarni yangilash ↻</button>
+        <span class="target-count" id="target-count">Hali target topilmadi</span>
+      </div>
+      <label class="field-label" for="target-select">Browser sahifasi</label>
+      <select id="target-select" disabled><option value="">Avval Chrome oynasini oching</option></select>
+      <div class="selected-target" id="selected-target" hidden></div>
+    </section>
+
+    <section class="workflow">
+      <div class="section-head"><span class="step">03</span><div><p class="eyebrow">CAPTURE & EXPORT</p><h2>REA Evidence va source fayllarni tayyorla</h2></div></div>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="project-select">TALQERIN loyihasi</label>
+          <select id="project-select"></select>
+        </div>
+        <div>
+          <label class="field-label" for="observation-select">Kuzatuv vaqti</label>
+          <select id="observation-select">
+            <option value="0">0 ms — tez snapshot</option>
+            <option value="500">500 ms</option>
+            <option value="1000" selected>1 soniya</option>
+            <option value="2000">2 soniya</option>
+            <option value="5000">5 soniya</option>
+          </select>
+        </div>
+      </div>
+      <div class="consent-box">
+        <label><input type="checkbox" id="authorized"><span><strong>Tahlilga ruxsatim bor.</strong><small>Bu sahifa o‘zimga tegishli yoki tahlil qilish va source’larini ko‘rishga aniq ruxsatim bor.</small></span></label>
+        <label><input type="checkbox" id="secrets-acknowledged"><span><strong>Maxfiy ma’lumotlarni tekshiraman.</strong><small>Script ichida token, shaxsiy ma’lumot yoki ichki URL bo‘lishi mumkin. ZIP’ni Workbench’ga yuborishdan oldin ko‘rib chiqaman.</small></span></label>
+      </div>
+      <button class="primary capture-button" id="capture" disabled>REA capture + export <span>↗</span></button>
+      <p class="micro">REA faqat tanlangan target’ni passiv kuzatadi. Companion sahifaga bosmaydi, JavaScript bajarmaydi, login/parol so‘ramaydi.</p>
+    </section>
+
+    <section class="result-panel" id="result-panel" hidden>
+      <div class="section-head"><span class="step complete">✓</span><div><p class="eyebrow">CAPTURE READY</p><h2>Import fayllari tayyor</h2></div></div>
+      <p class="muted" id="result-summary"></p>
+      <div class="result-metrics" id="result-metrics"></div>
+      <div class="download-list">
+        <a class="download-link" id="evidence-download" href="#"><span><strong>REA-EVIDENCE.json</strong><small>Sanitizatsiya qilingan kuzatuv xulosasi</small></span><b>↓</b></a>
+        <a class="download-link" id="zip-download" href="#" hidden><span><strong>REA-SCRIPTS.zip</strong><small>manifest.json + tanlangan source fayllar</small></span><b>↓</b></a>
+      </div>
+      <a class="primary workbench-link" id="workbench-link" href="#" target="_blank" rel="noopener noreferrer">TALQERIN Workbench’ni ochish ↗</a>
+      <p class="micro">Workbench ichida REA Evidence JSON import va REA script export ZIP import tugmalaridan foydalan. Import qilingan source’lar Preview’da avtomatik bajarilmaydi.</p>
+    </section>
+
+    <section class="notice">
+      <strong>Maxfiylik va xavfsizlik</strong>
+      <p>Companion serveri faqat 127.0.0.1’da ishlaydi. Capture’ning to‘liq xom JSON’i vaqtinchalik papkada qayta ishlanadi va eksport tugagach o‘chiriladi. Faqat qisqa Evidence summary va cheklangan ZIP fayli saqlanadi. Browser profilini yopish alohida tugma orqali bajariladi.</p>
+      <p>Bu vositani faqat o‘zing boshqaradigan yoki yozma/aniq ruxsat berilgan muhitda ishlat.</p>
+    </section>
+
+    <footer><span>TALQERIN LAB · 2026</span><span>LOCAL COMPANION 0.1.0</span></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
