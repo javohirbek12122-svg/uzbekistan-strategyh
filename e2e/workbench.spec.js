@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import { test, expect } from "@playwright/test";
 
 test("all 50 projects open a dedicated editor workbench", async ({ page }) => {
@@ -42,4 +43,27 @@ test("ZIP export downloads the current project and mobile workbench has no horiz
   await page.getByRole("button", { name: "ZIP eksport ↓" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toContain("talqerin-project-016");
+});
+
+
+test("authorized ZIP import validates files and runs the imported project in the isolated preview", async ({ page }) => {
+  await page.goto("/#studio/027");
+  await page.locator(".workbench-import-rights input").check();
+
+  const zip = new JSZip();
+  zip.file("index.html", "<!doctype html><html lang='uz'><head><meta charset='utf-8'><title>Imported project</title></head><body><main><h1>Authorized ZIP import PASS</h1></main></body></html>");
+  zip.file("app.js", "document.body.dataset.imported = 'yes';");
+  const buffer = await zip.generateAsync({ type: "nodebuffer" });
+
+  await page.locator('.workbench-import-button input[type="file"]').setInputFiles({
+    name: "my-authorized-project.zip",
+    mimeType: "application/zip",
+    buffer
+  });
+
+  await expect(page.locator(".workbench-status")).toContainText("2 ta matnli fayl import qilindi");
+  await expect(page.locator(".workbench-file")).toHaveCount(2);
+  await page.getByRole("button", { name: "Run Preview" }).click();
+  const preview = page.frameLocator('iframe[title="PROJECT 027 isolated preview"]');
+  await expect(preview.locator("h1")).toHaveText("Authorized ZIP import PASS");
 });
