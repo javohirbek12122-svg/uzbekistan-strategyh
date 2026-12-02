@@ -117,5 +117,5 @@ jobs:
             }
           }
 
-          console.log(`NOVA production smoke test passed: ${assetPaths.length} assets, manifest, service worker, robots and sitemap.`);
+          console.log(`NOVA production smoke test passed: ${assetPaths.length} assets, Rust/WASM engine ABI, manifest, service worker, robots and sitemap.`);
           NODE
