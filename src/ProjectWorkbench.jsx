@@ -181,7 +181,7 @@ export default function ProjectWorkbench({ id }) {
   const [email, setEmail] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [busy, setBusy] = useState("");
-  const [referenceReport, setReferenceReport] = useState(null);
+  const [referenceReport, setReferenceReport] = useState(null);\n  const [referenceOpen, setReferenceOpen] = useState(false);
   const [referenceError, setReferenceError] = useState("");
   const [aiTask, setAiTask] = useState("");
   const [proposal, setProposal] = useState(null);
@@ -457,18 +457,21 @@ export default function ProjectWorkbench({ id }) {
     if (file.size > 2_000_000) return setStatus("ZIP 2 MB dan katta bo‘lmasin.");
     setBusy("import");
     try {
-      const zip = await JSZip.loadAsync(file, { checkCRC32: true });
+      const zip = await JSZip.loadAsync(file, { checkCRC32: false });
       const entries = Object.values(zip.files).filter((entry) => !entry.dir);
       if (!entries.length || entries.length > MAX_FILES) throw new Error("ZIP ichida 1–30 ta fayl bo‘lishi kerak.");
       const imported = {};
       let total = 0;
       for (const entry of entries) {
+        if (entry.name === "TALQERIN-LAB-NOTICE.txt") continue;
         if (!safePath(entry.name)) continue;
-        const content = await entry.async("string");
-        if (content.length > MAX_FILE_CHARS) throw new Error(entry.name + " fayli 14 KB dan katta.");
-        total += content.length;
+        const uncompressedSize = entry._data?.uncompressedSize;
+        if (typeof uncompressedSize !== "number" || uncompressedSize > MAX_FILE_CHARS) {
+          throw new Error(entry.name + " faylining hajmi aniqlanmadi yoki 14 KB dan katta.");
+        }
+        total += uncompressedSize;
         if (total > MAX_PROJECT_CHARS) throw new Error("ZIP ichidagi matnli fayllar jami 280 KB dan oshdi.");
-        imported[entry.name] = content;
+        imported[entry.name] = await entry.async("string");
       }
       if (!imported["index.html"]) throw new Error("ZIP ichida index.html bo‘lishi kerak.");
       if (!Object.keys(imported).length) throw new Error("Importga ruxsatli matnli fayl topilmadi.");
@@ -552,6 +555,22 @@ export default function ProjectWorkbench({ id }) {
             <div className="workbench-reference">
               <strong>{project.reference.name}</strong><small>{project.reference.domain}</small>
               <a href={project.reference.url} target="_blank" rel="noopener noreferrer">Reference’ni yangi oynada ochish ↗</a>
+              <button type="button" className="workbench-reference-toggle" onClick={() => setReferenceOpen((value) => !value)}>
+                {referenceOpen ? "Ichki reference oynasini yopish" : "Saytni shu sahifada ochish"} ↗
+              </button>
+              {referenceOpen && (
+                <div className="workbench-reference-frame-wrap">
+                  <iframe
+                    title={project.reference.name + " external reference"}
+                    src={project.reference.url}
+                    sandbox="allow-scripts"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="workbench-reference-frame"
+                  />
+                  <small>Sayt iframe’ni bloklashi mumkin. Bunday holatda yuqoridagi yangi oynada ochish havolasidan foydalaning.</small>
+                </div>
+              )}
               <p>{project.reference.summary}</p>
               {!session && <small>HTML metadata tahlili uchun hisobga kiring.</small>}
               {referenceError && <p className="workbench-error">{referenceError}</p>}
