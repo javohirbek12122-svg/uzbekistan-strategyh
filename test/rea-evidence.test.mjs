@@ -141,7 +141,21 @@ test("imports a REA manifest ZIP into non-executable evidence files only", async
   zip.file("manifest.json", JSON.stringify({
     version: "1",
     source_evidence_id: evidenceId,
-    scripts: [{ relative_path: "example.test/assets/app.js", url: "https://example.test/assets/app.js?token=private", sha256, byte_count: sourceBytes.length }]
+    scripts: [{
+      source: { kind: "page-script", script_key: "scr_" + "a".repeat(64), frame_id: null, is_module: false, language: "javascript", source_map_url: null },
+      url: "https://example.test/assets/app.js?token=private",
+      content: {
+        state: "exported",
+        relative_path: "example.test/assets/app.js",
+        layout: "url-path",
+        layout_reason: null,
+        sha256,
+        bytes: sourceBytes.length,
+        media_type: "text/javascript",
+        redacted: false,
+        representation: "debugger-source-utf8"
+      }
+    }]
   }));
   zip.file("files/example.test/assets/app.js", source);
   const blob = new Blob([await zip.generateAsync({ type: "uint8array" })]);
