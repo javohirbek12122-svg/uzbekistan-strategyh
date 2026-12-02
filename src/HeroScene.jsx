@@ -462,10 +462,12 @@ export default function HeroScene() {
 
       setupObservers();
       renderOnce();
-      void upgradeParticleDistribution();
       if (!reducedMotion) startLoop();
     };
 
+    // Compute is independent from renderer availability, so even CSS-only
+    // fallback devices still exercise the Rust/WASM worker where supported.
+    void upgradeParticleDistribution();
     init();
 
     return () => {
