@@ -94,7 +94,7 @@ test("rejects unrelated or malformed Evidence", () => {
   assert.throws(() => makeCompactEvidence("{"), /JSON/);
   assert.throws(() => makeCompactEvidence({ operation: "capture_browser_scenario" }), /normalized_result/);
   assert.throws(() => makeCompactEvidence({
-    operation: "inspect_web_page",
+    operation: "capture_browser_scenario",
     normalized_result: {
       target: { url: "https://example.test" },
       scripts: {},
