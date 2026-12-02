@@ -1,8 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
-const MissionHubModule = lazy(() => import("./MissionHub.jsx"));
-const MissionHub = MissionHubModule;
+import MissionHub, { MissionPage } from "./MissionHub.jsx";
 
 const projects = [
   { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], role: "NOVA LAB · CONCEPT STUDY" },
