@@ -198,7 +198,21 @@ export function makeSafeExportManifest(rawManifest) {
       "debugger-source-utf8",
       "playwright-response-body-bytes",
       "browser-decoded-response-bytes",
-    ].includes(content.representation) ? content.representation : "debugger-source-utf8";
+    ].includes(content.representation) ? content.representation : null;
+    const sourceIdentityValid = sourceRecord.kind === "page-script"
+      ? Boolean(sourceRecord.script_key)
+      : Boolean(sourceRecord.transaction_id && Number.isSafeInteger(sourceRecord.request_sequence));
+    if (!representation || !sourceIdentityValid) {
+      return {
+        source: sourceRecord,
+        url,
+        content: {
+          state: "unavailable",
+          reason: "incomplete_source_metadata",
+          message: "Source identity or representation metadata is incomplete.",
+        },
+      };
+    }
 
     return {
       source: sourceRecord,
