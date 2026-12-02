@@ -77,5 +77,14 @@ jobs:
           const worker = await workerResponse.text();
           if (!worker.includes("nova-static-v3")) throw new Error("Expected service worker cache version was not published");
 
-          console.log(`NOVA production smoke test passed: ${assetPaths.length} assets, manifest and service worker.`);
+          for (const path of ["robots.txt", "sitemap.xml"]) {
+            const response = await fetch(new URL(path, base));
+            if (!response.ok) throw new Error(`${path} returned HTTP ${response.status}`);
+            const content = await response.text();
+            if (!content.includes("javohirbek12122-svg.github.io/uzbekistan-strategyh")) {
+              throw new Error(`${path} does not point to the NOVA public site`);
+            }
+          }
+
+          console.log(`NOVA production smoke test passed: ${assetPaths.length} assets, manifest, service worker, robots and sitemap.`);
           NODE
