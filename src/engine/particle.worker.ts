@@ -60,9 +60,9 @@ async function loadWasmEngine(): Promise<NovaWasmExports> {
 }
 
 async function handleGenerate(request: GenerateRequest): Promise<void> {
-  const startedAt = performance.now();
   let positions: Float32Array;
   let backend: WorkerResponse["backend"] = "typescript-worker";
+  let computeMs = 0;
 
   try {
     const engine = await loadWasmEngine();
@@ -71,6 +71,7 @@ async function handleGenerate(request: GenerateRequest): Promise<void> {
       throw new RangeError("WASM particle count does not match the requested count.");
     }
 
+    const kernelStartedAt = performance.now();
     const written = engine.nova_generate_fibonacci_shell(
       count,
       request.seed >>> 0,
@@ -82,16 +83,19 @@ async function handleGenerate(request: GenerateRequest): Promise<void> {
 
     const pointer = engine.nova_particle_buffer_ptr();
     positions = new Float32Array(engine.memory.buffer, pointer, count * 3).slice();
+    computeMs = performance.now() - kernelStartedAt;
     backend = "rust-wasm-worker";
   } catch {
+    const fallbackStartedAt = performance.now();
     positions = generateFibonacciShell(request.count, request.seed, request.radius);
+    computeMs = performance.now() - fallbackStartedAt;
   }
 
   const response: WorkerResponse = {
     id: request.id,
     count: positions.length / 3,
     backend,
-    computeMs: performance.now() - startedAt,
+    computeMs,
     buffer: positions.buffer
   };
 
