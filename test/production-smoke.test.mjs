@@ -50,6 +50,15 @@ test("NOVA public Supabase client uses a publishable key only", async () => {
   const workflow = await readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
   assert.doesNotMatch(workflow, /VITE_SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/i);
 });
+test("SEO crawler files are emitted and point to the public site", async () => {
+  const robots = await readDist("robots.txt");
+  const sitemap = await readDist("sitemap.xml");
+  assert.match(robots, /User-agent:\\s*\\*/);
+  assert.match(robots, /sitemap\\.xml/);
+  assert.match(sitemap, /<urlset/);
+  assert.match(sitemap, /https:\\/\\/javohirbek12122-svg\\.github\\.io\\/uzbekistan-strategyh\\//);
+});
+
 test("offline worker ignores non-GET and cross-origin requests", async () => {
   const worker = await readDist("sw.js");
   assert.match(worker, /request\.method !== "GET"/);
