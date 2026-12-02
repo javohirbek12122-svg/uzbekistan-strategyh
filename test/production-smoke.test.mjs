@@ -53,10 +53,10 @@ test("NOVA public Supabase client uses a publishable key only", async () => {
 test("SEO crawler files are emitted and point to the public site", async () => {
   const robots = await readDist("robots.txt");
   const sitemap = await readDist("sitemap.xml");
-  assert.match(robots, /User-agent:\\s*\\*/);
-  assert.match(robots, /sitemap\\.xml/);
-  assert.match(sitemap, /<urlset/);
-  assert.match(sitemap, /https:\\/\\/javohirbek12122-svg\\.github\\.io\\/uzbekistan-strategyh\\//);
+  assert.ok(robots.includes("User-agent: *"));
+  assert.ok(robots.includes("sitemap.xml"));
+  assert.ok(sitemap.includes("<urlset"));
+  assert.ok(sitemap.includes("https://javohirbek12122-svg.github.io/uzbekistan-strategyh/"));
 });
 
 test("offline worker ignores non-GET and cross-origin requests", async () => {
