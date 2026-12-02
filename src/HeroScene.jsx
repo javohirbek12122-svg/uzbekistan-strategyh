@@ -2,91 +2,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three/webgpu";
 import { generateFibonacciShell } from "./engine/fibonacci";
 import { generateParticleField } from "./engine/particleField";
-import {
-  abs,
-  color,
-  float,
-  length,
-  mix,
-  normalLocal,
-  positionLocal,
-  sin,
-  uniform,
-  uv,
-  vec2
-} from "three/tsl";
+import { createEarthTextures } from "./engine/earthTexture";
 
-function createNodeMaterial(pointerUniform) {
-  const timeUniform = uniform(0);
-  const uvNode = uv();
-
-  const broadWave = sin(
-    positionLocal.y.mul(4.2).add(timeUniform.mul(0.72))
-  ).mul(0.026);
-  const crossWave = sin(
-    positionLocal.x.mul(6.3).sub(timeUniform.mul(0.46))
-  ).mul(0.018);
-  const radialWave = sin(
-    length(positionLocal.xy).mul(11.0).sub(timeUniform.mul(0.58))
-  ).mul(0.014);
-
-  const pointerField = normalLocal.x.mul(pointerUniform.x)
-    .add(normalLocal.y.mul(pointerUniform.y))
-    .mul(0.052);
-
-  const material = new THREE.MeshStandardNodeMaterial({
-    metalness: 0.58,
-    roughness: 0.24
-  });
-
-  material.positionNode = positionLocal.add(
-    normalLocal.mul(broadWave.add(crossWave).add(radialWave).add(pointerField))
-  );
-
-  const latitude = sin(
-    uvNode.y.mul(54.0).add(timeUniform.mul(0.22)).add(uvNode.x.mul(8.0))
-  );
-  const longitude = sin(uvNode.x.mul(42.0).sub(timeUniform.mul(0.16)));
-  const contour = float(1.0).sub(abs(latitude.mul(longitude))).clamp(0.0, 1.0).pow(18.0);
-
-  const flow = sin(
-    uvNode.x.mul(8.0).add(
-      sin(uvNode.y.mul(7.0).add(timeUniform.mul(0.07))).mul(1.5)
-    )
-  ).mul(0.5).add(0.5);
-
-  const pointerDistance = length(
-    uvNode.sub(vec2(0.5, 0.5).add(pointerUniform.mul(0.24)))
-  );
-  const pointerGlow = float(1.0).sub(pointerDistance.mul(4.8)).clamp(0.0, 1.0).pow(2.0);
-
-  const deep = color(0x061007);
-  const forest = color(0x1a3510);
-  const acid = color(0xcfff4d);
-  const pearl = color(0xe6f0d8);
-
-  material.colorNode = mix(deep, forest, flow)
-    .add(acid.mul(contour.mul(0.34)))
-    .add(acid.mul(pointerGlow.mul(0.12)));
-
-  material.emissiveNode = acid.mul(
-    contour.mul(0.16).add(pointerGlow.mul(0.12))
-  ).add(pearl.mul(flow.mul(0.025)));
-
-  material.userData.timeUniform = timeUniform;
-  material.userData.pointerUniform = pointerUniform;
-  return material;
-}
-
-function createLegacyMaterial(legacy) {
-  return new legacy.MeshStandardMaterial({
-    color: 0x8eaa42,
-    emissive: 0x263400,
-    metalness: 0.62,
-    roughness: 0.24,
-    wireframe: false
-  });
-}
 
 export default function HeroScene() {
   const hostRef = useRef(null);
@@ -143,18 +60,60 @@ export default function HeroScene() {
     const core = new THREE.Group();
     scene.add(core);
 
-    const pointerUniform = uniform(new THREE.Vector2(0, 0));
-    const shaderMaterial = createNodeMaterial(pointerUniform);
-
-    const sphere = new THREE.Mesh(
-      new THREE.SphereGeometry(
-        1.12,
-        graphicsProfile.sphereSegments,
-        graphicsProfile.sphereSegments
-      ),
-      shaderMaterial
+    const earthTextures = createEarthTextures(lowPower);
+    const globeGeometry = new THREE.SphereGeometry(
+      1.12,
+      graphicsProfile.sphereSegments,
+      graphicsProfile.sphereSegments
     );
+    const globeMaterial = new THREE.MeshPhysicalMaterial({
+      map: earthTextures.surface,
+      bumpMap: earthTextures.heightMap,
+      bumpScale: 0.018,
+      roughness: 0.91,
+      metalness: 0.025,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.72,
+      emissive: new THREE.Color(0x0b1d2a),
+      emissiveMap: earthTextures.surface,
+      emissiveIntensity: 0.1
+    });
+    const sphere = new THREE.Mesh(globeGeometry, globeMaterial);
+    sphere.rotation.set(0.035, -0.24, 0);
     core.add(sphere);
+
+    const cloudMaterial = new THREE.MeshStandardMaterial({
+      map: earthTextures.clouds,
+      color: 0xe6f1f2,
+      transparent: true,
+      opacity: 0.44,
+      alphaTest: 0.012,
+      depthWrite: false,
+      roughness: 1,
+      metalness: 0,
+      blending: THREE.AdditiveBlending
+    });
+    const cloudLayer = new THREE.Mesh(
+      new THREE.SphereGeometry(1.137, graphicsProfile.sphereSegments, graphicsProfile.sphereSegments),
+      cloudMaterial
+    );
+    core.add(cloudLayer);
+
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.19, graphicsProfile.sphereSegments, graphicsProfile.sphereSegments),
+      new THREE.MeshBasicMaterial({
+        color: 0x4d9dc5,
+        transparent: true,
+        opacity: 0.12,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    core.add(atmosphere);
+
+    host.dataset.globeModel = "textured-earth";
+    host.dataset.earthTexture = "generated-equirectangular";
 
     const wireSphere = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.18, graphicsProfile.wireframeDetail),
@@ -508,11 +467,10 @@ export default function HeroScene() {
       const motionScale = reducedMotion ? 0 : 1;
 
       smoothPointer.lerp(pointer, 0.045);
-      shaderMaterial.userData.pointerUniform.value.copy(smoothPointer);
-      shaderMaterial.userData.timeUniform.value = elapsed * motionScale;
-
-      core.rotation.y = elapsed * 0.095 * motionScale + smoothPointer.x * 0.13;
-      core.rotation.x = Math.sin(elapsed * 0.16) * 0.11 * motionScale - smoothPointer.y * 0.10;
+      core.rotation.y = -0.24 + elapsed * 0.028 * motionScale + smoothPointer.x * 0.18;
+      core.rotation.x = 0.035 + Math.sin(elapsed * 0.08) * 0.04 * motionScale - smoothPointer.y * 0.10;
+      cloudLayer.rotation.y = -elapsed * 0.012 * motionScale;
+      cloudLayer.rotation.x = Math.sin(elapsed * 0.045) * 0.012 * motionScale;
       wireSphere.rotation.y = -elapsed * 0.06 * motionScale;
       wireSphere.rotation.z = elapsed * 0.035 * motionScale;
       rings[0].rotation.z += 0.00045 * motionScale;
@@ -538,7 +496,6 @@ export default function HeroScene() {
     function renderOnce() {
       if (disposed || !renderer) return;
       smoothPointer.copy(pointer);
-      shaderMaterial.userData.pointerUniform.value.copy(pointer);
       updateMathematicalField(clock.getElapsedTime(), 0);
       renderSafely();
     }
@@ -635,8 +592,6 @@ export default function HeroScene() {
             powerPreference: "high-performance",
             stencil: false
           });
-          sphere.material.dispose();
-          sphere.material = createLegacyMaterial(legacyThree);
           renderer.setPixelRatio(pixelRatio());
           renderer.setSize(host.clientWidth || 640, host.clientHeight || 480, false);
           renderer.outputColorSpace = legacyThree.SRGBColorSpace;
@@ -689,6 +644,9 @@ export default function HeroScene() {
       reducedMotionQuery.removeEventListener?.("change", onMotionPreferenceChange);
 
       posterTexture?.dispose();
+      earthTextures.surface.dispose();
+      earthTextures.heightMap.dispose();
+      earthTextures.clouds.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose();
         if (object.material) {
@@ -703,7 +661,7 @@ export default function HeroScene() {
   }, []);
 
   return (
-    <div className="hero-scene" ref={hostRef} aria-label="Interactive procedural GPU artwork" role="img">
+    <div className="hero-scene" ref={hostRef} aria-label="Interaktiv 3D Yer shari: relyefli qit’alar, bulutlar, atmosfera va matematik orbitalar" role="img">
       <span className="hero-poster-fallback" aria-hidden="true">
         <img
           src={`${import.meta.env.BASE_URL}talqerin-launch-poster.webp`}
