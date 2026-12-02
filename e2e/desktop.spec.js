@@ -17,6 +17,14 @@ test("desktop landing page hydrates and renders the NOVA experience", async ({ p
     return Boolean(scene && (scene.dataset.renderer || scene.classList.contains("scene-webgl-unavailable")));
   }, null, { timeout: 20_000 });
 
+  const scene = page.locator(".hero-scene");
+  await expect(scene).toHaveAttribute("data-compute-status", "ready", { timeout: 15_000 });
+  await expect(scene).toHaveAttribute("data-compute-backend", "rust-wasm-worker");
+  const computeMs = Number(await scene.getAttribute("data-compute-ms"));
+  const pointCount = Number(await scene.getAttribute("data-compute-points"));
+  expect(Number.isFinite(computeMs) && computeMs >= 0).toBe(true);
+  expect(pointCount).toBeGreaterThan(0);
+
   expect(pageErrors).toEqual([]);
 });
 
