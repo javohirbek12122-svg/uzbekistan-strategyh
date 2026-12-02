@@ -170,3 +170,5 @@ Bu import manba fayllarni “saytning to‘liq kodi”ga aylantirmaydi. Backend,
 Rasmiy yo‘riqnomalar:
 - [Browser observation with CDP](https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md)
 - [Captured website scripts and static JavaScript analysis](https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md)
+
+**Maxfiylik eslatmasi:** import qilingan REA source fayllar ichida tokenlar, ichki URL yoki shaxsiy ma’lumot bo‘lishi mumkin. Cloud/AI’ga yuborishdan oldin fayllarni tekshiring; avtomatik secret scan to‘liq himoya bermaydi.
