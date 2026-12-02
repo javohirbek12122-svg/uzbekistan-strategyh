@@ -217,6 +217,159 @@ export default function HeroScene() {
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     scene.add(particles);
 
+    // A second, lighter mathematical flow field sits behind the central form.
+    // The pointer repulsion is bounded and damped, so particles return smoothly.
+    const mathField = new THREE.Group();
+    mathField.position.z = -1.05;
+    scene.add(mathField);
+
+    const mathParticleCount = lowPower ? (isMobile ? 72 : 112) : (isMobile ? 156 : 260);
+    const mathGoldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const mathBasePositions = new Float32Array(mathParticleCount * 3);
+    const mathPositions = new Float32Array(mathParticleCount * 3);
+
+    for (let index = 0; index < mathParticleCount; index += 1) {
+      const angle = index * mathGoldenAngle;
+      const radius = 0.22 + Math.sqrt((index + 0.5) / mathParticleCount) * 2.05;
+      const offset = index * 3;
+      mathBasePositions[offset] = Math.cos(angle) * radius;
+      mathBasePositions[offset + 1] = Math.sin(angle) * radius * 0.72;
+      mathBasePositions[offset + 2] = Math.sin(angle * 1.7) * 0.12;
+      mathPositions.set(mathBasePositions.subarray(offset, offset + 3), offset);
+    }
+
+    const mathGeometry = new THREE.BufferGeometry();
+    mathGeometry.setAttribute("position", new THREE.BufferAttribute(mathPositions, 3));
+    const mathMaterial = new THREE.PointsMaterial({
+      color: 0xb8df72,
+      size: lowPower ? 0.012 : 0.015,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const mathPoints = new THREE.Points(mathGeometry, mathMaterial);
+    mathPoints.renderOrder = 1;
+    mathField.add(mathPoints);
+    host.dataset.mathField = "active";
+    host.dataset.mathParticles = String(mathParticleCount);
+
+    // Lissajous, rose-curve and spirograph paths provide readable mathematical
+    // structure without introducing a large shader or simulation dependency.
+    const equationLines = new THREE.Group();
+    equationLines.position.z = -0.92;
+    scene.add(equationLines);
+
+    function createEquationLine(sample, tint, opacity) {
+      const samples = lowPower ? 96 : 168;
+      const positions = new Float32Array(samples * 3);
+      for (let index = 0; index < samples; index += 1) {
+        const t = (index / (samples - 1)) * Math.PI * 2;
+        const [x, y] = sample(t);
+        const offset = index * 3;
+        positions[offset] = x;
+        positions[offset + 1] = y;
+        positions[offset + 2] = Math.sin(t * 2.0) * 0.018;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const material = new THREE.LineBasicMaterial({
+        color: tint,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      return new THREE.Line(geometry, material);
+    }
+
+    equationLines.add(createEquationLine(
+      (t) => [1.72 * Math.sin(3 * t), 1.12 * Math.sin(2 * t + 0.42)],
+      0xd4ff4d,
+      0.16
+    ));
+    equationLines.add(createEquationLine(
+      (t) => {
+        const radius = 1.34 * Math.cos(2.5 * t);
+        return [radius * Math.cos(2 * t), radius * Math.sin(2 * t)];
+      },
+      0xc9e9a0,
+      0.11
+    ));
+    equationLines.add(createEquationLine(
+      (t) => [
+        0.94 * Math.sin(5 * t) + 0.27 * Math.sin(7 * t),
+        0.94 * Math.cos(5 * t) - 0.27 * Math.cos(7 * t)
+      ],
+      0x83b64c,
+      0.14
+    ));
+    equationLines.renderOrder = 0;
+
+    // The uploaded launch artwork is displayed as a small, floating 3D object.
+    // The image is a texture on a beveled physical card, not a flat DOM overlay.
+    const posterGroup = new THREE.Group();
+    posterGroup.position.set(1.2, -0.43, 1.18);
+    posterGroup.rotation.set(0.045, -0.16, -0.04);
+    posterGroup.scale.setScalar(isMobile ? 0.82 : 1);
+    scene.add(posterGroup);
+
+    const posterFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.67, 0.84, 0.042),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x172012,
+        metalness: 0.76,
+        roughness: 0.24,
+        clearcoat: 0.72,
+        clearcoatRoughness: 0.2
+      })
+    );
+    posterGroup.add(posterFrame);
+
+    const posterFaceMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      side: THREE.DoubleSide
+    });
+    const posterFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.642, 0.803),
+      posterFaceMaterial
+    );
+    posterFace.position.z = 0.022;
+    posterGroup.add(posterFace);
+
+    const posterBorder = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.682, 0.852, 0.05)),
+      new THREE.LineBasicMaterial({
+        color: 0xd4ff4d,
+        transparent: true,
+        opacity: 0.58
+      })
+    );
+    posterGroup.add(posterBorder);
+
+    const posterTextureLoader = new THREE.TextureLoader();
+    posterTextureLoader.load(
+      `${import.meta.env.BASE_URL}talqerin-launch-poster.webp`,
+      (texture) => {
+        if (disposed) {
+          texture.dispose();
+          return;
+        }
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
+        posterFaceMaterial.map = texture;
+        posterFaceMaterial.needsUpdate = true;
+        host.dataset.posterStatus = "loaded";
+      },
+      undefined,
+      (error) => {
+        host.dataset.posterStatus = "css-fallback";
+        host.classList.add("poster-texture-fallback");
+        console.warn("The 3D poster texture could not be loaded; using its image fallback.", error);
+      }
+    );
+
     scene.add(new THREE.AmbientLight(0xc7d7ad, 0.38));
     const keyLight = new THREE.PointLight(0xd4ff4d, 18, 9, 2);
     keyLight.position.set(2.5, 2.1, 3.0);
@@ -230,6 +383,43 @@ export default function HeroScene() {
     const clock = new THREE.Clock();
 
     const canAnimate = () => !disposed && inView && pageVisible;
+
+    function updateMathematicalField(elapsed, motionScale) {
+      const positionAttribute = mathGeometry.attributes.position;
+      const targetDistance = camera.position.z - mathField.position.z;
+      const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * targetDistance;
+      const halfWidth = halfHeight * camera.aspect;
+      const pointerX = smoothPointer.x * halfWidth;
+      const pointerY = smoothPointer.y * halfHeight;
+      const repulsionRadius = isMobile ? 0.48 : 0.68;
+
+      for (let index = 0; index < mathParticleCount; index += 1) {
+        const offset = index * 3;
+        const phase = index * mathGoldenAngle;
+        const baseX = mathBasePositions[offset];
+        const baseY = mathBasePositions[offset + 1];
+        const waveX = Math.sin(elapsed * 0.36 + phase) * 0.042 * motionScale;
+        const waveY = Math.cos(elapsed * 0.29 + phase * 0.73) * 0.038 * motionScale;
+        const dx = baseX + waveX - pointerX;
+        const dy = baseY + waveY - pointerY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const influence = Math.max(0, 1 - distance / repulsionRadius);
+        const force = influence * influence * (isMobile ? 0.25 : 0.38);
+        const inverseDistance = distance > 0.0001 ? 1 / distance : 0;
+
+        const targetX = baseX + waveX + dx * inverseDistance * force;
+        const targetY = baseY + waveY + dy * inverseDistance * force;
+        const targetZ = mathBasePositions[offset + 2]
+          + Math.sin(elapsed * 0.48 + phase) * 0.026 * motionScale
+          + force * 0.08;
+
+        mathPositions[offset] += (targetX - mathPositions[offset]) * 0.14;
+        mathPositions[offset + 1] += (targetY - mathPositions[offset + 1]) * 0.14;
+        mathPositions[offset + 2] += (targetZ - mathPositions[offset + 2]) * 0.14;
+      }
+
+      positionAttribute.needsUpdate = true;
+    }
 
     async function upgradeParticleDistribution() {
       host.dataset.computeStatus = "running";
@@ -272,6 +462,7 @@ export default function HeroScene() {
       stopLoop();
       host.classList.add("scene-webgl-unavailable");
       host.dataset.renderer = "css";
+      host.dataset.posterStatus = host.dataset.posterStatus || "css-fallback";
       renderer?.domElement?.remove();
       renderer?.dispose();
       renderer = null;
@@ -326,6 +517,16 @@ export default function HeroScene() {
       particles.rotation.y = elapsed * 0.012 * motionScale;
       particles.rotation.x = Math.sin(elapsed * 0.11) * 0.07 * motionScale;
 
+      updateMathematicalField(elapsed, motionScale);
+      equationLines.rotation.z = elapsed * 0.018 * motionScale;
+      equationLines.rotation.x = Math.sin(elapsed * 0.16) * 0.035 * motionScale;
+      posterGroup.position.x = 1.2 + smoothPointer.x * 0.035;
+      posterGroup.position.y = -0.43 + Math.sin(elapsed * 0.72) * 0.026 * motionScale
+        + smoothPointer.y * 0.025;
+      posterGroup.rotation.y = -0.16 + Math.sin(elapsed * 0.34) * 0.024 * motionScale
+        - smoothPointer.x * 0.018;
+      posterGroup.rotation.z = -0.04 + Math.cos(elapsed * 0.27) * 0.012 * motionScale;
+
       if (!renderSafely()) return;
       if (!reducedMotion) rafId = requestAnimationFrame(renderFrame);
     };
@@ -334,6 +535,7 @@ export default function HeroScene() {
       if (disposed || !renderer) return;
       smoothPointer.copy(pointer);
       shaderMaterial.userData.pointerUniform.value.copy(pointer);
+      updateMathematicalField(clock.getElapsedTime(), 0);
       renderSafely();
     }
 
@@ -440,6 +642,7 @@ export default function HeroScene() {
           console.warn("No supported GPU renderer was found; using the CSS fallback.", fallbackError);
           host.classList.add("scene-webgl-unavailable");
           host.dataset.renderer = "css";
+          host.dataset.posterStatus = "css-fallback";
           return;
         }
       }
@@ -494,5 +697,19 @@ export default function HeroScene() {
     };
   }, []);
 
-  return <div className="hero-scene" ref={hostRef} aria-label="Interactive procedural GPU artwork" role="img" />;
+  return (
+    <div className="hero-scene" ref={hostRef} aria-label="Interactive procedural GPU artwork" role="img">
+      <span className="hero-poster-fallback" aria-hidden="true">
+        <img
+          src={`${import.meta.env.BASE_URL}talqerin-launch-poster.webp`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
+      <span className="hero-math-fallback" aria-hidden="true">
+        <i>∑</i><i>∫</i><i>∂t</i><i>φ(x,y)</i><i>∇</i><i>πr²</i>
+      </span>
+    </div>
+  );
 }
