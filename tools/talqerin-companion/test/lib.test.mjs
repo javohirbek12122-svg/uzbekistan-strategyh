@@ -113,6 +113,10 @@ test("rejects unsafe, hidden, encoded and executable archive paths", () => {
   assert.equal(isSafeReaPath("example.test/assets/app.exe"), false);
   assert.equal(isSafeReaPath("C:/Users/name/app.js"), false);
   assert.equal(isSafeReaPath("example.test/assets/app.js\\..\\outside.js"), false);
+  assert.equal(isSafeReaPath("example.test/assets/CON.js"), false);
+  assert.equal(isSafeReaPath("example.test/assets/file.js:secret"), false);
+  assert.equal(isSafeReaPath("example.test/assets/file?.js"), false);
+  assert.equal(isSafeReaPath("example.test/assets/trailing. "), false);
 });
 
 test("normalizes REA manifest and strips absolute machine paths and URL secrets", () => {
@@ -164,6 +168,39 @@ test("normalizes REA manifest and strips absolute machine paths and URL secrets"
   assert.equal(result.scripts[0].url, "https://example.test/assets/app.mjs");
   assert.equal(result.scripts[0].source.source_map_url, "https://example.test/app.js.map");
   assert.doesNotMatch(serialized, /Private User|C:\\\\Users|token=private|auth=secret/);
+});
+
+test("keeps valid scenario-response identity and drops missing identity rather than inventing one", () => {
+  const result = makeSafeExportManifest({
+    capture_kind: "browser-scenario",
+    scripts: [
+      {
+        source: {
+          kind: "scenario-response",
+          transaction_id: "tx-001",
+          request_sequence: 3,
+          response_sequence: 4,
+          status: 200,
+        },
+        url: "https://example.test/app.js",
+        content: {
+          state: "unavailable",
+          reason: "not_retained",
+          message: "Response body was unavailable.",
+        },
+      },
+      {
+        source: { kind: "scenario-response", transaction_id: "tx-missing-sequence" },
+        url: "https://example.test/other.js",
+        content: { state: "unavailable", reason: "not_retained", message: "Not retained." },
+      },
+    ],
+  });
+  assert.equal(result.scripts.length, 1);
+  assert.equal(result.scripts[0].source.transaction_id, "tx-001");
+  assert.equal(result.scripts[0].source.request_sequence, 3);
+  assert.match(result.limitations[0], /1 REA source manifest entr/);
+  assert.doesNotMatch(JSON.stringify(result.scripts), /tx-missing-sequence/);
 });
 
 test("converts unavailable REA sources into explicit unavailable records", () => {
