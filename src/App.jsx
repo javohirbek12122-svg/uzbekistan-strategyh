@@ -1,6 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
+const MissionHubModule = lazy(() => import("./MissionHub.jsx"));
+const MissionHub = MissionHubModule;
 
 const projects = [
   { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], role: "NOVA LAB · CONCEPT STUDY" },
@@ -65,7 +67,7 @@ class SceneErrorBoundary extends Component {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [["#work", "Ishlar"], ["#services", "Xizmatlar"], ["#lab", "Lab"], ["#contact", "Aloqa"]];
+  const links = [["#work", "Ishlar"], ["#missions", "50 Bilet"], ["#services", "Xizmatlar"], ["#lab", "Lab"], ["#contact", "Aloqa"]];
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onKeyDown = (event) => { if (event.key === "Escape") setMenuOpen(false); };
@@ -263,11 +265,38 @@ function Faq() {
   );
 }
 
+function readMissionRoute() {
+  const match = window.location.hash.match(/^#missions\\/(\\d{3})$/);
+  return match ? match[1] : null;
+}
+
 export default function App() {
   const rootRef = useRef(null);
   const [form, setForm] = useState({ name: "", email: "", project: "Interactive web", message: "", company: "" });
   const [status, setStatus] = useState({ type: "idle", text: "" });
   const progressRef = useRef(null);
+  const [missionRoute, setMissionRoute] = useState(() => readMissionRoute());
+
+  useEffect(() => {
+    const handleHashChange = () => setMissionRoute(readMissionRoute());
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (missionRoute) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    const anchor = window.location.hash.slice(1);
+    if (!anchor) return;
+    window.requestAnimationFrame(() => {
+      document.getElementById(anchor)?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start"
+      });
+    });
+  }, [missionRoute]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -394,6 +423,11 @@ export default function App() {
     <div className="app-shell" ref={rootRef}>
       <div className="reading-progress" ref={progressRef} aria-hidden="true" />
       <Header />
+      {missionRoute ? (
+        <main id="main-content" tabIndex="-1">
+          <MissionPage id={missionRoute} />
+        </main>
+      ) : (
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
           <div className="hero-grid" aria-hidden="true" />
@@ -422,6 +456,7 @@ export default function App() {
         </section>
 
         <Portfolio />
+        <MissionHub />
         <Process />
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
@@ -445,7 +480,8 @@ export default function App() {
           </div>
         </section>
       </main>
-      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">NOVA<span>®</span></a><span>INDEPENDENT DIGITAL STUDIO</span><div><a href="#work">WORK</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — BUILT TO MOVE.</span></footer>
+      )}
+      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">NOVA<span>®</span></a><span>INDEPENDENT DIGITAL STUDIO</span><div><a href="#work">WORK</a><a href="#missions">50 BILET</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — BUILT TO MOVE.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>
