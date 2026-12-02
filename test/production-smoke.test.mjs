@@ -13,6 +13,10 @@ test("production HTML contains a valid NOVA entry point", async () => {
   assert.match(html, /<html lang="uz"/);
   assert.match(html, /NOVA/);
   assert.match(html, /name="viewport"/);
+  assert.match(html, /name="description"/);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /name="twitter:card"/);
+  assert.match(html, /rel="canonical"/);
   assert.match(html, /manifest\.webmanifest/);
 
   const scriptMatch = html.match(/src="([^"]+\.js)"/);
