@@ -33,6 +33,12 @@ export function isSafeReaPath(value) {
   }
   if (decoded.some((part) => part === "." || part === ".." || part.startsWith(".") || part.includes("/") || part.includes("\\"))) return false;
   if (decoded.some((part) => BLOCKED_SEGMENTS.has(part.toLowerCase()))) return false;
+  const windowsReserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\\..*)?$/i;
+  if (decoded.some((part) =>
+    /[<>:"|?*]/.test(part) ||
+    /[. ]$/.test(part) ||
+    windowsReserved.test(part)
+  )) return false;
   const leaf = decoded.at(-1).toLowerCase();
   const extension = leaf.includes(".") ? leaf.split(".").at(-1) : "";
   return SCRIPT_EXTENSIONS.has(extension);
