@@ -58,7 +58,7 @@ jobs:
           const html = await htmlResponse.text();
           if (!html.includes("NOVA")) throw new Error("NOVA title not present in deployed HTML");
 
-          const assetPaths = [...html.matchAll(/(?:src|href)="([^"]+\\.(?:js|css))"/g)].map((match) => match[1]);
+          const assetPaths = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1]);
           if (assetPaths.length < 2) throw new Error("Expected production JavaScript and CSS assets were not found");
 
           for (const path of assetPaths) {
@@ -66,7 +66,7 @@ jobs:
             if (!response.ok) throw new Error(`Asset ${path} returned HTTP ${response.status}`);
           }
 
-          const manifestPath = html.match(/href="([^"]+manifest\\.webmanifest)"/)?.[1] ?? "manifest.webmanifest";
+          const manifestPath = html.match(/href="([^"]+manifest\.webmanifest)"/)?.[1] ?? "manifest.webmanifest";
           const manifestResponse = await fetch(new URL(manifestPath, base));
           if (!manifestResponse.ok) throw new Error(`Manifest returned HTTP ${manifestResponse.status}`);
           const manifest = await manifestResponse.json();
