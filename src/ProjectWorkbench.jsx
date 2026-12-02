@@ -181,7 +181,8 @@ export default function ProjectWorkbench({ id }) {
   const [email, setEmail] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [busy, setBusy] = useState("");
-  const [referenceReport, setReferenceReport] = useState(null);\n  const [referenceOpen, setReferenceOpen] = useState(false);
+  const [referenceReport, setReferenceReport] = useState(null);
+  const [referenceOpen, setReferenceOpen] = useState(false);
   const [referenceError, setReferenceError] = useState("");
   const [aiTask, setAiTask] = useState("");
   const [proposal, setProposal] = useState(null);
@@ -304,7 +305,7 @@ export default function ProjectWorkbench({ id }) {
   const saveCloud = async () => {
     if (!supabase || !session?.user) return setAuthMessage("Avval email orqali kiring.");
     const size = new TextEncoder().encode(JSON.stringify(workspace.files)).length;
-    if (size > 320000) return setStatus("Cloud saqlash limiti 320 KB.");
+    if (size > 280000) return setStatus("Cloud saqlash limiti 280 KB.");
     setBusy("cloud");
     setStatus("Cloud saqlanmoqda...");
     const existing = await supabase.from("talqerin_lab_workspaces")
