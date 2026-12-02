@@ -310,7 +310,9 @@ export default function HeroScene() {
     // The uploaded launch artwork is displayed as a small, floating 3D object.
     // The image is a texture on a beveled physical card, not a flat DOM overlay.
     const posterGroup = new THREE.Group();
-    posterGroup.position.set(1.2, -0.43, 1.18);
+    // Keep the card inside the viewport on narrow and wide hero canvases.
+    const posterBaseX = isMobile ? 0.70 : 0.80;
+    posterGroup.position.set(posterBaseX, -0.43, 1.18);
     posterGroup.rotation.set(0.045, -0.16, -0.04);
     posterGroup.scale.setScalar(isMobile ? 0.82 : 1);
     scene.add(posterGroup);
@@ -348,6 +350,7 @@ export default function HeroScene() {
     );
     posterGroup.add(posterBorder);
 
+    let posterTexture = null;
     const posterTextureLoader = new THREE.TextureLoader();
     posterTextureLoader.load(
       `${import.meta.env.BASE_URL}talqerin-launch-poster.webp`,
@@ -356,6 +359,7 @@ export default function HeroScene() {
           texture.dispose();
           return;
         }
+        posterTexture = texture;
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
         posterFaceMaterial.map = texture;
@@ -520,7 +524,7 @@ export default function HeroScene() {
       updateMathematicalField(elapsed, motionScale);
       equationLines.rotation.z = elapsed * 0.018 * motionScale;
       equationLines.rotation.x = Math.sin(elapsed * 0.16) * 0.035 * motionScale;
-      posterGroup.position.x = 1.2 + smoothPointer.x * 0.035;
+      posterGroup.position.x = posterBaseX + smoothPointer.x * 0.035;
       posterGroup.position.y = -0.43 + Math.sin(elapsed * 0.72) * 0.026 * motionScale
         + smoothPointer.y * 0.025;
       posterGroup.rotation.y = -0.16 + Math.sin(elapsed * 0.34) * 0.024 * motionScale
@@ -684,6 +688,7 @@ export default function HeroScene() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotionQuery.removeEventListener?.("change", onMotionPreferenceChange);
 
+      posterTexture?.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose();
         if (object.material) {
