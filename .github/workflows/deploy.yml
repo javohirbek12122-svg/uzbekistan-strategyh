@@ -75,7 +75,7 @@ jobs:
           const workerResponse = await fetch(new URL("sw.js", base));
           if (!workerResponse.ok) throw new Error(`Service worker returned HTTP ${workerResponse.status}`);
           const worker = await workerResponse.text();
-          if (!worker.includes("nova-static-v3")) throw new Error("Expected service worker cache version was not published");
+          if (!worker.includes("nova-static-v4")) throw new Error("Expected service worker cache version was not published");
 
           for (const path of ["robots.txt", "sitemap.xml"]) {
             const response = await fetch(new URL(path, base));
