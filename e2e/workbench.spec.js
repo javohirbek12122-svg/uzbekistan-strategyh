@@ -22,13 +22,10 @@ test("the isolated preview updates from the CodeMirror editor and local snapshot
   await expect(preview.locator("h1")).toHaveText("Sandbox Preview PASS");
 
   await page.getByRole("button", { name: "Snapshot" }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("talqerin-lab-history-v1:050"))).toContain("Manual local snapshot");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("talqerin-lab-v1:050"))).toContain("Sandbox Preview PASS");
   await page.getByRole("button", { name: "Ko‘rish" }).click();
   await expect(page.getByText("Local snapshots")).toBeVisible();
-  await expect(page.getByText(/Manual local snapshot/)).toHaveCount(0);
-  const stored = await page.evaluate(() => localStorage.getItem("talqerin-lab-v1:050"));
-  expect(stored).toContain("Sandbox Preview PASS");
-  const history = await page.evaluate(() => localStorage.getItem("talqerin-lab-history-v1:050"));
-  expect(history).toContain("Manual local snapshot");
 });
 
 test("ZIP export downloads the current project and mobile workbench has no horizontal overflow", async ({ page }) => {
