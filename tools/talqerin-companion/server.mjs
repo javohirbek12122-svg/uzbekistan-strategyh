@@ -85,7 +85,10 @@ async function findReaInstall() {
         ? packageInfo.repository
         : packageInfo.repository?.url;
       if (typeof repository !== "string") continue;
-      const canonicalRepository = repository.replace(/^git\\+/, "").replace(/\\.git$/i, "").replace(/\\/$/, "").toLowerCase();
+      let canonicalRepository = repository.trim().toLowerCase();
+      if (canonicalRepository.startsWith("git+")) canonicalRepository = canonicalRepository.slice(4);
+      if (canonicalRepository.endsWith(".git")) canonicalRepository = canonicalRepository.slice(0, -4);
+      if (canonicalRepository.endsWith("/")) canonicalRepository = canonicalRepository.slice(0, -1);
       if (canonicalRepository !== "https://github.com/morluto/rea") continue;
       const version = String(packageInfo.version || "");
       const major = Number(version.split(".")[0]);
@@ -309,7 +312,7 @@ async function waitForDevTools(profileDirectory, child) {
   const activePortFile = path.join(profileDirectory, "DevToolsActivePort");
   const deadline = Date.now() + 18_000;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error("Chrome yopildi yoki ishga tushmadi.");
+    if (!child.pid || child.exitCode !== null) throw new Error("Chrome yopildi yoki ishga tushmadi.");
     try {
       const text = await readFile(activePortFile, "utf8");
       const port = Number(text.split(/\r?\n/u)[0]);
