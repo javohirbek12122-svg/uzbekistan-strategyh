@@ -349,8 +349,8 @@ export default function App() {
 
   const updateForm = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
-  const applyBrief = (summary) => {
-    setForm((current) => ({ ...current, project: "Creative development", message: summary + "\n\nQo‘shimcha ma’lumot: " }));
+  const applyBrief = (summary, service) => {
+    setForm((current) => ({ ...current, project: service, message: summary + "\n\nQo‘shimcha ma’lumot: " }));
     document.querySelector("#contact")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     window.setTimeout(() => document.querySelector("#contact input[name='name']")?.focus({ preventScroll: true }), 550);
   };
