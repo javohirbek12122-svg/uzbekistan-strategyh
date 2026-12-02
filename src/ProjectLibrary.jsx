@@ -45,12 +45,12 @@ export default function ProjectLibrary() {
   return (
     <section className="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
       <div className="section-heading">
-        <span className="eyebrow">04 / YARQIVO LAB · PROJECT INDEX</span>
+        <span className="eyebrow">04 / TALQERIN LAB · PROJECT INDEX</span>
         <span className="section-note">PRACTICE · BUILD · LEARN</span>
       </div>
       <div className="projects-intro">
         <div>
-          <span className="eyebrow eyebrow-acid">YARQIVO LAB / 50 PROJECTS</span>
+          <span className="eyebrow eyebrow-acid">TALQERIN LAB / 50 PROJECTS</span>
           <h2 id="projects-title">50 projects. One platform.<br /><em>Real-world references.</em></h2>
         </div>
         <p>
@@ -115,7 +115,7 @@ export default function ProjectLibrary() {
           <button type="button" onClick={() => { setQuery(""); setKind("all"); setCategory("all"); }}>Filtrlarni tozalash</button>
         </div>
       )}
-      <p className="projects-footnote">Tashqi saytlar mustaqil manbalardir. YARQIVO ular bilan hamkorlik yoki integratsiyani da’vo qilmaydi; mavjudlik, narx va foydalanish shartlari o‘zgarishi mumkin.</p>
+      <p className="projects-footnote">Tashqi saytlar mustaqil manbalardir. TALQERIN ular bilan hamkorlik yoki integratsiyani da’vo qilmaydi; mavjudlik, narx va foydalanish shartlari o‘zgarishi mumkin.</p>
     </section>
   );
 }
@@ -128,14 +128,14 @@ export function ProjectPage({ id }) {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = project ? `N°${project.id} — ${project.title} | YARQIVO` : "Loyiha topilmadi | YARQIVO";
+    document.title = project ? `N°${project.id} — ${project.title} | TALQERIN` : "Loyiha topilmadi | TALQERIN";
     return () => { document.title = previousTitle; };
   }, [project]);
 
   if (!project) {
     return (
       <section className="project-page section-wrap">
-        <a className="project-back-link" href="#projects">← YARQIVO LAB’GA QAYTISH</a>
+        <a className="project-back-link" href="#projects">← TALQERIN LAB’GA QAYTISH</a>
         <div className="project-not-found"><span className="eyebrow">404 / NOT FOUND</span><h1>Loyiha topilmadi.</h1><p>Bu raqamda loyiha mavjud emas.</p></div>
       </section>
     );
@@ -144,10 +144,10 @@ export function ProjectPage({ id }) {
   const reference = project.reference;
   return (
     <section className="project-page section-wrap" aria-labelledby="project-page-title">
-      <a className="project-back-link" href="#projects">← YARQIVO LAB’GA QAYTISH</a>
+      <a className="project-back-link" href="#projects">← TALQERIN LAB’GA QAYTISH</a>
       <div className="project-detail-top">
         <div className="project-detail-kicker">
-          <span className="eyebrow eyebrow-acid">YARQIVO LAB / PROJECT LIBRARY</span>
+          <span className="eyebrow eyebrow-acid">TALQERIN LAB / PROJECT LIBRARY</span>
           <span className="section-note">PROJECT {project.id} / 050</span>
         </div>
         <div className="project-detail-title-row">
@@ -207,10 +207,10 @@ export function ProjectPage({ id }) {
           </a>
           {reference.availabilityNote && <p className="project-availability-note">{reference.availabilityNote}</p>}
           <div className="project-reference-rule">
-            <span className="eyebrow">YARQIVO STANDARD</span>
+            <span className="eyebrow">TALQERIN STANDARD</span>
             <p>Bu platformani ko‘rib chiqing, uning yechimini tahlil qiling va o‘z mustaqil prototipingizni yarating. Tayyor saytni ko‘chirmang.</p>
           </div>
-          <div className="project-external-note">Tashqi sayt. YARQIVO ushbu xizmatga egalik qilmaydi va u bilan integratsiya qilinmagan.</div>
+          <div className="project-external-note">Tashqi sayt. TALQERIN ushbu xizmatga egalik qilmaydi va u bilan integratsiya qilinmagan.</div>
         </aside>
       </div>
 
