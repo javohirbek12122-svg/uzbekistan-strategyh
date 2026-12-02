@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import JSZip from "jszip";
+import { webcrypto } from "node:crypto";
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
 import {
   importReaScriptExportZip,
   normalizeReaScriptManifest,
