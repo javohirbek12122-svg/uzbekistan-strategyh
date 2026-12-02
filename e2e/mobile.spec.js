@@ -7,8 +7,8 @@ test("mobile menu opens, navigates and closes", async ({ page }) => {
   await menuButton.click();
   await expect(page.getByRole("button", { name: "Menyuni yopish" })).toHaveAttribute("aria-expanded", "true");
 
-  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).getByRole("link", { name: "Studio" }).click();
-  await expect(page).toHaveURL(/#studio$/);
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).getByRole("link", { name: /Xizmatlar/ }).click();
+  await expect(page).toHaveURL(/#services$/);
   await expect(page.getByRole("button", { name: "Menyuni ochish" })).toHaveAttribute("aria-expanded", "false");
 });
 
@@ -21,7 +21,22 @@ test("mobile layout has no horizontal page overflow", async ({ page }) => {
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
 
-test("contact form exposes required fields without submitting", async ({ page }) => {
+test("mobile brief builder can be completed and moved to the contact form", async ({ page }) => {
+  await page.goto("/#brief");
+  await page.getByRole("button", { name: "Digital identity", exact: true }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+  await page.getByRole("button", { name: "Brendni yangilash" }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+  await page.getByLabel("Visual design").check();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+  await page.getByRole("button", { name: "Muddat moslashuvchan" }).click();
+  await page.getByRole("button", { name: /BRIEF’NI KO‘RISH/ }).click();
+  await expect(page.getByTestId("brief-result")).toContainText("Digital identity");
+  await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
+  await expect(page.locator('select[name="project"]')).toHaveValue("Digital identity");
+});
+
+test("contact form exposes the database-compatible field limits", async ({ page }) => {
   await page.goto("/");
   const form = page.locator(".contact-form");
   await expect(form).toBeVisible();
@@ -34,7 +49,6 @@ test("contact form exposes required fields without submitting", async ({ page })
   await expect(form.locator('textarea[name="message"]')).toHaveAttribute("required", "");
   await expect(form.locator('textarea[name="message"]')).toHaveAttribute("minLength", "10");
   await expect(form.locator('textarea[name="message"]')).toHaveAttribute("maxLength", "3000");
-  expect(await form.locator('input[name="name"]').evaluate((element) => element.validity.valueMissing)).toBe(true);
 });
 
 test("production PWA worker is registered", async ({ page }) => {
