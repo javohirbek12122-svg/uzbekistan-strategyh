@@ -200,8 +200,8 @@ export function makeSafeExportManifest(rawManifest) {
       "browser-decoded-response-bytes",
     ].includes(content.representation) ? content.representation : null;
     const sourceIdentityValid = sourceRecord.kind === "page-script"
-      ? Boolean(sourceRecord.script_key)
-      : Boolean(sourceRecord.transaction_id && Number.isSafeInteger(sourceRecord.request_sequence));
+      ? /^scr_[a-f0-9]{64}(?:_[0-9]+)?$/i.test(sourceRecord.script_key)
+      : Boolean(sourceRecord.transaction_id && Number.isSafeInteger(source.request_sequence) && source.request_sequence > 0);
     if (!representation || !sourceIdentityValid) {
       return {
         source: sourceRecord,
