@@ -32,8 +32,31 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up Rust 1.100.1 and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine/nova-core -> engine/nova-core/target
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Type-check the compute engine
+        run: npm run typecheck
+
+      - name: Run Rust core unit tests
+        run: npm run engine:test
+
+      - name: Build Rust/WASM compute core
+        run: npm run engine:build
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Build website
         run: npm run build
@@ -75,7 +98,15 @@ jobs:
           const workerResponse = await fetch(new URL("sw.js", base));
           if (!workerResponse.ok) throw new Error(`Service worker returned HTTP ${workerResponse.status}`);
           const worker = await workerResponse.text();
-          if (!worker.includes("nova-static-v4")) throw new Error("Expected service worker cache version was not published");
+          if (!worker.includes("nova-static-v5")) throw new Error("Expected service worker cache version was not published");
+
+          const wasmResponse = await fetch(new URL("nova_core.wasm", base));
+          if (!wasmResponse.ok) throw new Error(`Rust/WASM engine returned HTTP ${wasmResponse.status}`);
+          const wasmBytes = await wasmResponse.arrayBuffer();
+          const { instance } = await WebAssembly.instantiate(wasmBytes, {});
+          const engine = instance.exports;
+          if (engine.nova_engine_version() !== 1) throw new Error("Rust/WASM engine ABI check failed");
+          if (engine.nova_particle_capacity() < 720) throw new Error("Rust/WASM engine capacity is too small");
 
           for (const path of ["robots.txt", "sitemap.xml"]) {
             const response = await fetch(new URL(path, base));
