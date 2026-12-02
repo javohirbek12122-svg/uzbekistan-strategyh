@@ -71,7 +71,8 @@ class SceneErrorBoundary extends Component {
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
+    <>
+      <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="NOVA bosh sahifa">NOVA<span>®</span></a>
       <nav
@@ -98,6 +99,7 @@ function Header() {
         <span/><span/>
       </button>
     </header>
+    </>
   );
 }
 
