@@ -371,8 +371,9 @@ export function safeReaRelativePath(path) {
   try { decoded = path.split("/").map((segment) => decodeURIComponent(segment)); }
   catch { return false; }
   if (decoded.some((segment) => segment === "." || segment === ".." || segment.startsWith(".") || segment.includes("/") || segment.includes("\\"))) return false;
+  const blockedSegments = new Set(["node_modules", ".git", "dist", "build", "coverage"]);
+  if (decoded.some((segment) => blockedSegments.has(segment.toLowerCase()))) return false;
   const lower = decoded.at(-1).toLowerCase();
-  if (["node_modules", ".git", "dist", "build", "coverage"].includes(lower)) return false;
   const extension = lower.includes(".") ? lower.split(".").at(-1) : "";
   return ALLOWED_SCRIPT_EXTENSIONS.has(extension);
 }
