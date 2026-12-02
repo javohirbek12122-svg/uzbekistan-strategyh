@@ -98,10 +98,13 @@ jobs:
           const workerResponse = await fetch(new URL("sw.js", base));
           if (!workerResponse.ok) throw new Error(`Service worker returned HTTP ${workerResponse.status}`);
           const worker = await workerResponse.text();
-          if (!worker.includes("talqerin-static-v7")) throw new Error("Expected service worker cache version was not published");
+          if (!worker.includes("talqerin-static-v8")) throw new Error("Expected service worker cache version was not published");
 
           const wasmResponse = await fetch(new URL("talqerin_core.wasm", base));
           if (!wasmResponse.ok) throw new Error(`Rust/WASM engine returned HTTP ${wasmResponse.status}`);
+          const posterResponse = await fetch(new URL("talqerin-launch-poster.webp", base));
+          if (!posterResponse.ok) throw new Error(`3D poster texture returned HTTP ${posterResponse.status}`);
+
           const wasmBytes = await wasmResponse.arrayBuffer();
           const { instance } = await WebAssembly.instantiate(wasmBytes, {});
           const engine = instance.exports;

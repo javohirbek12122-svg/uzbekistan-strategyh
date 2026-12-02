@@ -21,6 +21,9 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   const scene = page.locator(".hero-scene");
   await expect(scene).toHaveAttribute("data-compute-status", "ready", { timeout: 15_000 });
   await expect(scene).toHaveAttribute("data-compute-backend", "rust-wasm-worker");
+  await expect(scene).toHaveAttribute("data-math-field", "active");
+  await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
+  expect(Number(await scene.getAttribute("data-math-particles"))).toBeGreaterThan(0);
   const computeMs = Number(await scene.getAttribute("data-compute-ms"));
   const pointCount = Number(await scene.getAttribute("data-compute-points"));
   const parityError = Number(await scene.getAttribute("data-compute-parity-error"));
@@ -104,4 +107,19 @@ test("service details and FAQ answers expand on demand", async ({ page }) => {
   await faq.locator("summary").click();
   await expect(faq).toHaveAttribute("open", "");
   await expect(faq).toContainText("Brief-konstruktor");
+});
+
+test("mobile hero keeps the 3D poster and mathematical field within the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const scene = page.locator(".hero-scene");
+  await expect(scene).toBeVisible();
+  await expect(scene).toHaveAttribute("data-math-field", "active");
+  await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
