@@ -36,7 +36,7 @@ test("production PWA worker is registered", async ({ page }) => {
   await page.waitForFunction(async () => {
     if (!("serviceWorker" in navigator)) return false;
     return Boolean(await navigator.serviceWorker.getRegistration());
-  }, { timeout: 15_000 });
+  }, null, { timeout: 15_000 });
   const registered = await page.evaluate(async () => Boolean(await navigator.serviceWorker.getRegistration()));
   expect(registered).toBe(true);
 });
