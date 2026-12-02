@@ -1,0 +1,5 @@
+[functions.talqerin-reference-inspect]
+verify_jwt = true
+
+[functions.talqerin-lab-ai]
+verify_jwt = true

@@ -205,6 +205,9 @@ export function ProjectPage({ id }) {
           <a className="project-reference-link" href={reference.url} target="_blank" rel="noopener noreferrer">
             Rasmiy saytni ochish <span aria-hidden="true">↗</span>
           </a>
+          <a className="project-workbench-cta" href={`#studio/${project.id}`}>
+            TALQERIN WORKBENCH’NI OCHISH <span aria-hidden="true">→</span>
+          </a>
           {reference.availabilityNote && <p className="project-availability-note">{reference.availabilityNote}</p>}
           <div className="project-reference-rule">
             <span className="eyebrow">TALQERIN STANDARD</span>

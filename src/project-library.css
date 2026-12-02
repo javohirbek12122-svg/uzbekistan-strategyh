@@ -130,3 +130,7 @@
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+.project-workbench-cta { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:9px; padding:14px 16px; border:1px solid rgba(212,255,77,.5); background:rgba(212,255,77,.065); color:var(--acid); font:9px var(--mono); letter-spacing:.06em; text-decoration:none; transition:background .2s ease,border-color .2s ease; }
+.project-workbench-cta:hover { background:rgba(212,255,77,.13); border-color:var(--acid); }
+.project-workbench-cta span { font-size:16px; }

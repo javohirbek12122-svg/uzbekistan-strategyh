@@ -1,0 +1,663 @@
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+const WorkbenchCodeEditor = lazy(() => import("./WorkbenchCodeEditor.jsx"));
+import { projects } from "./data/projects.js";
+import { supabase } from "./lib/supabase.js";
+import "./project-workbench.css";
+
+const MAX_FILES = 30;
+const MAX_FILE_CHARS = 14000;
+const MAX_PROJECT_CHARS = 280000;
+const ALLOWED_EXTENSIONS = new Set(["html","htm","css","js","jsx","ts","tsx","json","md","svg","xml","txt"]);
+
+function safePath(path) {
+  if (!path || path.length > 160 || path.startsWith("/") || path.includes(String.fromCharCode(92))) return false;
+  const parts = path.split("/");
+  if (parts.some((part) => !part || part === "." || part === ".." || part.startsWith("."))) return false;
+  if (parts.some((part) => ["node_modules", ".git", "dist", "build", "coverage"].includes(part.toLowerCase()))) return false;
+  const leaf = parts.at(-1).toLowerCase();
+  if (leaf === ".env" || leaf.startsWith(".env.") || leaf.endsWith(".env")) return false;
+  return ALLOWED_EXTENSIONS.has(leaf.includes(".") ? leaf.split(".").at(-1) : "");
+}
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+}
+function starterFiles(project) {
+  const title = escapeHtml(project.title);
+  const goal = escapeHtml(project.goal || "Loyiha maqsadini shu yerda aniqlang.");
+  const test = escapeHtml(project.test || "Qabul mezonlarini shu yerda tekshiring.");
+  const steps = (project.steps || []).map((step, index) => `<li><span>${String(index + 1).padStart(2, "0")}</span>${escapeHtml(step)}</li>`).join("\n");
+  return {
+    "index.html": `<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d0a">
+  <title>${title} — TALQERIN LAB</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topline"><span>TALQERIN LAB / PROJECT ${project.id}</span><span>INDEPENDENT BUILD</span></header>
+    <section class="hero">
+      <p class="eyebrow">PRACTICAL PROJECT / ${escapeHtml(project.cat)}</p>
+      <h1>${title}</h1>
+      <p class="goal">${goal}</p>
+      <form id="demo-form" class="demo-form">
+        <label for="demo-input">Sinov qiymati</label>
+        <div class="input-row">
+          <input id="demo-input" name="value" placeholder="Qiymat kiriting" autocomplete="off">
+          <button type="submit">Tekshirish ↗</button>
+        </div>
+      </form>
+      <p id="result" class="result" aria-live="polite">Natija shu yerda ko‘rinadi.</p>
+    </section>
+    <section class="brief">
+      <div><p class="eyebrow">BUILD CHECKLIST</p><h2>Bajarish bosqichlari</h2></div>
+      <ol>${steps}</ol>
+    </section>
+    <section class="acceptance"><p class="eyebrow">ACCEPTANCE TEST</p><p>${test}</p></section>
+    <footer>TALQERIN LAB · BUILD YOUR OWN VERSION</footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>`,
+    "styles.css": `:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background:#0b0d0a; color:#eef1e8; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; background:radial-gradient(circle at 75% 10%,rgba(183,255,83,.1),transparent 34%),#0b0d0a; }
+.shell { width:min(980px,92vw); margin:0 auto; padding:28px 0 52px; }
+.topline,footer { display:flex; justify-content:space-between; gap:18px; color:#838b7b; font:10px ui-monospace,monospace; letter-spacing:.14em; }
+.hero { padding:clamp(48px,10vw,120px) 0 70px; }
+.eyebrow { color:#baff5f; font:10px ui-monospace,monospace; letter-spacing:.13em; text-transform:uppercase; }
+h1 { max-width:820px; margin:18px 0; font-size:clamp(42px,8vw,86px); line-height:.95; letter-spacing:-.075em; font-weight:550; }
+.goal { max-width:680px; color:#abb3a3; font-size:clamp(16px,2vw,20px); line-height:1.7; }
+.demo-form { margin-top:46px; max-width:600px; padding:22px; border:1px solid #30382b; background:#121710; }
+.demo-form label { display:block; margin-bottom:10px; color:#acb4a5; font-size:12px; }
+.input-row { display:flex; gap:8px; }
+.input-row input { min-width:0; flex:1; border:1px solid #394233; padding:13px; background:#090c08; color:white; font:14px inherit; }
+button { border:0; padding:13px 18px; background:#c8ff65; color:#10150c; font-weight:700; cursor:pointer; }
+.result { min-height:25px; color:#d3e9ad; font-size:13px; }
+.brief { display:grid; grid-template-columns:.8fr 1.2fr; gap:35px; padding:30px 0; border-top:1px solid #30382b; }
+h2 { font-size:25px; letter-spacing:-.04em; }
+ol { margin:0; padding:0; list-style:none; }
+li { display:flex; gap:14px; padding:12px 0; color:#aab3a1; line-height:1.6; border-bottom:1px solid #22291e; }
+li span { color:#baff5f; font:11px ui-monospace,monospace; }
+.acceptance { padding:24px; border:1px solid #414b33; background:rgba(186,255,95,.04); }
+.acceptance p:last-child { color:#c1c9b8; line-height:1.65; }
+footer { margin-top:52px; }
+@media(max-width:620px){.brief{grid-template-columns:1fr;gap:12px}.input-row{flex-direction:column}.input-row button{width:100%}.topline{font-size:8px}}
+`,
+    "app.js": `const form = document.querySelector("#demo-form");
+const input = document.querySelector("#demo-input");
+const result = document.querySelector("#result");
+form?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const value = input?.value?.trim() || "";
+  result.textContent = value
+    ? "Sinov bajarildi: “" + value + "”. Endi loyihaning haqiqiy algoritmini yarating."
+    : "Avval sinov qiymatini kiriting.";
+});
+`,
+    "README.md": `# TALQERIN LAB — PROJECT ${project.id}
+
+## Original task
+${project.goal}
+
+## Steps
+${(project.steps || []).map((step, index) => `${index + 1}. ${step}`).join("\n")}
+
+## Acceptance test
+${project.test || "Qabul mezonlarini belgilang."}
+
+## Notes
+- This is your independent starter workspace, not a copy of the reference website.
+- Edit the files in TALQERIN LAB and test them in the isolated preview.
+- Add a LICENSE file if you import or reuse third-party code; follow its terms.
+`
+  };
+}
+function readLocalSnapshots(projectId) {
+  try { return JSON.parse(localStorage.getItem("talqerin-lab-history-v1:" + projectId) || "[]").slice(0, 5); }
+  catch { return []; }
+}
+function readLocal(projectId, project) {
+  try {
+    const saved = localStorage.getItem(`talqerin-lab-v1:${projectId}`);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.files && typeof parsed.files === "object") return parsed;
+    }
+  } catch { /* ignore corrupt local workspace */ }
+  return { files: starterFiles(project), activeFile: "index.html", title: project.title };
+}
+function makePreview(files) {
+  let html = files["index.html"] || files["index.htm"] || "<!doctype html><html><head><meta charset='utf-8'></head><body><main><h1>TALQERIN preview</h1></main></body></html>";
+  html = html
+    .replace(/<base\b[^>]*>/gi, "")
+    .replace(/<meta\b[^>]*http-equiv=["']refresh["'][^>]*>/gi, "")
+    .replace(/<meta\b[^>]*http-equiv=["']content-security-policy["'][^>]*>/gi, "")
+    .replace(/<link\b[^>]*rel=["'][^"']*stylesheet[^"']*["'][^>]*>/gi, "")
+    .replace(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>\s*<\/script>/gi, "")
+    .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, "<!-- Nested frames are disabled in TALQERIN preview. -->");
+  const styles = Object.entries(files).filter(([path]) => /\.css$/i.test(path)).map(([,value]) => value).join("\n");
+  const scripts = Object.entries(files).filter(([path]) => /\.(?:js|jsx|ts|tsx)$/i.test(path)).map(([,value]) => value).join("\n");
+  const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'; frame-src \'none\'">';
+  const styleTag = `<style> ${styles.replace(/<\/style/gi, "<\\/style")} </style>`;
+  const scriptTag = `<script> ${scripts.replace(/<\/script/gi, "<\\/script")} </script>`;
+  if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, (head) => head + csp + styleTag);
+  else html = csp + styleTag + html;
+  if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, scriptTag + "</body>");
+  else html += scriptTag;
+  return html;
+}
+function isSensitive(text) {
+  return /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:sb_secret_|service_role|gsk_|sk-)[A-Za-z0-9_-]{10,}/i.test(text);
+}
+
+export default function ProjectWorkbench({ id }) {
+  const project = projects.find((item) => item.id === id);
+  const [workspace, setWorkspace] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]));
+  const [activeFile, setActiveFile] = useState(() => readLocal(id, projects.find((item) => item.id === id) || projects[0]).activeFile);
+  const [localSnapshots, setLocalSnapshots] = useState(() => readLocalSnapshots(id));
+  const [previewKey, setPreviewKey] = useState(0);
+  const [previewOpen, setPreviewOpen] = useState(true);
+  const [status, setStatus] = useState("Lokal autosave tayyor");
+  const [session, setSession] = useState(null);
+  const [email, setEmail] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
+  const [busy, setBusy] = useState("");
+  const [referenceReport, setReferenceReport] = useState(null);
+  const [referenceOpen, setReferenceOpen] = useState(false);
+  const [referenceError, setReferenceError] = useState("");
+  const [aiTask, setAiTask] = useState("");
+  const [proposal, setProposal] = useState(null);
+  const [proposalFile, setProposalFile] = useState("");
+  const [cloudVersions, setCloudVersions] = useState([]);
+  const [showHistory, setShowHistory] = useState(false);
+  const [rightsConfirmed, setRightsConfirmed] = useState(false);
+  const previewDoc = useMemo(() => makePreview(workspace.files), [workspace.files]);
+  const activeContent = workspace.files[activeFile] ?? "";
+  useEffect(() => {
+    const key = `talqerin-lab-v1:${id}`;
+    const timer = window.setTimeout(() => {
+      try {
+        const payload = { files: workspace.files, activeFile, title: workspace.title, savedAt: new Date().toISOString() };
+        const serialized = JSON.stringify(payload);
+        if (new TextEncoder().encode(serialized).length > 330000) {
+          setStatus("Lokal saqlash limiti: 330 KB dan oshdi.");
+          return;
+        }
+        localStorage.setItem(key, serialized);
+        setStatus("Lokal saqlandi · " + new Date().toLocaleTimeString());
+      } catch {
+        setStatus("Brauzer xotirasiga yozib bo‘lmadi.");
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [workspace.files, workspace.title, activeFile, id]);
+
+  useEffect(() => {
+    try { localStorage.setItem("talqerin-lab-history-v1:" + id, JSON.stringify(localSnapshots.slice(0, 5))); }
+    catch { /* local history is best-effort */ }
+  }, [localSnapshots, id]);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      if (!nextSession) setCloudVersions([]);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!project) return;
+    const previous = document.title;
+    document.title = `PROJECT ${project.id} Workbench | TALQERIN LAB`;
+    return () => { document.title = previous; };
+  }, [project]);
+
+  const updateFile = useCallback((value) => {
+    setWorkspace((current) => ({
+      ...current,
+      files: { ...current.files, [activeFile]: value }
+    }));
+  }, [activeFile]);
+
+  const addFile = () => {
+    const input = window.prompt("Yangi fayl yo‘li (masalan: components/card.js):");
+    if (!input) return;
+    const path = input.trim();
+    if (!safePath(path)) {
+      setStatus("Fayl yo‘li ruxsat etilmagan. Yashirin fayl, .env yoki ../ ishlatilmang.");
+      return;
+    }
+    if (workspace.files[path]) {
+      setActiveFile(path);
+      return;
+    }
+    if (Object.keys(workspace.files).length >= MAX_FILES) {
+      setStatus("Bir loyiha uchun ko‘pi bilan 30 ta fayl.");
+      return;
+    }
+    setWorkspace((current) => ({ ...current, files: { ...current.files, [path]: "" } }));
+    setActiveFile(path);
+  };
+
+  const removeFile = (path) => {
+    if (path === "index.html") {
+      setStatus("Asosiy index.html faylini o‘chirish mumkin emas.");
+      return;
+    }
+    if (!window.confirm(`${path} faylini o‘chirasizmi?`)) return;
+    setWorkspace((current) => {
+      const next = { ...current.files };
+      delete next[path];
+      return { ...current, files: next };
+    });
+    if (activeFile === path) setActiveFile("index.html");
+  };
+
+  const saveSnapshot = () => {
+    const snapshot = {
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      note: "Manual local snapshot",
+      files: workspace.files
+    };
+    setLocalSnapshots((current) => [snapshot, ...current].slice(0, 5));
+    setStatus("Versiya lokal history’ga saqlandi.");
+  };
+
+  const sendMagicLink = async (event) => {
+    event.preventDefault();
+    if (!supabase) return setAuthMessage("Cloud saqlash sozlanmagan.");
+    if (!email.includes("@")) return setAuthMessage("Email manzilni tekshiring.");
+    setBusy("auth");
+    setAuthMessage("");
+    const redirectTo = window.location.origin + window.location.pathname + `#studio/${id}`;
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: redirectTo, shouldCreateUser: true }
+    });
+    setBusy("");
+    setAuthMessage(error
+      ? "Kirish havolasi yuborilmadi: " + error.message
+      : "Emailingizga bir martalik kirish havolasi yuborildi. Kirgach Cloud Save ishlaydi. Agar qaytish URL’i rad etilsa, Supabase Auth Redirect URLs ro‘yxatiga sayt manzilini qo‘shish kerak.");
+  };
+
+  const saveCloud = async () => {
+    if (!supabase || !session?.user) return setAuthMessage("Avval email orqali kiring.");
+    const size = new TextEncoder().encode(JSON.stringify(workspace.files)).length;
+    if (size > 280000) return setStatus("Cloud saqlash limiti 280 KB.");
+    setBusy("cloud");
+    setStatus("Cloud saqlanmoqda...");
+    const existing = await supabase.from("talqerin_lab_workspaces")
+      .select("id,revision").eq("owner_id", session.user.id).eq("project_id", id).maybeSingle();
+    if (existing.error) {
+      setBusy("");
+      setStatus("Workspace o‘qilmadi: " + existing.error.message);
+      return;
+    }
+    const nextRevision = (existing.data?.revision || 0) + 1;
+    const { data, error } = await supabase.from("talqerin_lab_workspaces").upsert({
+      owner_id: session.user.id,
+      project_id: id,
+      title: project.title,
+      files: workspace.files,
+      revision: nextRevision,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "owner_id,project_id" }).select("id,revision").single();
+    if (error) {
+      setBusy("");
+      setStatus("Cloud saqlashda xato: " + error.message);
+      return;
+    }
+    setWorkspace((current) => ({ ...current, cloudId: data.id, revision: data.revision }));
+    const version = await supabase.from("talqerin_lab_workspace_versions").insert({
+      workspace_id: data.id,
+      owner_id: session.user.id,
+      revision: data.revision,
+      files: workspace.files,
+      note: "Manual cloud save"
+    });
+    setBusy("");
+    if (version.error) {
+      setStatus("Workspace saqlandi, lekin version history yozilmadi: " + version.error.message);
+    } else {
+      setStatus("Cloud saqlandi · revision " + data.revision);
+    }
+    loadCloudVersions(data.id);
+  };
+
+  const loadCloud = async () => {
+    if (!supabase || !session?.user) return;
+    setBusy("load");
+    const { data, error } = await supabase.from("talqerin_lab_workspaces")
+      .select("id,files,revision,updated_at")
+      .eq("owner_id", session.user.id).eq("project_id", id).maybeSingle();
+    setBusy("");
+    if (error) return setStatus("Cloud workspace yuklanmadi: " + error.message);
+    if (!data) return setStatus("Cloud’da bu loyiha uchun saqlangan workspace yo‘q.");
+    if (!window.confirm("Cloud’dagi revision " + data.revision + " lokal fayllarni almashtirsinmi?")) return;
+    setWorkspace((current) => ({ ...current, files: data.files, cloudId: data.id, revision: data.revision }));
+    setActiveFile(Object.keys(data.files)[0] || "index.html");
+    setStatus("Cloud revision " + data.revision + " yuklandi.");
+    loadCloudVersions(data.id);
+  };
+
+  const loadCloudVersions = async (workspaceId) => {
+    if (!supabase || !session?.user) return;
+    const { data, error } = await supabase.from("talqerin_lab_workspace_versions")
+      .select("id,revision,note,created_at,files")
+      .eq("owner_id", session.user.id).eq("workspace_id", workspaceId)
+      .order("revision", { ascending: false }).limit(20);
+    if (!error) setCloudVersions(data || []);
+  };
+
+  const restoreCloudVersion = async (version) => {
+    if (!window.confirm("Revision " + version.revision + " ni qaytarasizmi? Joriy lokal fayllar almashtiriladi.")) return;
+    setWorkspace((current) => ({ ...current, files: version.files }));
+    setActiveFile(Object.keys(version.files)[0] || "index.html");
+    setStatus("Eski versiya yuklandi. Saqlash uchun Cloud Save bosing.");
+  };
+
+  const inspectReference = async () => {
+    if (!supabase || !session?.user) return setAuthMessage("Reference tahlili uchun hisobga kiring.");
+    setBusy("inspect");
+    setReferenceError("");
+    const { data, error } = await supabase.functions.invoke("talqerin-reference-inspect", { body: { projectId: id } });
+    setBusy("");
+    if (error) {
+      setReferenceError(error.message || "Reference tahlili bajarilmadi.");
+      return;
+    }
+    if (data?.error) {
+      setReferenceError(data.error);
+      return;
+    }
+    setReferenceReport(data);
+    setStatus("Reference HTML kuzatuvi tayyorlandi.");
+  };
+
+  const requestAI = async () => {
+    if (!supabase || !session?.user) return setAuthMessage("AI kod taklifi uchun hisobga kiring.");
+    if (!aiTask.trim()) return setStatus("AI uchun vazifani yozing.");
+    if (Object.keys(workspace.files).some((path) => isSensitive(workspace.files[path]))) {
+      return setStatus("Kodda maxfiy kalitga o‘xshash ma’lumot bor. Uni olib tashlang.");
+    }
+    setBusy("ai");
+    setProposal(null);
+    const { data, error } = await supabase.functions.invoke("talqerin-lab-ai", {
+      body: {
+        projectId: id,
+        task: aiTask,
+        files: Object.entries(workspace.files).map(([path, content]) => ({ path, content })),
+        referenceEvidence: referenceReport ? {
+          reference: referenceReport.reference,
+          observation: referenceReport.observation,
+          limitations: referenceReport.limitations
+        } : null
+      }
+    });
+    setBusy("");
+    if (error) return setStatus("AI so‘rovi xatosi: " + error.message);
+    if (data?.error) return setStatus(data.error);
+    setProposal(data);
+    setProposalFile(data.files?.[0]?.path || "");
+    setStatus("AI mustaqil kod taklifini tayyorladi. Qo‘llashdan oldin fayllarni tekshiring.");
+  };
+
+  const applyProposal = () => {
+    if (!proposal?.files?.length) return;
+    if (!window.confirm("AI taklifidagi " + proposal.files.length + " ta fayl joriy workspace’ga qo‘llansinmi? Avval local snapshot saqlash tavsiya qilinadi.")) return;
+    setWorkspace((current) => ({
+      ...current,
+      files: { ...current.files, ...Object.fromEntries(proposal.files.map((file) => [file.path, file.content])) }
+    }));
+    setActiveFile(proposal.files[0].path);
+    setProposal(null);
+    setStatus("AI taklifi qo‘llandi. Preview va test bilan tekshiring.");
+  };
+
+  const exportZip = async () => {
+    const { default: JSZip } = await import("jszip");
+    const zip = new JSZip();
+    Object.entries(workspace.files).forEach(([path, content]) => zip.file(path, content));
+    zip.file("TALQERIN-LAB-NOTICE.txt", "This is your independent workspace export. Preserve and follow any third-party license/NOTICE files you imported. Do not assume that external reference websites' code or assets are included or licensed for reuse.\n");
+    const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `talqerin-project-${id}.zip`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setStatus("ZIP eksport tayyor.");
+  };
+
+  const importZip = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!rightsConfirmed) return setStatus("Importdan oldin kod sizga tegishli yoki foydalanishga ruxsatli ekanini tasdiqlang.");
+    if (file.size > 2_000_000) return setStatus("ZIP 2 MB dan katta bo‘lmasin.");
+    setBusy("import");
+    try {
+      const { default: JSZip } = await import("jszip");
+      const zip = await JSZip.loadAsync(file, { checkCRC32: false });
+      const entries = Object.values(zip.files).filter((entry) => !entry.dir);
+      if (!entries.length || entries.length > MAX_FILES) throw new Error("ZIP ichida 1–30 ta fayl bo‘lishi kerak.");
+      const imported = {};
+      let total = 0;
+      for (const entry of entries) {
+        if (entry.name === "TALQERIN-LAB-NOTICE.txt") continue;
+        if (!safePath(entry.name)) continue;
+        const uncompressedSize = entry._data?.uncompressedSize;
+        if (typeof uncompressedSize !== "number" || uncompressedSize > MAX_FILE_CHARS) {
+          throw new Error(entry.name + " faylining hajmi aniqlanmadi yoki 14 KB dan katta.");
+        }
+        total += uncompressedSize;
+        if (total > MAX_PROJECT_CHARS) throw new Error("ZIP ichidagi matnli fayllar jami 280 KB dan oshdi.");
+        imported[entry.name] = await entry.async("string");
+      }
+      if (!imported["index.html"]) throw new Error("ZIP ichida index.html bo‘lishi kerak.");
+      if (!Object.keys(imported).length) throw new Error("Importga ruxsatli matnli fayl topilmadi.");
+      setWorkspace((current) => ({ ...current, files: imported }));
+      setActiveFile("index.html");
+      setStatus(Object.keys(imported).length + " ta matnli fayl import qilindi.");
+    } catch (error) {
+      setStatus(error.message || "ZIP import xatosi.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const runPreview = () => {
+    setPreviewKey((value) => value + 1);
+    setPreviewOpen(true);
+    setStatus("Sandbox preview qayta ishga tushdi.");
+  };
+
+  if (!project) {
+    return <section className="workbench-page"><a href="#projects">← TALQERIN LAB</a><h1>Loyiha topilmadi.</h1></section>;
+  }
+
+  const totalSize = Object.values(workspace.files).reduce((sum, text) => sum + text.length, 0);
+  const moduleWarning = Object.values(workspace.files).some((text) => /\b(import|export)\s/m.test(text));
+
+  return (
+    <section className="workbench-page section-wrap" aria-labelledby="workbench-title">
+      <div className="workbench-header">
+        <div>
+          <a className="workbench-back" href={`#projects/${id}`}>← PROJECT {id} BRIEF</a>
+          <p className="eyebrow eyebrow-acid">TALQERIN LAB / REVERSE ENGINEERING & BUILD</p>
+          <h1 id="workbench-title">{project.title}</h1>
+          <p className="workbench-subtitle">Mavjud reference’ni kuzating. O‘z kodingizni yarating. Sinang. Saqlang.</p>
+        </div>
+        <div className="workbench-project-badge"><strong>PROJECT {id}</strong><span>{project.levelName || "Amaliy"} / {project.cat}</span></div>
+      </div>
+
+      <div className="workbench-toolbar">
+        <div className="workbench-status"><span className="workbench-live-dot" />{status}</div>
+        <div className="workbench-toolbar-actions">
+          <button type="button" className="workbench-button" onClick={saveSnapshot}>Snapshot</button>
+          <button type="button" className="workbench-button" onClick={saveCloud} disabled={!session || busy==="cloud"}>Cloud Save</button>
+          <button type="button" className="workbench-button" onClick={loadCloud} disabled={!session || busy==="load"}>Cloud Load</button>
+          <button type="button" className="workbench-button workbench-button-acid" onClick={runPreview}>Run Preview ↗</button>
+        </div>
+      </div>
+
+      <div className="workbench-auth-row">
+        {session ? (
+          <>
+            <span className="workbench-auth-state">Signed in: {session.user.email}</span>
+            <button type="button" onClick={() => supabase.auth.signOut()}>Sign out</button>
+          </>
+        ) : (
+          <form className="workbench-auth-form" onSubmit={sendMagicLink}>
+            <span>Cloud Save va AI uchun email orqali xavfsiz kirish:</span>
+            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="email@example.com" required />
+            <button type="submit" disabled={busy==="auth"}>{busy==="auth" ? "Yuborilmoqda..." : "Magic link yuborish"}</button>
+          </form>
+        )}
+        <span className="workbench-auth-message" role="status">{authMessage}</span>
+      </div>
+
+      <div className="workbench-grid">
+        <aside className="workbench-left">
+          <section className="workbench-panel">
+            <div className="workbench-panel-heading"><span>01 / FILES</span><button type="button" onClick={addFile}>+ Fayl</button></div>
+            <div className="workbench-file-list">
+              {Object.keys(workspace.files).sort((a,b)=>a.localeCompare(b)).map((path) => (
+                <div className={activeFile===path ? "workbench-file is-active" : "workbench-file"} key={path}>
+                  <button type="button" onClick={()=>setActiveFile(path)}><span>{path.split("/").length>1 ? "↳ " : "▤ "}</span>{path}</button>
+                  {path!=="index.html" && <button type="button" className="workbench-file-remove" aria-label={path+" faylini o‘chirish"} onClick={()=>removeFile(path)}>×</button>}
+                </div>
+              ))}
+            </div>
+            <div className="workbench-file-footer">{Object.keys(workspace.files).length} / 30 files · {(totalSize/1024).toFixed(1)} KB</div>
+          </section>
+          <section className="workbench-panel">
+            <div className="workbench-panel-heading"><span>02 / REFERENCE</span><button type="button" onClick={inspectReference} disabled={!session||busy==="inspect"}>{busy==="inspect"?"Tahlil...":"Inspect site"}</button></div>
+            <div className="workbench-reference">
+              <strong>{project.reference.name}</strong><small>{project.reference.domain}</small>
+              <a href={project.reference.url} target="_blank" rel="noopener noreferrer">Reference’ni yangi oynada ochish ↗</a>
+              <button type="button" className="workbench-reference-toggle" onClick={() => setReferenceOpen((value) => !value)}>
+                {referenceOpen ? "Ichki reference oynasini yopish" : "Saytni shu sahifada ochish"} ↗
+              </button>
+              {referenceOpen && (
+                <div className="workbench-reference-frame-wrap">
+                  <iframe
+                    title={project.reference.name + " external reference"}
+                    src={project.reference.url}
+                    sandbox="allow-scripts"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="workbench-reference-frame"
+                  />
+                  <small>Sayt iframe’ni bloklashi mumkin. Bunday holatda yuqoridagi yangi oynada ochish havolasidan foydalaning.</small>
+                </div>
+              )}
+              <p>{project.reference.summary}</p>
+              <div className="workbench-rea-note">
+                <span className="eyebrow">REA / REVERSE ENGINEER ANYTHING</span>
+                <p>TALQERIN’dagi inspector hozircha ochiq HTML metadata va same-origin asset URL’larini passiv ko‘radi. Chuqur DOM, CDP session va captured-script tahlili uchun REA’ni o‘zingizga tegishli lokal Chrome’da ishga tushirish kerak.</p>
+                <a href="https://github.com/morluto/rea" target="_blank" rel="noopener noreferrer">REA rasmiy GitHub ↗</a>
+                <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md" target="_blank" rel="noopener noreferrer">Browser observation qo‘llanmasi ↗</a>
+              </div>
+              {!session && <small>HTML metadata tahlili uchun hisobga kiring.</small>}
+              {referenceError && <p className="workbench-error">{referenceError}</p>}
+            </div>
+            {referenceReport && (
+              <div className="workbench-evidence">
+                <span className="eyebrow">OBSERVATION · {referenceReport.observation.httpStatus}</span>
+                <strong>{referenceReport.observation.title || "Sahifa sarlavhasi topilmadi"}</strong>
+                <p>{referenceReport.observation.description || "Meta description mavjud emas."}</p>
+                <div className="workbench-chip-list">{referenceReport.observation.technologyHints.map((hint)=><span key={hint}>{hint}</span>)}</div>
+                <small>{referenceReport.observation.scriptCountObserved} script URL · {referenceReport.observation.stylesheetCountObserved} stylesheet URL</small>
+                <details><summary>Cheklovlar va dalillar</summary>
+                  <ul>{referenceReport.limitations.map((item,index)=><li key={index}>{item}</li>)}</ul>
+                  <ul>{referenceReport.observation.sameOriginScriptUrls.slice(0,12).map(url=><li key={url}><code>{url}</code></li>)}</ul>
+                </details>
+              </div>
+            )}
+          </section>
+          <section className="workbench-panel">
+            <div className="workbench-panel-heading"><span>03 / AI REBUILD</span><span className="workbench-ai-mark">AI</span></div>
+            <p className="workbench-hint">AI faqat sizning workspace kodingiz va reference metadata asosida mustaqil variant taklif qiladi.</p>
+            <textarea value={aiTask} onChange={(event)=>setAiTask(event.target.value)} maxLength={2600} rows={4} placeholder="Masalan: Shu loyihani mobilga moslashtir, qidiruv va saqlash funksiyalarini qo‘sh..."/>
+            <button className="workbench-full-button" type="button" onClick={requestAI} disabled={!session||busy==="ai"}>{busy==="ai"?"AI ishlayapti...":"AI bilan kod taklifini yaratish"}</button>
+            <small>AI limiti: 2 so‘rov / daqiqa / hisob. Yuborgan kodingiz Groq AI xizmatiga qayta ishlash uchun uzatiladi. Maxfiy kalit, email yoki shaxsiy ma’lumot yubormang.</small>
+            {proposal && (
+              <div className="workbench-proposal">
+                <span className="eyebrow">REVIEW BEFORE APPLY</span>
+                <strong>{proposal.summary}</strong>
+                <select value={proposalFile} onChange={(event)=>setProposalFile(event.target.value)}>
+                  {proposal.files.map((file)=> <option key={file.path} value={file.path}>{file.path}</option>)}
+                </select>
+                <pre>{proposal.files.find((file)=>file.path===proposalFile)?.content || ""}</pre>
+                {proposal.warnings?.map((warning,index)=><p className="workbench-warning" key={index}>{warning}</p>)}
+                <button className="workbench-full-button" type="button" onClick={applyProposal}>Taklifni workspace’ga qo‘llash</button>
+                <button className="workbench-muted-button" type="button" onClick={()=>setProposal(null)}>Bekor qilish</button>
+              </div>
+            )}
+          </section>
+          <section className="workbench-panel">
+            <div className="workbench-panel-heading"><span>04 / HISTORY</span><button type="button" onClick={()=>setShowHistory((v)=>!v)}>{showHistory?"Yopish":"Ko‘rish"}</button></div>
+            {showHistory && (
+              <div className="workbench-history">
+                <strong>Local snapshots</strong>
+                {localSnapshots.map((snapshot)=>(
+                  <button type="button" key={snapshot.id} onClick={()=>{
+                    if(window.confirm("Local snapshot tiklansinmi?")){setWorkspace((v)=>({...v,files:snapshot.files}));setActiveFile(Object.keys(snapshot.files)[0]||"index.html");}
+                  }}>#{snapshot.id.slice(-6)} · {new Date(snapshot.createdAt).toLocaleString()}</button>
+                ))}
+                {session && workspace.cloudId && (
+                  <>
+                    <strong>Cloud versions</strong>
+                    <button type="button" onClick={()=>loadCloudVersions(workspace.cloudId)}>History’ni yangilash</button>
+                    {cloudVersions.map((version)=><button type="button" key={version.id} onClick={()=>restoreCloudVersion(version)}>Revision {version.revision} · {new Date(version.created_at).toLocaleString()}</button>)}
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        </aside>
+
+        <section className="workbench-editor-panel">
+          <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(activeContent.length/1024).toFixed(1)} KB</span><button type="button" onClick={()=>navigator.clipboard?.writeText(activeContent)}>Copy file</button></div></div>
+          <Suspense fallback={<div className="workbench-editor-loading">CODE EDITOR LOADING…</div>}>
+            <WorkbenchCodeEditor
+              value={activeContent}
+              path={activeFile}
+              onChange={updateFile}
+            />
+          </Suspense>
+          <div className="workbench-editor-footer">
+            <label className="workbench-import-rights"><input type="checkbox" checked={rightsConfirmed} onChange={(event)=>setRightsConfirmed(event.target.checked)}/> Import qilinadigan kod o‘zimga tegishli yoki litsenziya bo‘yicha tahrirlashga ruxsatim bor.</label>
+            <label className="workbench-import-button">ZIP import<input type="file" accept=".zip,application/zip" onChange={importZip} disabled={!rightsConfirmed||busy==="import"}/></label>
+            <button type="button" onClick={exportZip}>ZIP eksport ↓</button>
+          </div>
+        </section>
+
+        <section className="workbench-preview-panel">
+          <div className="workbench-preview-heading"><span>PREVIEW / ISOLATED</span><button type="button" onClick={()=>setPreviewOpen((v)=>!v)}>{previewOpen?"Yashirish":"Ko‘rsatish"}</button></div>
+          {previewOpen ? <iframe key={previewKey} title={"PROJECT "+id+" isolated preview"} className="workbench-preview-frame" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={previewDoc}/> : <div className="workbench-preview-empty">Preview yashirilgan.</div>}
+          <div className="workbench-preview-notes">
+            <span>ISOLATED PREVIEW</span>
+            <p>Preview iframe tarmoq so‘rovlarini, cookie va parent sahifaga kirishni cheklaydi. External assetlar yuklanmaydi. HTML/CSS/classic JavaScript uchun mo‘ljallangan; bundler yoki ES module importlari to‘liq qo‘llab-quvvatlanmaydi.</p>
+            {moduleWarning && <p className="workbench-warning">Kodda ES module import/export belgisi bor. Bu izolyatsiyalangan preview’da modul resolver ishlamaydi.</p>}
+          </div>
+        </section>
+      </div>
+
+      <div className="workbench-bottom">
+        <div><span className="eyebrow">PROJECT GOAL</span><p>{project.goal}</p></div>
+        <a href={`#projects/${id}`}>PROJECT BRIEF’GA QAYTISH ↗</a>
+      </div>
+    </section>
+  );
+}
