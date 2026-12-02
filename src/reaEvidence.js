@@ -227,7 +227,7 @@ export async function importReaScriptExportZip(file, existingFiles) {
 
   const directory = manifestEntry.name.includes("/") ? manifestEntry.name.slice(0, manifestEntry.name.lastIndexOf("/") + 1) : "";
   const baseFiles = Object.fromEntries(Object.entries(object(existingFiles) || {}).filter(([path]) =>
-    !path.startsWith("rea-evidence/") && path !== "REA-EVIDENCE.json" && path !== "REA-EVIDENCE.md"
+    path !== "REA-EVIDENCE.json" && path !== "REA-EVIDENCE.md"
   ));
   const slots = Math.min(22, Math.max(0, 30 - Object.keys(baseFiles).length - 2));
   if (slots < 1) throw new Error("REA Evidence uchun Workbench’da bo‘sh fayl limiti yo‘q.");
@@ -262,7 +262,7 @@ export async function importReaScriptExportZip(file, existingFiles) {
       skippedScripts.push({ path: script.relativePath, reason: "Manifest byte count mos kelmadi" });
       continue;
     }
-    if (totalBytes + size > 278_000) {
+    if (totalBytes + size > MAX_IMPORT_BYTES - 24_000) {
       skippedScripts.push({ path: script.relativePath, reason: "280 KB workspace limiti" });
       continue;
     }
@@ -288,6 +288,10 @@ export async function importReaScriptExportZip(file, existingFiles) {
       }
     }
     const workspacePath = "rea-evidence/" + relative;
+    if (baseFiles[workspacePath] !== undefined) {
+      skippedScripts.push({ path: script.relativePath, reason: "Shu nomli Evidence source allaqachon workspace’da bor; ustidan yozilmadi" });
+      continue;
+    }
     if (!safeArchivePath(workspacePath) || !safeReaRelativePath(relative)) {
       skippedScripts.push({ path: script.relativePath, reason: "Workbench path xavfsiz emas" });
       continue;
