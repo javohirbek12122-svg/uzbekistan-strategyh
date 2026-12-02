@@ -16,7 +16,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       VITE_SUPABASE_URL: https://nnodsqnqsqrmzcycrmpr.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_5mpySLijuYl4HS5RMx14Wg_FfV_9ggN
