@@ -717,13 +717,15 @@ async function main() {
       reaInstall = install;
       log(install ? "REA CLI " + install.version + " topildi." : "REA CLI topilmadi. Rasmiy REA paketini alohida o‘rnating.");
     });
-    const launcher = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", url], {
-      detached: true,
-      stdio: "ignore",
-      windowsHide: true,
-    });
-    launcher.on("error", () => log("Local panel avtomatik ochilmadi. URL’ni terminaldan nusxalab brauzerda oching: " + url));
-    launcher.unref();
+    if (process.env.TALQERIN_COMPANION_NO_OPEN !== "1") {
+      const launcher = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", url], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      launcher.on("error", () => log("Local panel avtomatik ochilmadi. URL’ni terminaldan nusxalab brauzerda oching: " + url));
+      launcher.unref();
+    }
   });
 
   const shutdown = () => {
