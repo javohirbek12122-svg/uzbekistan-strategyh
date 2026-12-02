@@ -14,7 +14,7 @@ function languageFor(path) {
   return [];
 }
 
-export default function WorkbenchCodeEditor({ value, path, onChange, onCopy }) {
+export default function WorkbenchCodeEditor({ value, path, onChange }) {
   return (
     <>
       <CodeMirror
@@ -25,9 +25,6 @@ export default function WorkbenchCodeEditor({ value, path, onChange, onCopy }) {
         onChange={onChange}
         basicSetup={{ lineNumbers:true, foldGutter:true, highlightActiveLine:true, autocompletion:true }}
       />
-      <div className="workbench-editor-footer">
-        <button type="button" onClick={onCopy}>Copy file</button>
-      </div>
     </>
   );
 }
