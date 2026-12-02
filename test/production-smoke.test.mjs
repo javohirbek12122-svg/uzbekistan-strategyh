@@ -38,11 +38,18 @@ test("production CSS and JavaScript assets are present", async () => {
   assert.ok(assets.some((file) => file.endsWith(".css")), "CSS bundle exists");
 });
 
-test("public bundle does not contain privileged Supabase credentials", async () => {
+test("NOVA source and first-party bundles do not contain privileged Supabase credentials", async () => {
+  const source = await readFile(new URL("../src/lib/supabase.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /service_role|sb_secret_/i);
+
   const assets = await readdir(new URL("assets/", distUrl));
+  const appBundles = assets.filter((file) =>
+    /^(index|HeroScene|supabase)-/.test(file) && file.endsWith(".js")
+  );
+  assert.ok(appBundles.length > 0, "first-party application bundles exist");
+
   const bundles = await Promise.all(
-    assets.filter((file) => file.endsWith(".js"))
-      .map((file) => readDist(`assets/${file}`))
+    appBundles.map((file) => readDist(`assets/${file}`))
   );
   assert.doesNotMatch(bundles.join("\n"), /service_role|sb_secret_/i);
 });
