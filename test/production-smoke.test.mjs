@@ -74,6 +74,32 @@ test("expanded studio experience sections are included in the production source"
   }
 });
 
+test("Rust/WASM engine exports a deterministic particle algorithm", async () => {
+  const wasmBytes = await readFile(new URL("nova_core.wasm", distUrl));
+  const { instance } = await WebAssembly.instantiate(wasmBytes, {});
+  const engine = instance.exports;
+  assert.equal(engine.nova_engine_version(), 1);
+  assert.ok(engine.nova_particle_capacity() >= 720);
+
+  const count = 64;
+  const pointer = engine.nova_particle_buffer_ptr();
+  assert.ok(Number.isInteger(pointer) && pointer > 0);
+
+  const generated = engine.nova_generate_fibonacci_shell(count, 0x4e4f5641, 2.8);
+  assert.equal(generated, count);
+  const first = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
+
+  assert.equal(engine.nova_generate_fibonacci_shell(count, 0x4e4f5641, 2.8), count);
+  const second = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
+  assert.deepEqual(second, first);
+  assert.ok(first.every(Number.isFinite));
+
+  const changedSeed = engine.nova_generate_fibonacci_shell(count, 0x4e4f5642, 2.8);
+  assert.equal(changedSeed, count);
+  const third = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
+  assert.notDeepEqual(third, first);
+});
+
 test("offline worker ignores non-GET and cross-origin requests", async () => {
   const worker = await readDist("sw.js");
   assert.match(worker, /request\.method !== "GET"/);
