@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import JSZip from "jszip";
 import { webcrypto } from "node:crypto";
-
-if (!globalThis.crypto) globalThis.crypto = webcrypto;
 import {
   importReaScriptExportZip,
   normalizeReaScriptManifest,
   safeReaRelativePath,
   summarizeReaCapture
 } from "../src/reaEvidence.js";
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const evidenceId = "ev_" + "a".repeat(64);
 
@@ -50,6 +50,33 @@ test("summarizes an inspect_web_page Evidence capture without retaining raw valu
   assert.equal(result.summary.scriptReferences[0].sourceStatus, "included");
   assert.match(result.markdown, /Passive browser capture/);
   assert.doesNotMatch(result.json, /do-not-store|private console data|do not store script contents|token=secret/);
+});
+
+test("reads the official REA Evidence envelope with normalized_result", () => {
+  const evidence = {
+    evidence_id: evidenceId,
+    operation: "inspect_web_page",
+    limitations: ["Coverage is attach-limited."],
+    normalized_result: {
+      target: { title: "REA Evidence envelope", url: "https://owned.example/app?private=yes" },
+      frames: [],
+      dom: { nodes: [{ node_name: "BODY", node_value: "must not persist" }] },
+      accessibility: { total_nodes: 7, nodes: [] },
+      scripts: { total: 2, items: [{ url: "https://owned.example/app.mjs?token=secret", source: { status: "included", text: "not persisted" } }] },
+      resources: [],
+      network: { requests: [] },
+      console: { events: [] },
+      workers: []
+    },
+    raw_result: { secret_value: "never persist raw_result" }
+  };
+  const result = summarizeReaCapture(JSON.stringify(evidence));
+  assert.equal(result.summary.operation, "inspect_web_page");
+  assert.equal(result.summary.evidenceId, evidenceId);
+  assert.equal(result.summary.target.url, "https://owned.example/app");
+  assert.equal(result.summary.counts.accessibilityNodes, 7);
+  assert.match(result.json, /Coverage is attach-limited/);
+  assert.doesNotMatch(result.json, /never persist raw_result|not persisted|token=secret/);
 });
 
 test("summarizes a browser scenario capture without copying event payloads", () => {
