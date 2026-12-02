@@ -71,15 +71,30 @@ class SceneErrorBoundary extends Component {
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
+    <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
     <header className="site-header">
       <a className="wordmark" href="#top" aria-label="NOVA bosh sahifa">NOVA<span>®</span></a>
-      <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
+      <nav
+        id="main-navigation"
+        className={menuOpen ? "main-nav is-open" : "main-nav"}
+        aria-label="Asosiy navigatsiya"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setMenuOpen(false);
+        }}
+      >
         <a href="#work" onClick={() => setMenuOpen(false)}>Loyihalar <sup>03</sup></a>
         <a href="#studio" onClick={() => setMenuOpen(false)}>Studio</a>
         <a href="#contact" onClick={() => setMenuOpen(false)}>Aloqa</a>
       </nav>
       <a className="header-cta" href="#contact">Loyihani boshlash <Arrow /></a>
-      <button className="menu-toggle" aria-label="Menyuni ochish" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
+      <button
+        className="menu-toggle"
+        type="button"
+        aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"}
+        aria-controls="main-navigation"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((value) => !value)}
+      >
         <span/><span/>
       </button>
     </header>
@@ -235,16 +250,18 @@ export default function App() {
       return;
     }
 
-    const { error } = await supabase.from("nova_contact_messages").insert({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      project_type: form.project,
-      message: form.message.trim(),
-      source: "nova-web"
-    });
+    try {
+      const { error } = await supabase.from("nova_contact_messages").insert({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        project_type: form.project,
+        message: form.message.trim(),
+        source: "nova-web"
+      });
 
-    if (error) {
-      console.error("Contact form submission failed:", error);
+      if (error) throw error;
+    } catch (submissionError) {
+      console.error("Contact form submission failed:", submissionError);
       setStatus({ type: "error", text: "Xabar yuborilmadi. Birozdan keyin qayta urinib ko‘ring." });
       return;
     }
@@ -256,7 +273,7 @@ export default function App() {
   return (
     <div className="app-shell" ref={rootRef}>
       <Header />
-      <main>
+      <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
           <div className="hero-grid" aria-hidden="true"/>
           <div className="hero-copy">
