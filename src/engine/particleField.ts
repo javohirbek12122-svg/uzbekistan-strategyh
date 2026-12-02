@@ -6,7 +6,7 @@ export type ParticleBackend =
   | "typescript-main";
 
 export interface ParticleFieldResult {
-  readonly positions: Float32Array;
+  readonly positions: Float32Array<ArrayBuffer>;
   readonly count: number;
   readonly backend: ParticleBackend;
   readonly computeMs: number;
