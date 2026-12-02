@@ -51,7 +51,7 @@ test("brief builder carries the selected service into the contact form", async (
   await page.getByRole("button", { name: /Mavjud platformani takomillashtirish/ }).click();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
-  await page.getByLabel("3D / motion").check();
+  await page.locator(".scope-option").filter({ hasText: "3D / motion" }).click();
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
   await page.getByRole("button", { name: /3\+ oy/ }).click();
