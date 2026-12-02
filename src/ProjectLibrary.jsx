@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { projects, projectCategories } from "./data/projects.js";
-import "./project-hub.css";
+import "./project-library.css";
 
 const projectKindLabel = (project) => project.startup ? "STARTAP G‘OYASI" : "AMALIY TOPSHIRIQ";
 const initials = (name = "") => name.trim().slice(0, 2).toUpperCase();
@@ -45,13 +45,13 @@ export default function ProjectLibrary() {
   return (
     <section className="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
       <div className="section-heading">
-        <span className="eyebrow">04 / 50 ORIGINAL MISSIONS</span>
+        <span className="eyebrow">04 / YARQIVO LAB · 50 PROJECTS</span>
         <span className="section-note">PRACTICE · BUILD · LEARN</span>
       </div>
       <div className="projects-intro">
         <div>
-          <span className="eyebrow eyebrow-acid">YARQIVO LAB / PROJECTS</span>
-          <h2 id="projects-title">50 original projects.<br /><em>Real-world references.</em></h2>
+          <span className="eyebrow eyebrow-acid">YARQIVO LAB / 50 PROJECTS</span>
+          <h2 id="projects-title">50 projects, one standard.<br /><em>Real-world references.</em></h2>
         </div>
         <p>
           Yoshlar-Ishi manbasidagi 50 ta original amaliy va startap loyihasi saqlangan. Har biriga shu vazifaga mos,
@@ -81,7 +81,7 @@ export default function ProjectLibrary() {
       </div>
 
       <div className="projects-results" aria-live="polite">
-        <span>{String(filtered.length).padStart(2, "0")} / 50 PROJECT</span>
+        <span>{String(filtered.length).padStart(2, "0")} / 50 PROJECTS</span>
         <span>12 STARTAP · 38 AMALIY</span>
       </div>
 
@@ -207,7 +207,7 @@ export function ProjectPage({ id }) {
           </a>
           {reference.availabilityNote && <p className="project-availability-note">{reference.availabilityNote}</p>}
           <div className="project-reference-rule">
-            <span className="eyebrow">PROJECT RULE</span>
+            <span className="eyebrow">YARQIVO STANDARD</span>
             <p>Bu platformani ko‘rib chiqing, uning yechimini tahlil qiling va o‘z mustaqil prototipingizni yarating. Tayyor saytni ko‘chirmang.</p>
           </div>
           <div className="project-external-note">Tashqi sayt. YARQIVO ushbu xizmatga egalik qilmaydi va u bilan integratsiya qilinmagan.</div>
@@ -215,8 +215,8 @@ export function ProjectPage({ id }) {
       </div>
 
       <nav className="project-pagination" aria-label="Loyihalar orasida yurish">
-        {previous ? <a href={`#projects/${previous.id}`}><small>OLDINGI PROJECT</small><span>← {previous.title}</span></a> : <span />}
-        {next ? <a href={`#projects/${next.id}`}><small>KEYINGI PROJECT</small><span>{next.title} →</span></a> : <span />}
+        {previous ? <a href={`#projects/${previous.id}`}><small>PREVIOUS PROJECT</small><span>← {previous.title}</span></a> : <span />}
+        {next ? <a href={`#projects/${next.id}`}><small>NEXT PROJECT</small><span>{next.title} →</span></a> : <span />}
       </nav>
     </section>
   );
