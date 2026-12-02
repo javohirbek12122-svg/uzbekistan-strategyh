@@ -5,3 +5,5 @@ dist
 .env.*.local
 .DS_Store
 .vercel
+/public/nova_core.wasm
+/engine/nova-core/target/
