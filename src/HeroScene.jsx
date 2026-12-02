@@ -104,9 +104,27 @@ export default function HeroScene() {
     let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isMobile = window.matchMedia("(max-width: 700px)").matches;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const deviceMemory = Number(navigator.deviceMemory || 0);
+    const coreCount = Number(navigator.hardwareConcurrency || 0);
+    const lowPower = reducedMotion ||
+      connection?.saveData === true ||
+      connection?.effectiveType === "2g" ||
+      (deviceMemory > 0 && deviceMemory <= 4) ||
+      (coreCount > 0 && coreCount <= 4);
+
+    // Prefer a stable frame rate over maximum detail on constrained hardware.
+    const graphicsProfile = {
+      pixelRatioCap: lowPower ? (isMobile ? 0.9 : 1.15) : (isMobile ? 1.1 : 1.55),
+      particleCount: lowPower ? 160 : (isMobile ? 320 : 720),
+      sphereSegments: lowPower ? 64 : (isMobile ? 80 : 112),
+      wireframeDetail: lowPower ? 2 : 3,
+      ringSegments: lowPower ? 120 : (isMobile ? 160 : 220)
+    };
     const pixelRatio = () => Math.min(
       window.devicePixelRatio || 1,
-      window.matchMedia("(max-width: 700px)").matches ? 1.1 : 1.55
+      graphicsProfile.pixelRatioCap
     );
 
     const scene = new THREE.Scene();
@@ -125,13 +143,17 @@ export default function HeroScene() {
     const shaderMaterial = createNodeMaterial(pointerUniform);
 
     const sphere = new THREE.Mesh(
-      new THREE.SphereGeometry(1.12, 112, 112),
+      new THREE.SphereGeometry(
+        1.12,
+        graphicsProfile.sphereSegments,
+        graphicsProfile.sphereSegments
+      ),
       shaderMaterial
     );
     core.add(sphere);
 
     const wireSphere = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.18, 3),
+      new THREE.IcosahedronGeometry(1.18, graphicsProfile.wireframeDetail),
       new THREE.MeshBasicMaterial({
         color: 0xd4ff4d,
         wireframe: true,
@@ -149,7 +171,7 @@ export default function HeroScene() {
 
     const rings = ringSpecs.map((spec) => {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(spec.radius, spec.tube, 5, 220),
+        new THREE.TorusGeometry(spec.radius, spec.tube, 5, graphicsProfile.ringSegments),
         new THREE.MeshBasicMaterial({
           color: spec.color,
           transparent: true,
@@ -162,8 +184,7 @@ export default function HeroScene() {
       return ring;
     });
 
-    const isMobile = window.matchMedia("(max-width: 700px)").matches;
-    const particleCount = isMobile ? 320 : 720;
+    const particleCount = graphicsProfile.particleCount;
     const particlePositions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i += 1) {
       const index = i * 3;
