@@ -8,10 +8,10 @@ async function readDist(path) {
   return readFile(new URL(path, distUrl), "utf8");
 }
 
-test("production HTML contains a valid YARQIVO entry point", async () => {
+test("production HTML contains a valid TALQERIN entry point", async () => {
   const html = await readDist("index.html");
   assert.match(html, /<html lang="uz"/);
-  assert.match(html, /YARQIVO/);
+  assert.match(html, /TALQERIN/);
   assert.match(html, /name="viewport"/);
   assert.match(html, /name="description"/);
   assert.match(html, /property="og:title"/);
@@ -21,7 +21,7 @@ test("production HTML contains a valid YARQIVO entry point", async () => {
 
   const scriptMatch = html.match(/src="([^"]+\.js)"/);
   assert.ok(scriptMatch, "Vite JavaScript entry bundle is referenced");
-  const assetPath = new URL(scriptMatch[1], "https://yarqivo.invalid").pathname;
+  const assetPath = new URL(scriptMatch[1], "https://talqerin.invalid").pathname;
   const assetName = assetPath.split("/assets/").at(-1);
   assert.ok(assetName && !assetName.includes(".."), "entry bundle path is safe");
   await access(new URL(`assets/${assetName}`, distUrl));
@@ -29,7 +29,7 @@ test("production HTML contains a valid YARQIVO entry point", async () => {
 
 test("PWA manifest and icon are emitted", async () => {
   const manifest = JSON.parse(await readDist("manifest.webmanifest"));
-  assert.equal(manifest.name, "YARQIVO — Adaptive Digital Platform");
+  assert.equal(manifest.name, "TALQERIN — Adaptive Digital Platform");
   assert.equal(manifest.display, "standalone");
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
   await access(new URL("icon.svg", distUrl));
@@ -42,7 +42,7 @@ test("production CSS and JavaScript assets are present", async () => {
   assert.ok(assets.some((file) => file.endsWith(".css")), "CSS bundle exists");
 });
 
-test("YARQIVO public Supabase client uses a publishable key only", async () => {
+test("TALQERIN public Supabase client uses a publishable key only", async () => {
   const source = await readFile(new URL("../src/lib/supabase.js", import.meta.url), "utf8");
   assert.match(source, /sb_publishable_/);
   assert.doesNotMatch(source, /service_role|sb_secret_/i);
@@ -70,31 +70,31 @@ test("expanded studio experience sections are included in the production source"
     'className="playground-grid"',
     'className="process-grid"'
   ]) {
-    assert.ok(app.includes(marker), "Expected YARQIVO feature marker: " + marker);
+    assert.ok(app.includes(marker), "Expected TALQERIN feature marker: " + marker);
   }
 });
 
 test("Rust/WASM engine exports a deterministic particle algorithm", async () => {
-  const wasmBytes = await readFile(new URL("yarqivo_core.wasm", distUrl));
+  const wasmBytes = await readFile(new URL("talqerin_core.wasm", distUrl));
   const { instance } = await WebAssembly.instantiate(wasmBytes, {});
   const engine = instance.exports;
-  assert.equal(engine.yarqivo_engine_version(), 1);
-  assert.ok(engine.yarqivo_particle_capacity() >= 720);
+  assert.equal(engine.talqerin_engine_version(), 1);
+  assert.ok(engine.talqerin_particle_capacity() >= 720);
 
   const count = 64;
-  const pointer = engine.yarqivo_particle_buffer_ptr();
+  const pointer = engine.talqerin_particle_buffer_ptr();
   assert.ok(Number.isInteger(pointer) && pointer > 0);
 
-  const generated = engine.yarqivo_generate_fibonacci_shell(count, 0x59415251, 2.8);
+  const generated = engine.talqerin_generate_fibonacci_shell(count, 0x59415251, 2.8);
   assert.equal(generated, count);
   const first = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
 
-  assert.equal(engine.yarqivo_generate_fibonacci_shell(count, 0x59415251, 2.8), count);
+  assert.equal(engine.talqerin_generate_fibonacci_shell(count, 0x59415251, 2.8), count);
   const second = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
   assert.deepEqual(second, first);
   assert.ok(first.every(Number.isFinite));
 
-  const changedSeed = engine.yarqivo_generate_fibonacci_shell(count, 0x59415252, 2.8);
+  const changedSeed = engine.talqerin_generate_fibonacci_shell(count, 0x59415252, 2.8);
   assert.equal(changedSeed, count);
   const third = Array.from(new Float32Array(engine.memory.buffer, pointer, count * 3));
   assert.notDeepEqual(third, first);
@@ -104,6 +104,6 @@ test("offline worker ignores non-GET and cross-origin requests", async () => {
   const worker = await readDist("sw.js");
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
-  assert.match(worker, /yarqivo-static-v6/);
-  assert.ok(worker.includes("yarqivo_core.wasm"));
+  assert.match(worker, /talqerin-static-v6/);
+  assert.ok(worker.includes("talqerin_core.wasm"));
 });
