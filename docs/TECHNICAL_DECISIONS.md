@@ -14,3 +14,13 @@ The hero renderer is a lazy React chunk. Vite/Rolldown manually separates React,
 
 ## Backend security
 The contact form inserts into `public.nova_contact_messages`. RLS is enabled. The anonymous role is granted INSERT only; SELECT is not granted. No privileged key is included in the browser bundle.
+
+## Deterministic compute engine
+The hero particle field is produced by a seeded Fibonacci-lattice sampler. It runs in O(N), keeps samples close to uniform over a sphere, adds bounded seeded radial jitter, and is deterministic for a given seed/count/radius. The native implementation is Rust 1.100.1 compiled to `wasm32-unknown-unknown`; TypeScript 7.0.2 is the typed orchestration layer and reference implementation.
+
+The application sends work to a dedicated Web Worker and transfers the resulting `Float32Array` back to the scene. The UI is never blocked waiting for the worker: a TypeScript baseline is drawn immediately, followed by a bounded worker upgrade. A worker/WASM failure falls back to the equivalent TypeScript implementation. The two implementations are checked against a maximum absolute coordinate error of `1e-4` before the worker result is accepted.
+
+The WASM core has no third-party Rust dependencies. Its exported ABI is versioned, the output buffer has a fixed capacity, request sizes and numeric inputs are bounded, and Rust unit tests cover determinism, seed separation, finite coordinates, radial bounds, equatorial balance, and invalid inputs. CI builds and tests the native core, compiles the WASM target, checks the production binary in Node, and verifies the Rust/WASM worker in Chromium.
+
+## Compatibility policy
+WebGPU is a progressive rendering/compute capability, not a hard runtime requirement. Three.js WebGPURenderer + TSL remains the preferred material path, its WebGL 2 backend and conventional WebGL 2 renderer remain available, and CSS/TypeScript fallbacks keep the scene usable when graphics or WASM features are unavailable. The page's normal visual language is intentionally kept separate from the compute implementation.

@@ -1,9 +1,10 @@
-const CACHE_NAME = "nova-static-v4";
+const CACHE_NAME = "nova-static-v5";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,
   new URL("manifest.webmanifest", SCOPE_URL).href,
-  new URL("icon.svg", SCOPE_URL).href
+  new URL("icon.svg", SCOPE_URL).href,
+  new URL("nova_core.wasm", SCOPE_URL).href
 ];
 
 self.addEventListener("install", (event) => {
@@ -62,7 +63,8 @@ self.addEventListener("fetch", (event) => {
 
   if (requestUrl.pathname.includes("/assets/") ||
       requestUrl.pathname.endsWith("/manifest.webmanifest") ||
-      requestUrl.pathname.endsWith("/icon.svg")) {
+      requestUrl.pathname.endsWith("/icon.svg") ||
+      requestUrl.pathname.endsWith("/nova_core.wasm")) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;

@@ -16,8 +16,10 @@ NOVA is an original motion-led digital studio experience built as a progressive 
 
 ## Production stack
 
-- **React 19 + Vite 8** — application shell and production build.
+- **React 19.3.1 + Vite 8.4.0 + TypeScript 7.0.2** — application shell, bundling and strict compute-engine checks.
 - **Three.js WebGPURenderer + TSL** — node-based procedural material and vertex displacement.
+- **Rust 1.100.1 + WebAssembly** — a deterministic O(N) Fibonacci-lattice particle sampler compiled for `wasm32-unknown-unknown`.
+- **TypeScript 7.0.2 + Web Worker** — strict typed orchestration and off-main-thread compute, with a numerically equivalent TypeScript fallback.
 - **WebGL 2 fallback** — progressive enhancement; unsupported or failed renderers fall back to a CSS artwork.
 - **GSAP + Observer** — entrance motion and velocity-aware ticker.
 - **Supabase** — contact message storage with Row Level Security.
@@ -25,18 +27,29 @@ NOVA is an original motion-led digital studio experience built as a progressive 
 
 ## Graphics strategy
 
-The hero uses TSL node materials for the WebGPU/WGSL path and preserves a WebGL 2 route. The scene is lazy-loaded and adapts pixel ratio, geometry and particles based on memory, CPU, data saver, viewport and reduced-motion preferences. Rendering pauses when the scene is not visible or the page is hidden.
+The hero uses TSL node materials for the WebGPU/WGSL path and preserves a WebGL 2 route. Its particle field uses deterministic Fibonacci-lattice sampling with bounded radial jitter. Rust/WASM computes the production field in a dedicated Worker; a typed TypeScript implementation produces the same seeded field when the Worker or WASM module is unavailable. Results are transferred as a typed array, and backend, compute duration and point count are exposed as runtime diagnostics on the scene element.
+
+The scene is lazy-loaded and adapts pixel ratio, geometry and particles based on memory, CPU, data saver, viewport and reduced-motion preferences. Rendering pauses when the scene is not visible or the page is hidden.
 
 ## Local development
 
 ```bash
 npm install
 npm run dev
+
+# Optional local native engine toolchain (Rust 1.100.1 + wasm32 target):
+rustup target add wasm32-unknown-unknown
+npm run engine:test
+npm run engine:build
+npm run typecheck
 ```
 
 Production validation:
 
 ```bash
+npm run engine:test
+npm run typecheck
+npm run engine:build
 npm run build
 npm test
 npx playwright install chromium
