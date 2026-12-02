@@ -1,11 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import CodeMirror from "@uiw/react-codemirror";
-import { html as htmlLanguage } from "@codemirror/lang-html";
-import { javascript } from "@codemirror/lang-javascript";
-import { css } from "@codemirror/lang-css";
-import { json as jsonLanguage } from "@codemirror/lang-json";
-import { oneDark } from "@codemirror/theme-one-dark";
-import JSZip from "jszip";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+const WorkbenchCodeEditor = lazy(() => import("./WorkbenchCodeEditor.jsx"));
 import { projects } from "./data/projects.js";
 import { supabase } from "./lib/supabase.js";
 import "./project-workbench.css";
@@ -157,14 +151,6 @@ function makePreview(files) {
   if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, scriptTag + "</body>");
   else html += scriptTag;
   return html;
-}
-function languageFor(path) {
-  const ext = path.split(".").pop()?.toLowerCase();
-  if (ext === "html" || ext === "htm" || ext === "svg" || ext === "xml") return htmlLanguage();
-  if (["js","jsx","ts","tsx"].includes(ext)) return javascript({ jsx:true, typescript:ext==="ts"||ext==="tsx" });
-  if (ext === "css") return css();
-  if (ext === "json") return jsonLanguage();
-  return [];
 }
 function isSensitive(text) {
   return /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:sb_secret_|service_role|gsk_|sk-)[A-Za-z0-9_-]{10,}/i.test(text);
@@ -438,6 +424,7 @@ export default function ProjectWorkbench({ id }) {
   };
 
   const exportZip = async () => {
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
     Object.entries(workspace.files).forEach(([path, content]) => zip.file(path, content));
     zip.file("TALQERIN-LAB-NOTICE.txt", "This is your independent workspace export. Preserve and follow any third-party license/NOTICE files you imported. Do not assume that external reference websites' code or assets are included or licensed for reuse.\n");
@@ -459,6 +446,7 @@ export default function ProjectWorkbench({ id }) {
     if (file.size > 2_000_000) return setStatus("ZIP 2 MB dan katta bo‘lmasin.");
     setBusy("import");
     try {
+      const { default: JSZip } = await import("jszip");
       const zip = await JSZip.loadAsync(file, { checkCRC32: false });
       const entries = Object.values(zip.files).filter((entry) => !entry.dir);
       if (!entries.length || entries.length > MAX_FILES) throw new Error("ZIP ichida 1–30 ta fayl bo‘lishi kerak.");
@@ -602,7 +590,7 @@ export default function ProjectWorkbench({ id }) {
             <p className="workbench-hint">AI faqat sizning workspace kodingiz va reference metadata asosida mustaqil variant taklif qiladi.</p>
             <textarea value={aiTask} onChange={(event)=>setAiTask(event.target.value)} maxLength={2600} rows={4} placeholder="Masalan: Shu loyihani mobilga moslashtir, qidiruv va saqlash funksiyalarini qo‘sh..."/>
             <button className="workbench-full-button" type="button" onClick={requestAI} disabled={!session||busy==="ai"}>{busy==="ai"?"AI ishlayapti...":"AI bilan kod taklifini yaratish"}</button>
-            <small>AI limiti: 2 so‘rov / daqiqa / hisob. Maxfiy kalit va shaxsiy ma’lumot yubormang.</small>
+            <small>AI limiti: 2 so‘rov / daqiqa / hisob. Yuborgan kodingiz Groq AI xizmatiga qayta ishlash uchun uzatiladi. Maxfiy kalit, email yoki shaxsiy ma’lumot yubormang.</small>
             {proposal && (
               <div className="workbench-proposal">
                 <span className="eyebrow">REVIEW BEFORE APPLY</span>
@@ -641,14 +629,14 @@ export default function ProjectWorkbench({ id }) {
 
         <section className="workbench-editor-panel">
           <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(activeContent.length/1024).toFixed(1)} KB</span><button type="button" onClick={()=>navigator.clipboard?.writeText(activeContent)}>Copy file</button></div></div>
-          <CodeMirror
-            value={activeContent}
-            height="520px"
-            theme={oneDark}
-            extensions={languageFor(activeFile)}
-            onChange={updateFile}
-            basicSetup={{ lineNumbers:true, foldGutter:true, highlightActiveLine:true, autocompletion:true }}
-          />
+          <Suspense fallback={<div className="workbench-editor-loading">CODE EDITOR LOADING…</div>}>
+            <WorkbenchCodeEditor
+              value={activeContent}
+              path={activeFile}
+              onChange={updateFile}
+              onCopy={() => navigator.clipboard?.writeText(activeContent)}
+            />
+          </Suspense>
           <div className="workbench-editor-footer">
             <label className="workbench-import-rights"><input type="checkbox" checked={rightsConfirmed} onChange={(event)=>setRightsConfirmed(event.target.checked)}/> Import qilinadigan kod o‘zimga tegishli yoki litsenziya bo‘yicha tahrirlashga ruxsatim bor.</label>
             <label className="workbench-import-button">ZIP import<input type="file" accept=".zip,application/zip" onChange={importZip} disabled={!rightsConfirmed||busy==="import"}/></label>
