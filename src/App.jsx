@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
-import ProjectWorkbench from "./ProjectWorkbench.jsx";
+const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
@@ -434,9 +434,9 @@ export default function App() {
       <div className="reading-progress" ref={progressRef} aria-hidden="true" />
       <Header />
       {workbenchRoute ? (
-        <main id="main-content" tabIndex="-1">
+        <Suspense fallback={<main id="main-content" className="workbench-loading" tabIndex="-1"><p>TALQERIN LAB / WORKBENCH LOADING…</p></main>}>
           <ProjectWorkbench id={workbenchRoute} key={workbenchRoute} />
-        </main>
+        </Suspense>
       ) : projectRoute ? (
         <main id="main-content" tabIndex="-1">
           <ProjectPage id={projectRoute} />
