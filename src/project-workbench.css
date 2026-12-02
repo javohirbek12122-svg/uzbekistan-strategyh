@@ -116,3 +116,54 @@
 .workbench-loading { display:grid; place-items:center; min-height:55vh; color:var(--acid); font:10px var(--mono); letter-spacing:.14em; }
 
 .workbench-editor-loading { display:grid; place-items:center; height:520px; color:var(--acid); background:#0b0f09; font:9px var(--mono); letter-spacing:.14em; }
+
+.workbench-rea-import {
+  display:grid;
+  gap:9px;
+  margin:0 12px 13px;
+  padding:12px;
+  border:1px solid rgba(212,255,77,.2);
+  background:rgba(212,255,77,.025);
+}
+.workbench-rea-import > .eyebrow { color:var(--acid); font:8px var(--mono); letter-spacing:.12em; }
+.workbench-rea-import-button {
+  display:flex;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  min-height:37px;
+  padding:0 10px;
+  overflow:hidden;
+  border:1px solid rgba(212,255,77,.3);
+  background:rgba(212,255,77,.045);
+  color:#d9e6ca;
+  font:8px var(--mono);
+  text-align:center;
+  cursor:pointer;
+}
+.workbench-rea-import-button input {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+.workbench-rea-import-button:has(input:disabled) { opacity:.42; cursor:not-allowed; }
+.workbench-rea-import > small { color:#7d896f; font-size:8px; line-height:1.55; overflow-wrap:anywhere; }
+.workbench-rea-import-status { margin:0; color:#b9d98a; font-size:9px; line-height:1.6; }
+.workbench-rea-summary {
+  display:grid;
+  gap:7px;
+  padding:10px;
+  border:1px solid rgba(240,245,232,.12);
+  background:rgba(0,0,0,.16);
+}
+.workbench-rea-summary > strong { color:#e4ebda; font-size:10px; line-height:1.45; overflow-wrap:anywhere; }
+.workbench-rea-summary > span { color:#8e9b80; font:8px var(--mono); overflow-wrap:anywhere; }
+.workbench-rea-summary > small { color:#829078; font-size:8px; line-height:1.45; }
+.workbench-rea-summary details { color:#b5c1a7; font-size:9px; }
+.workbench-rea-summary details ul { max-height:140px; padding-left:17px; overflow:auto; }
+.workbench-rea-summary details li { margin:4px 0; color:#829078; overflow-wrap:anywhere; }
+.workbench-rea-summary code { color:#b8c995; font-size:8px; }
+.workbench-rea-summary .workbench-muted-button { width:100%; margin:0; }
