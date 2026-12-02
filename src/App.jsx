@@ -83,7 +83,7 @@ function Header() {
         <a className="header-cta" href="#brief">Brief yaratish <Arrow /></a>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
       </header>
-      {menuOpen && <button className="nav-scrim" aria-label="Menyuni yopish" onClick={() => setMenuOpen(false)} />}
+      {menuOpen && <button className="nav-scrim" aria-label="Navigatsiya fonini yopish" onClick={() => setMenuOpen(false)} />}
     </>
   );
 }
@@ -169,7 +169,7 @@ function Playground() {
       <SectionHeading index="06" title="Open laboratory" note="INTERACTION / PLAY / REPEAT" />
       <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, NOVA vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
       <div className="playground-grid">
-        <div className={"playground-stage stage-" + shape} style={{ "--play-color": activeColor, "--play-density": density, "--play-speed": String(11 - density) + "s" }}>
+        <div className={"playground-stage is-" + shape} style={{ "--play-color": activeColor, "--play-density": density, "--play-speed": String(11 - density) + "s" }}>
           <div className="stage-noise" /><div className="stage-orbit orbit-a"><i /><i /><i /></div><div className="stage-orbit orbit-b"><i /><i /></div><div className="stage-core"><span>N</span></div>
           <div className="stage-readout"><span>FORM / {shape.toUpperCase()}</span><span>FIELD / 0{density}</span></div><div className="stage-coordinates">41°18' N — 69°16' E</div>
         </div>
