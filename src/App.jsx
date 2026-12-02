@@ -1,14 +1,14 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
-import MissionHub, { MissionPage } from "./MissionHub.jsx";
+import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
 const projects = [
-  { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], role: "NOVA LAB · CONCEPT STUDY" },
-  { id: "forma", number: "02", title: "Forma", type: "Spatial commerce", category: "web", tag: "WEB / EXPERIENCE", year: "2026", tone: "project-violet", visual: "form", summary: "Mahsulotni katalog elementi emas, raqamli makonning markaziy qahramoni sifatida ko‘rsatadigan interfeys.", details: ["Spatial product layout", "Interaktiv ma’lumot qatlamlari", "Mobile-first navigatsiya"], role: "NOVA LAB · CONCEPT STUDY" },
-  { id: "flux", number: "03", title: "Flux", type: "Motion language", category: "motion", tag: "MOTION / SYSTEMS", year: "2026", tone: "project-orange", visual: "flux", summary: "Scroll, tezlik va foydalanuvchi harakatiga javob beradigan motion tizimi bo‘yicha izlanish.", details: ["Velocity-driven motion", "Modular transitionlar", "Reduced-motion fallback"], role: "NOVA LAB · MOTION STUDY" },
-  { id: "signal", number: "04", title: "Signal", type: "Editorial digital", category: "web", tag: "EDITORIAL / WEB", year: "2026", tone: "project-blue", visual: "signal", summary: "Murakkab ma’lumotni aniq ierarxiya va tipografiya yordamida o‘qiladigan raqamli hikoyaga aylantirish.", details: ["Editorial grid", "Kontent ierarxiyasi", "Accessible reading flow"], role: "NOVA LAB · CONCEPT STUDY" }
+  { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], role: "YARQIVO LAB · CONCEPT STUDY" },
+  { id: "forma", number: "02", title: "Forma", type: "Spatial commerce", category: "web", tag: "WEB / EXPERIENCE", year: "2026", tone: "project-violet", visual: "form", summary: "Mahsulotni katalog elementi emas, raqamli makonning markaziy qahramoni sifatida ko‘rsatadigan interfeys.", details: ["Spatial product layout", "Interaktiv ma’lumot qatlamlari", "Mobile-first navigatsiya"], role: "YARQIVO LAB · CONCEPT STUDY" },
+  { id: "flux", number: "03", title: "Flux", type: "Motion language", category: "motion", tag: "MOTION / SYSTEMS", year: "2026", tone: "project-orange", visual: "flux", summary: "Scroll, tezlik va foydalanuvchi harakatiga javob beradigan motion tizimi bo‘yicha izlanish.", details: ["Velocity-driven motion", "Modular transitionlar", "Reduced-motion fallback"], role: "YARQIVO LAB · MOTION STUDY" },
+  { id: "signal", number: "04", title: "Signal", type: "Editorial digital", category: "web", tag: "EDITORIAL / WEB", year: "2026", tone: "project-blue", visual: "signal", summary: "Murakkab ma’lumotni aniq ierarxiya va tipografiya yordamida o‘qiladigan raqamli hikoyaga aylantirish.", details: ["Editorial grid", "Kontent ierarxiyasi", "Accessible reading flow"], role: "YARQIVO LAB · CONCEPT STUDY" }
 ];
 
 const services = [
@@ -26,7 +26,7 @@ const processSteps = [
 ];
 
 const faqs = [
-  { q: "NOVA qanday loyihalar ustida ishlaydi?", a: "Raqamli identifikatsiya, interaktiv web-saytlar, motion tizimlari va creative technology yo‘nalishlari. Har bir loyiha brief va imkoniyatlarga qarab baholanadi." },
+  { q: "YARQIVO qanday loyihalar ustida ishlaydi?", a: "Raqamli identifikatsiya, interaktiv web-saytlar, motion tizimlari va creative technology yo‘nalishlari. Har bir loyiha brief va imkoniyatlarga qarab baholanadi." },
   { q: "Loyiha boshlash uchun nimalar kerak?", a: "Dastlab g‘oya, maqsad va taxminiy muddat yetarli. Brief-konstruktor orqali yo‘nalishni tanlab, tayyor xulosani aloqa formasiga yuborishingiz mumkin." },
   { q: "Mobil qurilmalarda ham ishlaydimi?", a: "Ha. Interfeys mobile-first tamoyili bilan ishlab chiqiladi. 3D tajriba esa qurilma quvvatiga qarab soddalashtiriladi yoki CSS fallback bilan almashtiriladi." },
   { q: "Saytni keyinchalik kengaytirish mumkinmi?", a: "Arxitektura modulli tuzilgan: yangi sahifalar, funksiyalar va integratsiyalarni mavjud tajribani buzmasdan qo‘shish ko‘zda tutiladi." },
@@ -58,16 +58,16 @@ function DeferredHeroScene() {
 class SceneErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error) { console.error("NOVA visual scene failed; showing CSS fallback.", error); }
+  componentDidCatch(error) { console.error("YARQIVO visual scene failed; showing CSS fallback.", error); }
   render() {
-    if (this.state.failed) return <div className="hero-scene scene-webgl-unavailable" role="img" aria-label="NOVA abstract visual fallback" />;
+    if (this.state.failed) return <div className="hero-scene scene-webgl-unavailable" role="img" aria-label="YARQIVO abstract visual fallback" />;
     return this.props.children;
   }
 }
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [["#work", "Ishlar"], ["#missions", "50 Bilet"], ["#services", "Xizmatlar"], ["#lab", "Lab"], ["#contact", "Aloqa"]];
+  const links = [["#work", "Ishlar"], ["#projects", "YARQIVO LAB"], ["#services", "Xizmatlar"], ["#lab", "Playground"], ["#contact", "Aloqa"]];
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onKeyDown = (event) => { if (event.key === "Escape") setMenuOpen(false); };
@@ -78,7 +78,7 @@ function Header() {
     <>
       <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
       <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="NOVA bosh sahifa">NOVA<span>®</span></a>
+        <a className="wordmark" href="#top" aria-label="YARQIVO bosh sahifa">YARQIVO</a>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
           {links.map(([href, label], index) => <a href={href} onClick={() => setMenuOpen(false)} key={href}>{label}<sup>0{index + 1}</sup></a>)}
         </nav>
@@ -99,7 +99,7 @@ function ProjectVisual({ project }) {
       </div>
       <span className="visual-index">N°{project.number}</span>
       <span className="visual-open"><Arrow diagonal /></span>
-      <span className="visual-coordinate">NOVA / {project.category.toUpperCase()}</span>
+      <span className="visual-coordinate">YARQIVO / {project.category.toUpperCase()}</span>
     </div>
   );
 }
@@ -119,10 +119,10 @@ function Portfolio() {
 
   return (
     <section className="work section-wrap" id="work">
-      <SectionHeading index="03" title="Selected work" note="NOVA LAB / EXPERIMENTS" />
+      <SectionHeading index="03" title="Selected work" note="YARQIVO LAB / EXPERIMENTS" />
       <div className="work-heading reveal">
         <div><span className="eyebrow eyebrow-acid">CONCEPTS, NOT CLIENT CLAIMS</span><h2>Ideas made<br /><em>tangible.</em></h2></div>
-        <p>Har bir tajriba — yangi savol, yangi shakl va yangi imkoniyat. Bu yerda NOVA laboratoriyasining konsept ishlari jamlangan.</p>
+        <p>Har bir tajriba — yangi savol, yangi shakl va yangi imkoniyat. Bu yerda YARQIVO laboratoriyasining konsept ishlari jamlangan.</p>
       </div>
       <div className="portfolio-toolbar reveal">
         <div className="filter-list" role="group" aria-label="Loyihalarni tur bo‘yicha filtrlash">
@@ -169,7 +169,7 @@ function Playground() {
   return (
     <section className="playground section-wrap" id="lab">
       <SectionHeading index="06" title="Open laboratory" note="INTERACTION / PLAY / REPEAT" />
-      <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, NOVA vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
+      <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, YARQIVO vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
       <div className="playground-grid">
         <div className={"playground-stage is-" + shape} style={{ "--play-color": activeColor, "--play-density": density, "--play-speed": String(11 - density) + "s" }}>
           <div className="stage-noise" /><div className="stage-orbit orbit-a"><i /><i /><i /></div><div className="stage-orbit orbit-b"><i /><i /></div><div className="stage-core"><span>N</span></div>
@@ -207,7 +207,7 @@ function BriefBuilder({ onApplyBrief }) {
   }));
 
   const summary = [
-    "NOVA — LOYIHA BRIEFI",
+    "YARQIVO — LOYIHA BRIEFI",
     "Yo‘nalish: " + brief.service,
     "Maqsad: " + brief.outcome,
     "Kerakli qismlar: " + (brief.scope.length ? brief.scope.join(", ") : "Aniqlashtiriladi"),
@@ -239,7 +239,7 @@ function BriefBuilder({ onApplyBrief }) {
           {step === 3 && <div className="brief-step" data-testid="brief-step"><span className="eyebrow">04 / MUDDAT</span><h3>Qachon tayyor bo‘lishi kerak?</h3><div className="brief-choice-stack">{timelineOptions.map((item) => <button type="button" key={item} className={brief.timeframe === item ? "brief-choice is-selected" : "brief-choice"} aria-pressed={brief.timeframe === item} onClick={() => setBrief((current) => ({ ...current, timeframe: item }))}>{item}<span>↗</span></button>)}</div></div>}
 
           {step < 4 && <div className="brief-actions"><button type="button" className="brief-back" onClick={() => setStep((value) => Math.max(0, value - 1))} disabled={step === 0}>← ORQAGA</button><button type="button" className="button button-acid" onClick={() => setStep((value) => Math.min(4, value + 1))}>{step < 3 ? "KEYINGI QADAM" : "BRIEF’NI KO‘RISH"} <Arrow /></button></div>}
-          {step === 4 && <div className="brief-result" data-testid="brief-result"><div className="result-top"><span className="eyebrow">YOUR PROJECT OUTLINE</span><span className="result-mark">NOVA / 01</span></div><h3>Yo‘nalish aniq.</h3><pre>{summary}</pre><div className="result-actions"><button type="button" className="button button-acid" onClick={() => onApplyBrief(summary, brief.service)}>Formaga qo‘shish <Arrow /></button><button type="button" className="brief-copy" onClick={copyBrief}>{copied ? "NUSXALANDI ✓" : "BRIEF’NI NUSXALASH ↗"}</button></div><button type="button" className="brief-reset" onClick={() => { setStep(0); setCopied(false); }}>Qayta boshlash ↺</button></div>}
+          {step === 4 && <div className="brief-result" data-testid="brief-result"><div className="result-top"><span className="eyebrow">YOUR PROJECT OUTLINE</span><span className="result-mark">YARQIVO / 01</span></div><h3>Yo‘nalish aniq.</h3><pre>{summary}</pre><div className="result-actions"><button type="button" className="button button-acid" onClick={() => onApplyBrief(summary, brief.service)}>Formaga qo‘shish <Arrow /></button><button type="button" className="brief-copy" onClick={copyBrief}>{copied ? "NUSXALANDI ✓" : "BRIEF’NI NUSXALASH ↗"}</button></div><button type="button" className="brief-reset" onClick={() => { setStep(0); setCopied(false); }}>Qayta boshlash ↺</button></div>}
         </div>
       </div>
     </section>
@@ -265,9 +265,9 @@ function Faq() {
   );
 }
 
-function readMissionRoute() {
+function readProjectRoute() {
   const [route, id, ...extra] = window.location.hash.slice(1).split("/");
-  return route === "missions" && /^\d{3}$/.test(id || "") && extra.length === 0 ? id : null;
+  return route === "projects" && /^\d{3}$/.test(id || "") && extra.length === 0 ? id : null;
 }
 
 export default function App() {
@@ -275,16 +275,16 @@ export default function App() {
   const [form, setForm] = useState({ name: "", email: "", project: "Interactive web", message: "", company: "" });
   const [status, setStatus] = useState({ type: "idle", text: "" });
   const progressRef = useRef(null);
-  const [missionRoute, setMissionRoute] = useState(() => readMissionRoute());
+  const [projectRoute, setProjectRoute] = useState(() => readProjectRoute());
 
   useEffect(() => {
-    const handleHashChange = () => setMissionRoute(readMissionRoute());
+    const handleHashChange = () => setProjectRoute(readProjectRoute());
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
   useEffect(() => {
-    if (missionRoute) {
+    if (projectRoute) {
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
@@ -296,7 +296,7 @@ export default function App() {
         block: "start"
       });
     });
-  }, [missionRoute]);
+  }, [projectRoute]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -346,7 +346,7 @@ export default function App() {
           }
         }, root);
       } catch (error) {
-        console.warn("NOVA motion layer could not initialise; static content remains usable.", error);
+        console.warn("YARQIVO motion layer could not initialise; static content remains usable.", error);
       }
     }
     initialiseMotion();
@@ -407,7 +407,7 @@ export default function App() {
         email: form.email.trim(),
         project_type: form.project,
         message: form.message.trim(),
-        source: "nova-web"
+        source: "yarqivo-web"
       });
       if (error) throw error;
     } catch (submissionError) {
@@ -423,9 +423,9 @@ export default function App() {
     <div className="app-shell" ref={rootRef}>
       <div className="reading-progress" ref={progressRef} aria-hidden="true" />
       <Header />
-      {missionRoute ? (
+      {projectRoute ? (
         <main id="main-content" tabIndex="-1">
-          <MissionPage id={missionRoute} />
+          <ProjectPage id={projectRoute} />
         </main>
       ) : (
       <main id="main-content" tabIndex="-1">
@@ -441,7 +441,7 @@ export default function App() {
           <div className="hero-foot"><span>IDEAS INTO EXPERIENCES</span><span>TASHKENT / WORKING WORLDWIDE</span><a href="#studio">SCROLL TO EXPLORE ↓</a></div>
         </section>
 
-        <div className="ticker" aria-label="NOVA digital studio values"><div className="ticker-track"><span>DESIGN WITH INTENT <i>✳</i> BUILD WITH FEELING <i>✳</i> MOVE THE FUTURE <i>✳</i></span><span>DESIGN WITH INTENT <i>✳</i> BUILD WITH FEELING <i>✳</i> MOVE THE FUTURE <i>✳</i></span></div></div>
+        <div className="ticker" aria-label="YARQIVO digital studio values"><div className="ticker-track"><span>DESIGN WITH INTENT <i>✳</i> BUILD WITH FEELING <i>✳</i> MOVE THE FUTURE <i>✳</i></span><span>DESIGN WITH INTENT <i>✳</i> BUILD WITH FEELING <i>✳</i> MOVE THE FUTURE <i>✳</i></span></div></div>
 
         <section className="intro section-wrap" id="studio">
           <SectionHeading index="01" title="The approach" note="LESS NOISE. MORE MEANING." />
@@ -456,12 +456,12 @@ export default function App() {
         </section>
 
         <Portfolio />
-        <MissionHub />
+        <ProjectLibrary />
         <Process />
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
-        <section className="manifesto section-wrap"><div className="manifesto-top reveal"><span className="eyebrow">09 / THE NOVA PRINCIPLE</span><span className="section-note">MAKE IT MATTER.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Good design gets attention.<br /><em>Great experiences earn</em><br />a place in memory.</p></div><div className="manifesto-bottom"><span>IDEAS INTO EXPERIENCES</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
+        <section className="manifesto section-wrap"><div className="manifesto-top reveal"><span className="eyebrow">09 / THE YARQIVO PRINCIPLE</span><span className="section-note">MAKE IT MATTER.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Good design gets attention.<br /><em>Great experiences earn</em><br />a place in memory.</p></div><div className="manifesto-bottom"><span>IDEAS INTO EXPERIENCES</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
 
         <Faq />
 
@@ -481,7 +481,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">NOVA<span>®</span></a><span>INDEPENDENT DIGITAL STUDIO</span><div><a href="#work">WORK</a><a href="#missions">50 BILET</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — BUILT TO MOVE.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">YARQIVO</a><span>INDEPENDENT DIGITAL STUDIO</span><div><a href="#work">WORK</a><a href="#projects">YARQIVO LAB</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — BUILT TO MOVE.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>
