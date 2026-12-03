@@ -131,7 +131,7 @@ const rows = [
   ["3b1b-lessons","3Blue1Brown Lessons","3Blue1Brown","math","Video darslar","EN","O‘rta","https://www.3blue1brown.com/topics/linear-algebra","Chiziqli algebra va matematik g‘oyalarni animatsiyalar orqali chuqur anglash."],
   ["wolfram-mathworld","Wolfram MathWorld","Wolfram","math","Ma’lumotnoma","EN","Ilg‘or","https://mathworld.wolfram.com/","Matematik tushunchalar, formulalar va nazariy mavzular ensiklopediyasi."],
   ["nrich","NRICH Mathematics","University of Cambridge","math","Masalalar va qo‘llanma","EN","O‘rta","https://nrich.maths.org/","Mantiqiy fikrlash, matematik muammolar va ijodiy topshiriqlar."],
-  ["project-euler","Project Euler","Project Euler","math","Masalalar arxivi","EN","Ilg‘or","https://projecteuler.net/","Matematika va dasturlashni birlashtiruvchi algoritmik muammolar."
+  ["project-euler","Project Euler","Project Euler","math","Masalalar arxivi","EN","Ilg‘or","https://projecteuler.net/","Matematika va dasturlashni birlashtiruvchi algoritmik muammolar."]
   ]
 ];
 
