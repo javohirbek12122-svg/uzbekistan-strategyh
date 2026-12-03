@@ -208,3 +208,21 @@ test("ZIP import accepts an empty index.htm as the project entry point", async (
   await expect(preview.locator("html")).toHaveAttribute("lang", "uz");
   await expect(preview.locator("body")).toHaveAttribute("data-empty-entry", "ready");
 });
+
+test("Workbench rejects ZIP entries whose original paths contain traversal", async ({ page }) => {
+  await page.goto("/#studio/026");
+  await page.locator(".workbench-import-rights input").check();
+
+  const zip = new JSZip();
+  zip.file("index.html", "<!doctype html><html><body>Safe</body></html>");
+  zip.file("../escape.js", "document.body.dataset.escaped = 'yes';");
+  const buffer = await zip.generateAsync({ type: "nodebuffer" });
+
+  await page.locator('.workbench-import-button input[type="file"]').setInputFiles({
+    name: "unsafe-path.zip",
+    mimeType: "application/zip",
+    buffer
+  });
+  await expect(page.locator(".workbench-status")).toContainText("xavfli yoki o‘zgartirilgan fayl yo‘li");
+  await expect(page.locator(".workbench-file")).toHaveCount(4);
+});
