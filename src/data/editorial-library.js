@@ -35,7 +35,7 @@ const rows = [
   ["rust-book","The Rust Programming Language","Rust Project","backend","Elektron kitob","EN","O‘rta","https://doc.rust-lang.org/book/","Rust sintaksisi, ownership, borrowing va xavfsiz tizimli dasturlashga bosqichma-bosqich kirish."],
   ["go-tour","A Tour of Go","The Go Authors","backend","Interaktiv qo‘llanma","EN","Boshlang‘ich","https://go.dev/tour/","Go tilining sintaksisi, metodlar, interfeyslar va concurrency asoslarini brauzerda o‘rganish."],
   ["postgres-tutorial","PostgreSQL Tutorial","PostgreSQL Global Development Group","backend","Rasmiy qo‘llanma","EN","O‘rta","https://www.postgresql.org/docs/current/tutorial.html","Relatsion ma’lumotlar bazasi, SQL, jadvallar, JOIN, agregatlar va tranzaksiyalar."],
-  ["sqlite-docs","SQLite Documentation","SQLite","backend","Rasmiy hujjat","EN","O‘rta","https://www.sqlite.org/docs.html","Server talab qilmaydigan ma’lumotlar bazasi, SQL interfeysi va ichki arxitektura."],
+  ["supabase-react","Use Supabase with React","Supabase","backend","Rasmiy qo‘llanma","EN","O‘rta","https://supabase.com/docs/guides/getting-started/quickstarts/reactjs","React ilovasini Supabase loyihasi, ma’lumotlar bazasi va autentifikatsiya bilan ulash."],
 
   // AI AND MACHINE LEARNING — 10
   ["google-mlcc","Machine Learning Crash Course","Google for Developers","ai","Bepul kurs","EN","O‘rta","https://developers.google.com/machine-learning/crash-course","ML tushunchalari, chiziqli regressiya, klassifikatsiya, embedding va amaliy mashqlar."],
