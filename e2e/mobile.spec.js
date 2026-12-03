@@ -107,3 +107,25 @@ test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usab
   await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
   await expect(scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ })).toBeVisible();
 });
+
+
+test("all three editorial spaces fit the mobile viewport and remain separately navigable", async ({ page }) => {
+  for (const route of ["media", "articles", "library"]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#" + route);
+    await expect(page.locator('[data-space="' + route + '"]')).toBeVisible();
+
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+
+  await page.locator(".menu-toggle").click();
+  await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "true");
+  await page.locator('.main-nav a[href="#media"]').click();
+  await expect(page).toHaveURL(/#media$/);
+  await expect(page.locator('[data-space="media"]')).toBeVisible();
+  await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "false");
+});
