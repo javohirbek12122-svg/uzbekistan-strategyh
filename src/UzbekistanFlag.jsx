@@ -86,7 +86,6 @@ export function UzbekistanFactDialog({ onClose }) {
         role="dialog"
         aria-label="O‘zbekiston haqida ma’lumot"
         aria-modal="true"
-        aria-labelledby="uz-fact-title"
         aria-describedby="uz-fact-body"
         tabIndex={-1}
       >
