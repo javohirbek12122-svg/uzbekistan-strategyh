@@ -41,7 +41,7 @@ jobs:
           workspaces: engine/talqerin-core -> engine/talqerin-core/target
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check the compute engine
         run: npm run typecheck
@@ -52,8 +52,8 @@ jobs:
       - name: Build Rust/WASM compute core
         run: npm run engine:build
 
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+      - name: Audit all dependencies
+        run: npm audit --audit-level=high
 
       - name: Build production bundle
         run: npm run build
