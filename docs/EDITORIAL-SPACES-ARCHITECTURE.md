@@ -21,7 +21,7 @@ The existing TALQERIN LAB 50-project index remains a separate learning/practice 
 - #articles — TALQERIN Maqolalar
 - #library — TALQERIN Kutubxona
 
-Each route has its own page heading, search, filters, data registry, empty state and page-specific scope note. The public header exposes all three destinations separately.
+Each route has its own page heading, search, filters, data registry, empty state and page-specific scope note. The public header exposes all three destinations separately. Catalogues progressively render 12 results at a time and expose the filtered count separately from the total catalogue size. Media, Articles and Library are dynamically imported on their own routes so their 300 records are not part of the initial landing-page load.
 
 ## Separate record models
 
