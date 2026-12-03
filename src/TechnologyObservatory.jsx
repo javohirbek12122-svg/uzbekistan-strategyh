@@ -328,10 +328,30 @@ function ChipScene({ stageIndex, viewMode }) {
         drag = { x: event.clientX, y: event.clientY };
       };
       const onPointerUp = () => { drag = null; };
+      const onKeyDown = (event) => {
+        if (viewModeRef.current === "cross") return;
+        const rotation = waferGroup.rotation;
+        const increment = 0.12;
+        if (event.key === "ArrowLeft") rotation.y -= increment;
+        else if (event.key === "ArrowRight") rotation.y += increment;
+        else if (event.key === "ArrowUp") {
+          rotation.x = THREE.MathUtils.clamp(rotation.x - increment, -0.42, 0.42);
+        } else if (event.key === "ArrowDown") {
+          rotation.x = THREE.MathUtils.clamp(rotation.x + increment, -0.42, 0.42);
+        } else if (event.key === "Home") {
+          rotation.set(0, 0, 0);
+        } else {
+          return;
+        }
+        event.preventDefault();
+        host.dataset.lastKeyboardControl = event.key;
+        renderer.render(scene, camera);
+      };
       host.addEventListener("pointerdown", onPointerDown);
       host.addEventListener("pointermove", onPointerMove);
       host.addEventListener("pointerup", onPointerUp);
       host.addEventListener("pointercancel", onPointerUp);
+      host.addEventListener("keydown", onKeyDown);
 
       sceneApiRef.current = {
         scene,
@@ -349,6 +369,7 @@ function ChipScene({ stageIndex, viewMode }) {
         onPointerDown,
         onPointerMove,
         onPointerUp,
+        onKeyDown,
         host,
         viewMode: viewModeRef.current
       };
@@ -382,6 +403,7 @@ function ChipScene({ stageIndex, viewMode }) {
         api.host.removeEventListener("pointermove", api.onPointerMove);
         api.host.removeEventListener("pointerup", api.onPointerUp);
         api.host.removeEventListener("pointercancel", api.onPointerUp);
+        api.host.removeEventListener("keydown", api.onKeyDown);
         api.scene.traverse((object) => {
           if (object.geometry && !geometryPool.includes(object.geometry)) object.geometry.dispose();
         });
@@ -433,7 +455,14 @@ function ChipScene({ stageIndex, viewMode }) {
           <span className="fallback-chip-caption">SILICON / DIE / INTERCONNECT</span>
         </div>
       ) : (
-        <div ref={hostRef} className="chip-scene-host" role="img" aria-label={"Mikrochip modeli. " + currentStep.title + ". " + views.find((view) => view.id === viewMode)?.label} />
+        <div
+          ref={hostRef}
+          className="chip-scene-host"
+          role="group"
+          tabIndex={0}
+          aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"
+          aria-label={"Mikrochip 3D modeli. " + currentStep.title + ". " + views.find((view) => view.id === viewMode)?.label + ". Strelka tugmalari bilan aylantiring, Home bilan tiklang."}
+        />
       )}
       <div className="chip-scene-readout" aria-hidden="true">
         <span>FIG. 0{stageIndex + 1} / SEMICONDUCTOR MODEL</span>
