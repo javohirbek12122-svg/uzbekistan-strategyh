@@ -746,6 +746,8 @@ export default function ProjectWorkbench({ id }) {
     (sum, content) => sum + new TextEncoder().encode(String(content)).byteLength,
     0
   );
+  const hasHtmlEntry = Object.prototype.hasOwnProperty.call(workspace.files, "index.html");
+  const hasHtmEntry = Object.prototype.hasOwnProperty.call(workspace.files, "index.htm");
 
   return (
     <section className="workbench-page section-wrap" aria-labelledby="workbench-title">
@@ -793,7 +795,7 @@ export default function ProjectWorkbench({ id }) {
               {Object.keys(workspace.files).sort((a,b)=>a.localeCompare(b)).map((path) => (
                 <div className={activeFile===path ? "workbench-file is-active" : "workbench-file"} key={path}>
                   <button type="button" onClick={()=>setActiveFile(path)}><span>{path.split("/").length>1 ? "↳ " : "▤ "}</span>{path}</button>
-                  {path!=="index.html" && <button type="button" className="workbench-file-remove" aria-label={path+" faylini o‘chirish"} onClick={()=>removeFile(path)}>×</button>}
+                  {!((path === "index.html" && !hasHtmEntry) || (path === "index.htm" && !hasHtmlEntry)) && <button type="button" className="workbench-file-remove" aria-label={path+" faylini o‘chirish"} onClick={()=>removeFile(path)}>×</button>}
                 </div>
               ))}
             </div>
