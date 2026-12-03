@@ -164,3 +164,47 @@ test("REA source manifest traversal paths are rejected without changing the curr
   await expect(page.locator(".workbench-rea-import-status")).toContainText("Import qilish mumkin bo‘lgan");
   await expect(page.locator(".workbench-file")).toHaveCount(4);
 });
+
+test("Workbench rejects case-only file collisions and enforces editor size and preview boundaries", async ({ page }) => {
+  await page.goto("/#studio/050");
+
+  page.once("dialog", (dialog) => dialog.accept("APP.JS"));
+  await page.getByRole("button", { name: "+ Fayl" }).click();
+  await expect(page.locator(".workbench-status")).toContainText("Bu nomga o‘xshash fayl allaqachon bor");
+  await expect(page.locator(".workbench-file")).toHaveCount(4);
+
+  page.once("dialog", (dialog) => dialog.accept("module.mjs"));
+  await page.getByRole("button", { name: "+ Fayl" }).click();
+  await expect(page.locator(".workbench-file")).toHaveCount(5);
+
+  const editor = page.locator(".cm-content").first();
+  await editor.fill("x".repeat(14_100));
+  await expect(page.locator(".workbench-status")).toContainText("Bitta fayl 14 KB limitidan oshmasligi kerak");
+
+  await editor.fill("document.body.dataset.moduleRan = 'yes';");
+  await page.getByRole("button", { name: "Run Preview" }).click();
+  await expect(page.locator(".workbench-warning")).toContainText("module.mjs");
+  const preview = page.frameLocator('iframe[title="PROJECT 050 isolated preview"]');
+  await expect(preview.locator("body")).not.toHaveAttribute("data-module-ran", "yes");
+});
+
+test("ZIP import accepts an empty index.htm as the project entry point", async ({ page }) => {
+  await page.goto("/#studio/027");
+  await page.locator(".workbench-import-rights input").check();
+
+  const zip = new JSZip();
+  zip.file("index.htm", "");
+  zip.file("app.js", "document.body.dataset.emptyEntry = 'ready';");
+  const buffer = await zip.generateAsync({ type: "nodebuffer" });
+
+  await page.locator('.workbench-import-button input[type="file"]').setInputFiles({
+    name: "alternate-entry.zip",
+    mimeType: "application/zip",
+    buffer
+  });
+  await expect(page.locator(".workbench-status")).toContainText("2 ta matnli fayl import qilindi");
+  await page.getByRole("button", { name: "Run Preview" }).click();
+  const preview = page.frameLocator('iframe[title="PROJECT 027 isolated preview"]');
+  await expect(preview.locator("html")).toHaveAttribute("lang", "uz");
+  await expect(preview.locator("body")).toHaveAttribute("data-empty-entry", "ready");
+});
