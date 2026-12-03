@@ -376,25 +376,25 @@ export async function importReaScriptExportZip(file, existingFiles) {
 }
 
 function safeArchivePath(path) {
-  if (typeof path !== "string" || !path || path.length > 240 || path.includes("\\") || path.includes("\u0000")) return false;
+  if (typeof path !== "string" || !path || path.length > 240 ||
+    path.includes("\\") || /[\u0000-\u001f\u007f<>:"|?*]/.test(path)) return false;
   if (path.startsWith("/") || /^[A-Za-z]:/.test(path)) return false;
-  return path.split("/").every((part) => part && part !== "." && part !== ".." && !part.startsWith("."));
+  return path.split("/").every((part) => {
+    if (!part || part === "." || part === ".." || part.startsWith(".") ||
+      part.endsWith(".") || part.endsWith(" ")) return false;
+    const baseName = part.split(".")[0];
+    if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(baseName)) return false;
+    return !["node_modules", ".git", "dist", "build", "coverage", "__proto__", "prototype", "constructor"].includes(part.toLowerCase());
+  });
 }
 
 export function safeReaRelativePath(path) {
-  if (typeof path !== "string" || !path || path.length > 145 || path.includes("\\") || path.includes("\u0000")) return false;
-  if (path.startsWith("/") || /^[A-Za-z]:/.test(path)) return false;
-  const segments = path.split("/");
-  if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.startsWith("."))) return false;
+  if (typeof path !== "string" || !path || path.length > 145) return false;
   let decoded;
   try { decoded = path.split("/").map((segment) => decodeURIComponent(segment)); }
   catch { return false; }
-  if (decoded.some((segment) => segment === "." || segment === ".." || segment.startsWith(".") || segment.includes("/") || segment.includes("\\"))) return false;
-  const blockedSegments = new Set(["node_modules", ".git", "dist", "build", "coverage"]);
-  if (decoded.some((segment) => blockedSegments.has(segment.toLowerCase()))) return false;
-  const lower = decoded.at(-1).toLowerCase();
-  const extension = lower.includes(".") ? lower.split(".").at(-1) : "";
-  return ALLOWED_SCRIPT_EXTENSIONS.has(extension);
+  if (decoded.some((segment) => segment.includes("/") || segment.includes("\\"))) return false;
+  return isSafeWorkspacePath("rea-evidence/" + decoded.join("/"));
 }
 
 function optionalDigest(record) {
