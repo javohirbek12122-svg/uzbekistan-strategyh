@@ -72,7 +72,7 @@ test("enforces the per-file and total UTF-8 byte limits", () => {
     "large.css": "b".repeat(perFile),
     "large.js": "c".repeat(perFile),
     "notes.txt": "d".repeat(perFile)
-  });
+  }, { maxFileBytes: perFile, maxProjectBytes: WORKSPACE_LIMITS.maxProjectBytes });
   assert.equal(oversizedProject.ok, false);
   assert.match(oversizedProject.error, /280 KB/);
 });
