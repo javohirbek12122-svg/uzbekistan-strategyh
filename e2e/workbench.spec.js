@@ -212,6 +212,7 @@ test("ZIP import accepts an empty index.htm as the project entry point", async (
 test("Workbench rejects ZIP entries whose original paths contain traversal", async ({ page }) => {
   await page.goto("/#studio/026");
   await page.locator(".workbench-import-rights input").check();
+  const fileCountBefore = await page.locator(".workbench-file").count();
 
   const zip = new JSZip();
   zip.file("index.html", "<!doctype html><html><body>Safe</body></html>");
@@ -224,5 +225,5 @@ test("Workbench rejects ZIP entries whose original paths contain traversal", asy
     buffer
   });
   await expect(page.locator(".workbench-status")).toContainText("xavfli yoki o‘zgartirilgan fayl yo‘li");
-  await expect(page.locator(".workbench-file")).toHaveCount(4);
+  await expect(page.locator(".workbench-file")).toHaveCount(fileCountBefore);
 });
