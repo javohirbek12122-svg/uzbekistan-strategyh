@@ -52,7 +52,7 @@ function barWidth(value, a, b) {
   return Math.max(2, Math.min(100, Math.abs(value) / maximum * 100));
 }
 
-function ResultPanel({ result, assignment }) {
+function ResultPanel({ result, assignment, metric, title, successRule }) {
   const meetsThreshold = result.randomization.pValue < 0.05;
   const directionText = result.directionAligned ? "Kutilgan yo‘nalishga mos" : result.improvement === 0 ? "O‘zgarish yo‘q" : "Kutilgan yo‘nalishga mos emas";
   const signalText = meetsThreshold
@@ -75,9 +75,10 @@ function ResultPanel({ result, assignment }) {
         <strong>{signalText}</strong>
         <p>{directionText}. Bu statistik natija o‘z-o‘zidan sabab-oqibatni yoki texnologiyaning umumiy foydasini isbotlamaydi.</p>
       </div>
+      <p className="prooflab-result-context"><strong>{title}</strong> · {metric}. Oldindan belgilangan mezon: {successRule}</p>
       <div className="prooflab-results-grid">
-        <Metric label="A guruhi · o‘rtacha" value={formatNumber(result.groupA.mean)} note={"n = " + result.groupA.count + " · median " + formatNumber(result.groupA.median)} />
-        <Metric label="B guruhi · o‘rtacha" value={formatNumber(result.groupB.mean)} note={"n = " + result.groupB.count + " · median " + formatNumber(result.groupB.median)} />
+        <Metric label={"A guruhi · o‘rtacha (" + metric + ")"} value={formatNumber(result.groupA.mean)} note={"n = " + result.groupA.count + " · median " + formatNumber(result.groupA.median) + " · s = " + formatNumber(result.groupA.standardDeviation)} />
+        <Metric label={"B guruhi · o‘rtacha (" + metric + ")"} value={formatNumber(result.groupB.mean)} note={"n = " + result.groupB.count + " · median " + formatNumber(result.groupB.median) + " · s = " + formatNumber(result.groupB.standardDeviation)} />
         <Metric label="Yo‘nalish bo‘yicha o‘zgarish" value={relative} note={result.improvement >= 0 ? "Kutilgan tomonga yoki o‘zgarmagan" : "Kutilgan tomonga emas"} />
         <Metric label="O‘rtacha farq (B − A)" value={formatNumber(result.difference)} note="Asl o‘lchov birligida" />
         <Metric label="Ikki tomonlama p-qiymat" value={formatPValue(result.randomization.pValue)} note="Permutatsiya taqqoslash testi" />
@@ -312,7 +313,7 @@ export default function ProofLabPage() {
         {error && <p className="prooflab-message is-error" role="alert">{error}</p>}
         {notice && <p className="prooflab-message" role="status">{notice}</p>}
 
-        {result && <ResultPanel result={result} assignment={form.assignment} />}
+        {result && <ResultPanel result={result} assignment={form.assignment} metric={form.metric} title={form.title} successRule={form.successRule} />}
 
         <section className="prooflab-next-steps" aria-label="Keyingi tadqiqot qadamlari">
           <div><span>03 / REPRODUCE</span><strong>Qayta tekshir</strong><p>Hisobotni JSON shaklida eksport qiling. Boshqa tadqiqotchi ayni ma’lumot bilan natijani qayta hisoblay oladi.</p></div>
