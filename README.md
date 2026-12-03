@@ -107,6 +107,15 @@ Every PROJECT 001–050 has a dedicated editor route. The workbench includes loc
 The hosted inspector is passive HTML metadata/resource inventory, not a full website source-code downloader or REA runtime. For authorized deep browser observation and captured script export, use the official local REA project and follow its browser capture/export guides. AI provider secrets belong in Supabase Edge Function Secrets, never in the browser or repository.
 
 
+## First product validation
+
+TALQERIN is testing one focused product hypothesis: a project-evidence workflow for vocational and short-course providers. This is not yet a validated product, customer commitment or revenue claim. The discovery work is designed to confirm whether a real workflow gap exists before building an MVP.
+
+- Product hypothesis and competitive boundary: [docs/FIRST-VALIDATED-PRODUCT.md](docs/FIRST-VALIDATED-PRODUCT.md)
+- Customer discovery interview plan: [docs/CUSTOMER-DISCOVERY-PLAN.md](docs/CUSTOMER-DISCOVERY-PLAN.md)
+- One-provider pilot specification: [docs/PROJECTPROOF-PILOT.md](docs/PROJECTPROOF-PILOT.md)
+- Investor readiness and evidence gates: [docs/INVESTOR-READINESS.md](docs/INVESTOR-READINESS.md)
+
 ## Evidence and pilot pathway
 
 TALQERIN distinguishes four maturity levels: concept, prototype, pilot and production. A concept is not a client case; a prototype has limited validation; a pilot requires permission and real-user feedback; a production release requires an accountable owner, security, monitoring and a support plan. The current public portfolio lists four concept studies and does not claim a published partner pilot.
