@@ -17,7 +17,68 @@ import {
 } from "three/tsl";
 
 
-function createEarthTexture() {
+
+const EARTH_TEXTURE_URL = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg";
+
+function createCloudTexture() {
+  const width = 512;
+  const height = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Cloud texture canvas is unavailable.");
+
+  const image = context.createImageData(width, height);
+  const smooth = (value) => value * value * (3 - 2 * value);
+  const hash = (x, y, seed) => {
+    const value = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const noise = (u, v, columns, rows, seed) => {
+    const x = u * columns;
+    const y = v * rows;
+    const x0 = Math.floor(x);
+    const x1 = (x0 + 1) % columns;
+    const y0 = Math.max(0, Math.min(rows, Math.floor(y)));
+    const y1 = Math.min(rows, y0 + 1);
+    const fx = smooth(x - x0);
+    const fy = smooth(y - y0);
+    const top = THREE.MathUtils.lerp(hash(x0, y0, seed), hash(x1, y0, seed), fx);
+    const bottom = THREE.MathUtils.lerp(hash(x0, y1, seed), hash(x1, y1, seed), fx);
+    return THREE.MathUtils.lerp(top, bottom, fy);
+  };
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const u = x / width;
+      const v = y / (height - 1);
+      const density =
+        noise(u, v, 8, 4, 3) * 0.46 +
+        noise(u, v, 18, 9, 11) * 0.29 +
+        noise(u, v, 40, 20, 23) * 0.18 +
+        noise(u, v, 84, 42, 41) * 0.07;
+      const coverage = THREE.MathUtils.smoothstep(density, 0.54, 0.72);
+      const alpha = Math.round(coverage * 158);
+      const offset = (y * width + x) * 4;
+      image.data[offset] = 238;
+      image.data[offset + 1] = 246;
+      image.data[offset + 2] = 255;
+      image.data[offset + 3] = alpha;
+    }
+  }
+
+  context.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.offset.x = 0.25;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function createFallbackEarthTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
   canvas.height = 1024;
@@ -337,17 +398,19 @@ export default function HeroScene() {
     const pointerUniform = uniform(new THREE.Vector2(0, 0));
     const shaderMaterial = createNodeMaterial(pointerUniform);
     shaderMaterial.transparent = true;
-    shaderMaterial.opacity = 0.20;
+    shaderMaterial.opacity = 0.105;
     shaderMaterial.side = THREE.BackSide;
     shaderMaterial.depthWrite = false;
 
-    const earthTexture = createEarthTexture();
+    let fallbackEarthTexture = createFallbackEarthTexture();
+    let activeEarthTexture = fallbackEarthTexture;
+    let nasaEarthTexture = null;
     const earthMaterial = new THREE.MeshStandardMaterial({
-      map: earthTexture,
-      metalness: 0.16,
-      roughness: 0.78,
-      emissive: 0x071c25,
-      emissiveIntensity: 0.16
+      map: activeEarthTexture,
+      metalness: 0.025,
+      roughness: 0.88,
+      emissive: 0x030a11,
+      emissiveIntensity: 0.08
     });
     const sphere = new THREE.Mesh(
       new THREE.SphereGeometry(
@@ -359,16 +422,68 @@ export default function HeroScene() {
     );
     core.add(sphere);
 
+    const cloudTexture = createCloudTexture();
+    const cloudMaterial = new THREE.MeshStandardMaterial({
+      map: cloudTexture,
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.42,
+      roughness: 1,
+      metalness: 0,
+      depthWrite: false
+    });
+    const cloudLayer = new THREE.Mesh(
+      new THREE.SphereGeometry(1.136, graphicsProfile.sphereSegments, graphicsProfile.sphereSegments),
+      cloudMaterial
+    );
+    cloudLayer.renderOrder = 2;
+    core.add(cloudLayer);
+
     const atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(1.165, 48, 48),
+      new THREE.SphereGeometry(1.165, 64, 64),
       shaderMaterial
     );
     core.add(atmosphere);
 
-    const wireSphere = createEarthGraticule(1.128);
+    const wireSphere = createEarthGraticule(1.124);
     core.add(wireSphere);
     const earthMarkers = createEarthMarkers();
     core.add(earthMarkers);
+
+    host.dataset.earthTextureStatus = "loading";
+    const earthTextureLoader = new THREE.TextureLoader();
+    earthTextureLoader.setCrossOrigin("anonymous");
+    earthTextureLoader.load(
+      EARTH_TEXTURE_URL,
+      (texture) => {
+        if (disposed) {
+          texture.dispose();
+          return;
+        }
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.offset.x = 0.25;
+        texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
+        texture.needsUpdate = true;
+        nasaEarthTexture = texture;
+        activeEarthTexture = texture;
+        sphere.material.map = texture;
+        sphere.material.needsUpdate = true;
+        fallbackEarthTexture?.dispose();
+        fallbackEarthTexture = null;
+        host.dataset.earthTextureStatus = "nasa-blue-marble";
+        const sourceLabel = host.querySelector(".earth-hud-source");
+        if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
+      },
+      undefined,
+      (error) => {
+        if (disposed) return;
+        host.dataset.earthTextureStatus = "procedural-fallback";
+        const sourceLabel = host.querySelector(".earth-hud-source");
+        if (sourceLabel) sourceLabel.textContent = "PROCEDURAL FALLBACK";
+        console.warn("NASA Blue Marble could not be loaded; using the local Earth fallback.", error);
+      }
+    );
 
     const ringSpecs = [
       { radius: 1.47, tube: 0.008, color: 0xd4ff4d, opacity: 0.72, rotation: [0.85, 0.2, 0.25] },
@@ -577,17 +692,26 @@ export default function HeroScene() {
       }
     );
 
-    scene.add(new THREE.AmbientLight(0xc7d7ad, 0.38));
-    const keyLight = new THREE.PointLight(0xd4ff4d, 18, 9, 2);
-    keyLight.position.set(2.5, 2.1, 3.0);
-    scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x8fa85a, 10, 8, 2);
+    scene.add(new THREE.HemisphereLight(0xb8d8f5, 0x101c22, 0.48));
+    const sunlight = new THREE.DirectionalLight(0xffe8ce, 2.35);
+    sunlight.position.set(-4.8, 2.3, 5.8);
+    scene.add(sunlight);
+    const rimLight = new THREE.PointLight(0x3b9ed8, 4.5, 9, 2);
     rimLight.position.set(-2.7, -1.8, 1.4);
     scene.add(rimLight);
+    const instrumentLight = new THREE.PointLight(0xc8ecff, 5.5, 7, 2);
+    instrumentLight.position.set(2.5, 2.1, 3.0);
+    scene.add(instrumentLight);
 
     const pointer = new THREE.Vector2(0, 0);
     const smoothPointer = new THREE.Vector2(0, 0);
     const clock = new THREE.Clock();
+    const initialEarthRotation = THREE.MathUtils.degToRad(69.28);
+    const earthAxialTilt = THREE.MathUtils.degToRad(-23.44);
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let dragStart = null;
+    core.rotation.set(earthAxialTilt, initialEarthRotation, 0);
 
     const canAnimate = () => !disposed && inView && pageVisible;
 
@@ -714,10 +838,11 @@ export default function HeroScene() {
       shaderMaterial.userData.pointerUniform.value.copy(smoothPointer);
       shaderMaterial.userData.timeUniform.value = elapsed * motionScale;
 
-      core.rotation.y = elapsed * 0.095 * motionScale + smoothPointer.x * 0.13;
-      core.rotation.x = Math.sin(elapsed * 0.16) * 0.11 * motionScale - smoothPointer.y * 0.10;
-      wireSphere.rotation.y = -elapsed * 0.06 * motionScale;
-      wireSphere.rotation.z = elapsed * 0.035 * motionScale;
+      core.rotation.y = initialEarthRotation + elapsed * 0.055 * motionScale
+        + smoothPointer.x * 0.13 + dragOffsetY;
+      core.rotation.x = earthAxialTilt + Math.sin(elapsed * 0.16) * 0.045 * motionScale
+        - smoothPointer.y * 0.08 + dragOffsetX;
+      cloudLayer.rotation.y = -elapsed * 0.018 * motionScale;
       rings[0].rotation.z += 0.00045 * motionScale;
       rings[1].rotation.y -= 0.00032 * motionScale;
       rings[2].rotation.x += 0.00025 * motionScale;
@@ -766,16 +891,47 @@ export default function HeroScene() {
       useCssFallback(new Error("WebGL context was lost"));
     };
 
+    const onPointerDown = (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const rect = host.getBoundingClientRect();
+      dragStart = {
+        pointerId: event.pointerId,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        width: Math.max(rect.width, 1),
+        height: Math.max(rect.height, 1),
+        offsetX: dragOffsetX,
+        offsetY: dragOffsetY
+      };
+      host.setPointerCapture?.(event.pointerId);
+      host.classList.add("is-dragging");
+    };
+
     const onPointerMove = (event) => {
       const rect = host.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
       pointer.y = -((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
       host.style.setProperty("--pointer-x", pointer.x.toFixed(3));
       host.style.setProperty("--pointer-y", pointer.y.toFixed(3));
+      if (dragStart?.pointerId === event.pointerId) {
+        const dx = (event.clientX - dragStart.clientX) / dragStart.width;
+        const dy = (event.clientY - dragStart.clientY) / dragStart.height;
+        dragOffsetY = dragStart.offsetY + dx * Math.PI * 1.6;
+        dragOffsetX = THREE.MathUtils.clamp(dragStart.offsetX + dy * Math.PI, -1.05, 1.05);
+      }
+      if (reducedMotion && canAnimate()) renderOnce();
+    };
+
+    const onPointerUp = (event) => {
+      if (dragStart?.pointerId !== event.pointerId) return;
+      dragStart = null;
+      host.classList.remove("is-dragging");
+      if (host.hasPointerCapture?.(event.pointerId)) host.releasePointerCapture(event.pointerId);
       if (reducedMotion && canAnimate()) renderOnce();
     };
 
     const onPointerLeave = () => {
+      if (dragStart) return;
       pointer.set(0, 0);
       if (reducedMotion && canAnimate()) renderOnce();
     };
@@ -841,7 +997,7 @@ export default function HeroScene() {
             stencil: false
           });
           sphere.material.dispose();
-          sphere.material = createLegacyMaterial(legacyThree, earthTexture);
+          sphere.material = createLegacyMaterial(legacyThree, activeEarthTexture);
           atmosphere.material.dispose();
           atmosphere.material = new legacyThree.MeshBasicMaterial({
             color: 0x43c7e8,
@@ -876,7 +1032,11 @@ export default function HeroScene() {
       renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
       host.appendChild(renderer.domElement);
 
+      host.addEventListener("pointerdown", onPointerDown);
       host.addEventListener("pointermove", onPointerMove, { passive: true });
+      host.addEventListener("pointerup", onPointerUp);
+      host.addEventListener("pointercancel", onPointerUp);
+      host.addEventListener("lostpointercapture", onPointerUp);
       host.addEventListener("pointerleave", onPointerLeave, { passive: true });
       document.addEventListener("visibilitychange", onVisibilityChange);
       reducedMotionQuery.addEventListener?.("change", onMotionPreferenceChange);
@@ -896,14 +1056,20 @@ export default function HeroScene() {
       stopLoop();
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
+      host.removeEventListener("pointerdown", onPointerDown);
       host.removeEventListener("pointermove", onPointerMove);
+      host.removeEventListener("pointerup", onPointerUp);
+      host.removeEventListener("pointercancel", onPointerUp);
+      host.removeEventListener("lostpointercapture", onPointerUp);
       host.removeEventListener("pointerleave", onPointerLeave);
       renderer?.domElement?.removeEventListener("webglcontextlost", onContextLost, false);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotionQuery.removeEventListener?.("change", onMotionPreferenceChange);
 
       posterTexture?.dispose();
-      earthTexture.dispose();
+      fallbackEarthTexture?.dispose();
+      nasaEarthTexture?.dispose();
+      cloudTexture.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose();
         if (object.material) {
@@ -918,7 +1084,19 @@ export default function HeroScene() {
   }, []);
 
   return (
-    <div className="hero-scene" ref={hostRef} aria-label="Yer sharining interaktiv 3D globusi, geografik koordinatalar va matematik vizualizatsiya" role="img">
+    <div className="hero-scene" ref={hostRef} aria-label="NASA Blue Marble ma’lumotlari bilan interaktiv Yer shari. Sichqoncha yoki sensorli ekranda sudrab aylantiring." role="img">
+      <span className="earth-css-fallback" aria-hidden="true" />
+      <div className="earth-hud" aria-hidden="true">
+        <div className="earth-hud-top">
+          <span className="earth-hud-mark"><i />PLANETARY DATA / 001</span>
+          <span className="earth-hud-source">CONNECTING TO BLUE MARBLE</span>
+        </div>
+        <div className="earth-hud-bottom">
+          <div><span>ORIGIN / TASHKENT</span><strong>41.31° N <i>·</i> 69.28° E</strong></div>
+          <div><span>REFERENCE / EARTH</span><strong>RADIUS 6,371 KM</strong></div>
+        </div>
+        <span className="earth-hud-drag">DRAG TO ROTATE <b>↗</b></span>
+      </div>
       <span className="hero-poster-fallback" aria-hidden="true">
         <img
           src={`${import.meta.env.BASE_URL}talqerin-launch-poster.webp`}
