@@ -54,7 +54,7 @@ test("contact form exposes the database-compatible field limits", async ({ page 
 test("production PWA worker is registered and its manifest matches TALQERIN", async ({ page }) => {
   await page.goto("/");
 
-  const manifestResponse = await page.request.get("/manifest.webmanifest");
+  const manifestResponse = await page.request.get(new URL("manifest.webmanifest", page.url()).href);
   expect(manifestResponse.ok()).toBe(true);
   const manifest = await manifestResponse.json();
   expect(manifest.name).toBe("TALQERIN — Mustaqil raqamli innovatsiya studiyasi");
@@ -63,7 +63,7 @@ test("production PWA worker is registered and its manifest matches TALQERIN", as
   expect(manifest.start_url).toBe("./");
   expect(manifest.scope).toBe("./");
 
-  const workerResponse = await page.request.get("/sw.js");
+  const workerResponse = await page.request.get(new URL("sw.js", page.url()).href);
   expect(workerResponse.ok()).toBe(true);
   expect(await workerResponse.text()).toMatch(/talqerin-static-v[0-9]+/);
 
