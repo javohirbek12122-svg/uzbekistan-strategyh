@@ -132,7 +132,6 @@ const rows = [
   ["wolfram-mathworld","Wolfram MathWorld","Wolfram","math","Ma’lumotnoma","EN","Ilg‘or","https://mathworld.wolfram.com/","Matematik tushunchalar, formulalar va nazariy mavzular ensiklopediyasi."],
   ["nrich","NRICH Mathematics","University of Cambridge","math","Masalalar va qo‘llanma","EN","O‘rta","https://nrich.maths.org/","Mantiqiy fikrlash, matematik muammolar va ijodiy topshiriqlar."],
   ["project-euler","Project Euler","Project Euler","math","Masalalar arxivi","EN","Ilg‘or","https://projecteuler.net/","Matematika va dasturlashni birlashtiruvchi algoritmik muammolar."]
-  ]
 ];
 
 export const libraryItems = rows.map(([id,title,publisher,category,resourceType,language,level,url,description]) => ({
