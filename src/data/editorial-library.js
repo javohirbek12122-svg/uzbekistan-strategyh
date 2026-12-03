@@ -137,7 +137,7 @@ const rows = [
 
 export const libraryItems = rows.map(([id,title,publisher,category,resourceType,language,level,url,description]) => ({
   id, title, publisher, category, resourceType, language, level, url, description,
-  access: "Ochiq", provenance: "Asl nashriyot yoki loyiha sahifasi"
+  access: "Havola ochiq", provenance: "Asl nashriyot yoki loyiha sahifasi"
 }));
 
 if (libraryItems.length !== 100) throw new Error("Kutubxona katalogida 100 ta resurs bo‘lishi shart.");
