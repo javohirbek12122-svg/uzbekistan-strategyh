@@ -540,6 +540,17 @@ export default function App() {
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
           <div className="hero-grid" aria-hidden="true" />
+          <div className="hero-math-network" aria-hidden="true">
+            <i className="network-formula formula-01">φ(n) = n · 137.5°</i>
+            <i className="network-formula formula-02">∇ × F = 0</i>
+            <i className="network-formula formula-03">O(n log n)</i>
+            <i className="network-formula formula-04">x(t) = A cos(ωt + φ)</i>
+            <i className="network-formula formula-05">∑ᵢ wᵢxᵢ</i>
+            <i className="network-formula formula-06">r = √(x² + y²)</i>
+            <i className="network-formula formula-07">∂u / ∂t = α∇²u</i>
+            <i className="network-formula formula-08">41.31° N / 69.28° E</i>
+            <i className="network-formula formula-09">lim n→∞</i>
+          </div>
           <div className="hero-copy">
             <div className="hero-kicker"><span className="status-dot" />INDEPENDENT DIGITAL STUDIO / TASHKENT</div>
             <h1 className="hero-title"><span className="hero-title-line">DIGITAL</span><span className="hero-title-line title-second">BEYOND<span className="title-mark">®</span></span><span className="hero-title-line title-outline">ORDINARY<span className="title-period">.</span></span></h1>
