@@ -1997,7 +1997,7 @@ body, button, input, textarea, select {
 }
 
 /* Responsive system — tablet navigation, then deliberate single-column mobile */
-@media (max-width: 1180px) {
+@media (max-width: 1200px) {
   :root body .site-header {
     height: 78px;
   }
