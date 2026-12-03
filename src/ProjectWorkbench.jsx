@@ -340,15 +340,20 @@ export default function ProjectWorkbench({ id }) {
     if (!email.includes("@")) return setAuthMessage("Email manzilni tekshiring.");
     setBusy("auth");
     setAuthMessage("");
-    const redirectTo = window.location.origin + window.location.pathname + `#studio/${id}`;
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: redirectTo, shouldCreateUser: true }
-    });
-    setBusy("");
-    setAuthMessage(error
-      ? "Kirish havolasi yuborilmadi: " + error.message
-      : "Emailingizga bir martalik kirish havolasi yuborildi. Kirgach Cloud Save ishlaydi. Agar qaytish URL’i rad etilsa, Supabase Auth Redirect URLs ro‘yxatiga sayt manzilini qo‘shish kerak.");
+    try {
+      const redirectTo = window.location.origin + window.location.pathname + `#studio/${id}`;
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: { emailRedirectTo: redirectTo, shouldCreateUser: true }
+      });
+      setAuthMessage(error
+        ? "Kirish havolasi yuborilmadi: " + error.message
+        : "Emailingizga bir martalik kirish havolasi yuborildi. Kirgach Cloud Save ishlaydi. Agar qaytish URL’i rad etilsa, Supabase Auth Redirect URLs ro‘yxatiga sayt manzilini qo‘shish kerak.");
+    } catch (error) {
+      setAuthMessage("Kirish havolasi yuborilmadi: " + (error?.message || "Tarmoq xatosi."));
+    } finally {
+      setBusy("");
+    }
   };
 
   const saveCloud = async () => {
@@ -359,70 +364,86 @@ export default function ProjectWorkbench({ id }) {
     if (size > MAX_PROJECT_CHARS) return setStatus("Cloud saqlash limiti 280 KB.");
     setBusy("cloud");
     setStatus("Cloud saqlanmoqda...");
-    const existing = await supabase.from("talqerin_lab_workspaces")
-      .select("id,revision").eq("owner_id", session.user.id).eq("project_id", id).maybeSingle();
-    if (existing.error) {
+    try {
+      const existing = await supabase.from("talqerin_lab_workspaces")
+        .select("id,revision").eq("owner_id", session.user.id).eq("project_id", id).maybeSingle();
+      if (existing.error) {
+        setStatus("Workspace o‘qilmadi: " + existing.error.message);
+        return;
+      }
+      const nextRevision = (existing.data?.revision || 0) + 1;
+      const { data, error } = await supabase.from("talqerin_lab_workspaces").upsert({
+        owner_id: session.user.id,
+        project_id: id,
+        title: project.title,
+        files: validation.files,
+        revision: nextRevision,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "owner_id,project_id" }).select("id,revision").single();
+      if (error) {
+        setStatus("Cloud saqlashda xato: " + error.message);
+        return;
+      }
+      setWorkspace((current) => ({ ...current, cloudId: data.id, revision: data.revision }));
+      const version = await supabase.from("talqerin_lab_workspace_versions").insert({
+        workspace_id: data.id,
+        owner_id: session.user.id,
+        revision: data.revision,
+        files: validation.files,
+        note: "Manual cloud save"
+      });
+      if (version.error) {
+        setStatus("Workspace saqlandi, lekin version history yozilmadi: " + version.error.message);
+      } else {
+        setStatus("Cloud saqlandi · revision " + data.revision);
+      }
+      loadCloudVersions(data.id);
+    } catch (error) {
+      setStatus("Cloud saqlash bajarilmadi: " + (error?.message || "Tarmoq xatosi."));
+    } finally {
       setBusy("");
-      setStatus("Workspace o‘qilmadi: " + existing.error.message);
-      return;
     }
-    const nextRevision = (existing.data?.revision || 0) + 1;
-    const { data, error } = await supabase.from("talqerin_lab_workspaces").upsert({
-      owner_id: session.user.id,
-      project_id: id,
-      title: project.title,
-      files: workspace.files,
-      revision: nextRevision,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "owner_id,project_id" }).select("id,revision").single();
-    if (error) {
-      setBusy("");
-      setStatus("Cloud saqlashda xato: " + error.message);
-      return;
-    }
-    setWorkspace((current) => ({ ...current, cloudId: data.id, revision: data.revision }));
-    const version = await supabase.from("talqerin_lab_workspace_versions").insert({
-      workspace_id: data.id,
-      owner_id: session.user.id,
-      revision: data.revision,
-      files: workspace.files,
-      note: "Manual cloud save"
-    });
-    setBusy("");
-    if (version.error) {
-      setStatus("Workspace saqlandi, lekin version history yozilmadi: " + version.error.message);
-    } else {
-      setStatus("Cloud saqlandi · revision " + data.revision);
-    }
-    loadCloudVersions(data.id);
   };
 
   const loadCloud = async () => {
     if (!supabase || !session?.user) return;
     setBusy("load");
-    const { data, error } = await supabase.from("talqerin_lab_workspaces")
-      .select("id,files,revision,updated_at")
-      .eq("owner_id", session.user.id).eq("project_id", id).maybeSingle();
-    setBusy("");
-    if (error) return setStatus("Cloud workspace yuklanmadi: " + error.message);
-    if (!data) return setStatus("Cloud’da bu loyiha uchun saqlangan workspace yo‘q.");
-    const validation = validateWorkspaceFiles(data.files);
-    if (!validation.ok) return setStatus("Cloud workspace xavfsiz emas yoki limitdan oshgan: " + validation.error);
-    if (!window.confirm("Cloud’dagi revision " + data.revision + " lokal fayllarni almashtirsinmi?")) return;
-    saveSnapshot("Cloud Load’dan oldingi lokal holat");
-    setWorkspace((current) => ({ ...current, files: validation.files, cloudId: data.id, revision: data.revision }));
-    setActiveFile(Object.prototype.hasOwnProperty.call(validation.files, "index.html") ? "index.html" : "index.htm");
-    setStatus("Cloud revision " + data.revision + " yuklandi.");
-    loadCloudVersions(data.id);
+    try {
+      const { data, error } = await supabase.from("talqerin_lab_workspaces")
+        .select("id,files,revision,updated_at")
+        .eq("owner_id", session.user.id).eq("project_id", id).maybeSingle();
+      if (error) return setStatus("Cloud workspace yuklanmadi: " + error.message);
+      if (!data) return setStatus("Cloud’da bu loyiha uchun saqlangan workspace yo‘q.");
+      const validation = validateWorkspaceFiles(data.files);
+      if (!validation.ok) return setStatus("Cloud workspace xavfsiz emas yoki limitdan oshgan: " + validation.error);
+      if (!window.confirm("Cloud’dagi revision " + data.revision + " lokal fayllarni almashtirsinmi?")) return;
+      saveSnapshot("Cloud Load’dan oldingi lokal holat");
+      setWorkspace((current) => ({ ...current, files: validation.files, cloudId: data.id, revision: data.revision }));
+      setActiveFile(Object.prototype.hasOwnProperty.call(validation.files, "index.html") ? "index.html" : "index.htm");
+      setStatus("Cloud revision " + data.revision + " yuklandi.");
+      loadCloudVersions(data.id);
+    } catch (error) {
+      setStatus("Cloud workspace yuklanmadi: " + (error?.message || "Tarmoq xatosi."));
+    } finally {
+      setBusy("");
+    }
   };
 
   const loadCloudVersions = async (workspaceId) => {
     if (!supabase || !session?.user) return;
-    const { data, error } = await supabase.from("talqerin_lab_workspace_versions")
-      .select("id,revision,note,created_at,files")
-      .eq("owner_id", session.user.id).eq("workspace_id", workspaceId)
-      .order("revision", { ascending: false }).limit(20);
-    if (!error) setCloudVersions(data || []);
+    try {
+      const { data, error } = await supabase.from("talqerin_lab_workspace_versions")
+        .select("id,revision,note,created_at,files")
+        .eq("owner_id", session.user.id).eq("workspace_id", workspaceId)
+        .order("revision", { ascending: false }).limit(20);
+      if (error) {
+        setStatus("Cloud version history yuklanmadi: " + error.message);
+        return;
+      }
+      setCloudVersions(Array.isArray(data) ? data : []);
+    } catch (error) {
+      setStatus("Cloud version history yuklanmadi: " + (error?.message || "Tarmoq xatosi."));
+    }
   };
 
   const restoreCloudVersion = async (version) => {
@@ -439,18 +460,23 @@ export default function ProjectWorkbench({ id }) {
     if (!supabase || !session?.user) return setAuthMessage("Reference tahlili uchun hisobga kiring.");
     setBusy("inspect");
     setReferenceError("");
-    const { data, error } = await supabase.functions.invoke("talqerin-reference-inspect", { body: { projectId: id } });
-    setBusy("");
-    if (error) {
-      setReferenceError(error.message || "Reference tahlili bajarilmadi.");
-      return;
+    try {
+      const { data, error } = await supabase.functions.invoke("talqerin-reference-inspect", { body: { projectId: id } });
+      if (error) {
+        setReferenceError(error.message || "Reference tahlili bajarilmadi.");
+        return;
+      }
+      if (data?.error) {
+        setReferenceError(data.error);
+        return;
+      }
+      setReferenceReport(data);
+      setStatus("Reference HTML kuzatuvi tayyorlandi.");
+    } catch (error) {
+      setReferenceError(error?.message || "Reference tahlili tarmoq xatosi sabab bajarilmadi.");
+    } finally {
+      setBusy("");
     }
-    if (data?.error) {
-      setReferenceError(data.error);
-      return;
-    }
-    setReferenceReport(data);
-    setStatus("Reference HTML kuzatuvi tayyorlandi.");
   };
 
   const requestAI = async () => {
@@ -504,36 +530,42 @@ export default function ProjectWorkbench({ id }) {
 
     setBusy("ai");
     setProposal(null);
-    const { data, error } = await supabase.functions.invoke("talqerin-lab-ai", {
-      body: {
-        projectId: id,
-        task: aiTask,
-        files: aiFiles,
-        referenceEvidence: {
-          reference: referenceReport?.reference || null,
-          observation: referenceReport?.observation || null,
-          limitations: referenceReport?.limitations || [],
-          reaEvidence: reaContext
+    try {
+      const { data, error } = await supabase.functions.invoke("talqerin-lab-ai", {
+        body: {
+          projectId: id,
+          task: aiTask.trim().slice(0, 4000),
+          files: aiFiles,
+          referenceEvidence: {
+            reference: referenceReport?.reference || null,
+            observation: referenceReport?.observation || null,
+            limitations: referenceReport?.limitations || [],
+            reaEvidence: reaContext
+          }
         }
-      }
-    });
-    setBusy("");
-    if (error) return setStatus("AI so‘rovi xatosi: " + error.message);
-    if (data?.error) return setStatus(data.error);
-    const seenPaths = new Set();
-    const proposedFiles = (Array.isArray(data?.files) ? data.files : []).filter((file) => {
-      if (!file || typeof file.path !== "string" || typeof file.content !== "string") return false;
-      if (!safePath(file.path) || file.path.startsWith("rea-evidence/") || ["REA-EVIDENCE.json", "REA-EVIDENCE.md"].includes(file.path)) return false;
-      if (seenPaths.has(file.path) || new TextEncoder().encode(file.content).byteLength > MAX_FILE_CHARS || isSensitive(file.content)) return false;
-      seenPaths.add(file.path);
-      return true;
-    }).slice(0, 12);
-    if (!proposedFiles.length) return setStatus("AI javobida xavfsiz va ruxsat etilgan fayl taklifi topilmadi.");
-    setProposal({ ...data, files: proposedFiles });
-    setProposalFile(proposedFiles[0].path);
-    setSelectedProposalPaths(proposedFiles.map((file) => file.path));
-    const rejected = Math.max(0, (Array.isArray(data?.files) ? data.files.length : 0) - proposedFiles.length);
-    setStatus("AI taklifi tayyor. " + proposedFiles.length + " ta fayl diff bilan tekshiruvga qo‘yildi." + (rejected ? " " + rejected + " ta mos kelmagan fayl chetlatildi." : ""));
+      });
+      if (error) return setStatus("AI so‘rovi xatosi: " + error.message);
+      if (data?.error) return setStatus(data.error);
+      const seenPaths = new Set();
+      const proposedFiles = (Array.isArray(data?.files) ? data.files : []).filter((file) => {
+        if (!file || typeof file.path !== "string" || typeof file.content !== "string") return false;
+        if (!safePath(file.path) || file.path.startsWith("rea-evidence/") || ["REA-EVIDENCE.json", "REA-EVIDENCE.md"].includes(file.path)) return false;
+        const normalizedPath = file.path.normalize("NFC").toLocaleLowerCase("en-US");
+        if (seenPaths.has(normalizedPath) || new TextEncoder().encode(file.content).byteLength > MAX_FILE_CHARS || isSensitive(file.content)) return false;
+        seenPaths.add(normalizedPath);
+        return true;
+      }).slice(0, 12);
+      if (!proposedFiles.length) return setStatus("AI javobida xavfsiz va ruxsat etilgan fayl taklifi topilmadi.");
+      setProposal({ ...data, files: proposedFiles });
+      setProposalFile(proposedFiles[0].path);
+      setSelectedProposalPaths(proposedFiles.map((file) => file.path));
+      const rejected = Math.max(0, (Array.isArray(data?.files) ? data.files.length : 0) - proposedFiles.length);
+      setStatus("AI taklifi tayyor. " + proposedFiles.length + " ta fayl diff bilan tekshiruvga qo‘yildi." + (rejected ? " " + rejected + " ta mos kelmagan fayl chetlatildi." : ""));
+    } catch (error) {
+      setStatus("AI so‘rovi bajarilmadi: " + (error?.message || "Tarmoq xatosi."));
+    } finally {
+      setBusy("");
+    }
   };
 
   const applyProposal = () => {
