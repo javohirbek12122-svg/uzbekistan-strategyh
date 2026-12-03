@@ -3,6 +3,7 @@ import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 
 import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
 import PilotWorkspace from "./PilotWorkspace.jsx";
 import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
+import { ArticlesPage, LibraryPage, MediaPage } from "./IndependentSpaces.jsx";
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
@@ -74,9 +75,19 @@ class SceneErrorBoundary extends Component {
   }
 }
 
-function Header({ onOpenUzbekistanFact }) {
+function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [["#strategy", "Yondashuv"], ["#services", "Xizmatlar"], ["#work", "Ishlar"], ["#projects", "50 loyiha"], ["#pilot-workspace", "Pilot"]];
+  const homeBase = import.meta.env.BASE_URL;
+  const links = [
+    { href: "#strategy", label: "Model" },
+    { href: "#services", label: "Xizmatlar" },
+    { href: "#work", label: "Portfolio" },
+    { href: "#projects", label: "50 loyiha" },
+    { href: "#media", label: "Media", route: "media" },
+    { href: "#articles", label: "Maqolalar", route: "articles" },
+    { href: "#library", label: "Kutubxona", route: "library" },
+    { href: "#pilot-workspace", label: "Pilot" }
+  ];
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onKeyDown = (event) => { if (event.key === "Escape") setMenuOpen(false); };
@@ -87,17 +98,20 @@ function Header({ onOpenUzbekistanFact }) {
     <>
       <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
       <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="TALQERIN bosh sahifa">TALQERIN</a>
+        <a className="wordmark" href={standalonePage ? homeBase : "#top"} aria-label="TALQERIN bosh sahifa">TALQERIN</a>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
-          {links.map(([href, label], index) => (
-            <span className="nav-entry" key={href}>
-              <a href={href} onClick={() => setMenuOpen(false)}>{label}<sup>0{index + 1}</sup></a>
-            </span>
-          ))}
+          {links.map((item, index) => {
+            const href = item.route ? item.href : standalonePage ? `${homeBase}${item.href}` : item.href;
+            return (
+              <span className="nav-entry" key={item.href}>
+                <a href={href} aria-current={item.route && independentRoute === item.route ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}<sup>0{index + 1}</sup></a>
+              </span>
+            );
+          })}
         </nav>
         <div className="header-cta-wrap">
           <UzbekistanFlagButton onClick={onOpenUzbekistanFact} />
-          <a className="header-cta" href="#contact">Bog‘lanish <Arrow /></a>
+          <a className="header-cta" href={standalonePage ? `${homeBase}#contact` : "#contact"}>Bog‘lanish <Arrow /></a>
         </div>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
       </header>
@@ -425,6 +439,11 @@ function readWorkbenchRoute() {
   return route === "studio" && /^\d{3}$/.test(id || "") && extra.length === 0 ? id : null;
 }
 
+function readIndependentRoute() {
+  const route = window.location.hash.slice(1);
+  return ["media", "articles", "library"].includes(route) ? route : null;
+}
+
 export default function App() {
   const rootRef = useRef(null);
   const [uzbekistanFactOpen, setUzbekistanFactOpen] = useState(false);
@@ -433,18 +452,20 @@ export default function App() {
   const progressRef = useRef(null);
   const [projectRoute, setProjectRoute] = useState(() => readProjectRoute());
   const [workbenchRoute, setWorkbenchRoute] = useState(() => readWorkbenchRoute());
+  const [independentRoute, setIndependentRoute] = useState(() => readIndependentRoute());
 
   useEffect(() => {
     const handleHashChange = () => {
       setProjectRoute(readProjectRoute());
       setWorkbenchRoute(readWorkbenchRoute());
+      setIndependentRoute(readIndependentRoute());
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
   useEffect(() => {
-    if (projectRoute || workbenchRoute) {
+    if (projectRoute || workbenchRoute || independentRoute) {
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
@@ -456,7 +477,7 @@ export default function App() {
         block: "start"
       });
     });
-  }, [projectRoute, workbenchRoute]);
+  }, [projectRoute, workbenchRoute, independentRoute]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -591,7 +612,7 @@ export default function App() {
   return (
     <div className="app-shell" ref={rootRef}>
       <div className="reading-progress" ref={progressRef} aria-hidden="true" />
-      <Header onOpenUzbekistanFact={() => setUzbekistanFactOpen(true)} />
+      <Header onOpenUzbekistanFact={() => setUzbekistanFactOpen(true)} standalonePage={Boolean(projectRoute || workbenchRoute || independentRoute)} independentRoute={independentRoute} />
       {uzbekistanFactOpen && <UzbekistanFactDialog onClose={() => setUzbekistanFactOpen(false)} />}
       {workbenchRoute ? (
         <Suspense fallback={<main id="main-content" className="workbench-loading" tabIndex="-1"><p>TALQERIN LAB / WORKBENCH LOADING…</p></main>}>
@@ -601,6 +622,12 @@ export default function App() {
         <main id="main-content" tabIndex="-1">
           <ProjectPage id={projectRoute} />
         </main>
+      ) : independentRoute === "media" ? (
+        <MediaPage />
+      ) : independentRoute === "articles" ? (
+        <ArticlesPage />
+      ) : independentRoute === "library" ? (
+        <LibraryPage />
       ) : (
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
@@ -690,7 +717,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href="#strategy">MODEL</a><a href="#work">WORK</a><a href="#projects">TALQERIN LAB</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>
