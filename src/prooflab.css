@@ -121,3 +121,6 @@
   .prooflab-boundary { grid-template-columns:1fr; gap:9px; }
   .prooflab-section-intro { align-items:flex-start; flex-direction:column; }
 }
+
+.prooflab-result-context { margin:-5px 0 19px; color:#8fa198; font-size:11px; line-height:1.7; }
+.prooflab-result-context strong { color:#d4e5da; font-weight:500; }
