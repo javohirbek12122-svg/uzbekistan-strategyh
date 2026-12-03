@@ -660,9 +660,17 @@ export default function ProjectWorkbench({ id }) {
       const imported = {};
       const normalizedPaths = new Set();
       let total = 0;
+      let skippedFiles = 0;
       for (const entry of entries) {
         if (entry.name === "TALQERIN-LAB-NOTICE.txt") continue;
-        if (!safePath(entry.name)) continue;
+        const originalName = entry.unsafeOriginalName || entry.name;
+        if (entry.unsafeOriginalName && entry.unsafeOriginalName !== entry.name) {
+          throw new Error("ZIP ichida xavfli yoki o‘zgartirilgan fayl yo‘li aniqlandi: " + String(entry.unsafeOriginalName).slice(0, 100));
+        }
+        if (!safePath(originalName) || !safePath(entry.name)) {
+          skippedFiles += 1;
+          continue;
+        }
         const declaredSize = entry._data?.uncompressedSize;
         if (Number.isSafeInteger(declaredSize) && declaredSize > MAX_FILE_CHARS) {
           throw new Error(entry.name + " fayli 14 KB limitidan oshdi.");
@@ -696,6 +704,7 @@ export default function ProjectWorkbench({ id }) {
       const sensitiveCount = Object.values(validation.files).filter(isSensitive).length;
       setStatus(
         Object.keys(validation.files).length + " ta matnli fayl import qilindi." +
+        (skippedFiles ? " " + skippedFiles + " ta qo‘llab-quvvatlanmaydigan fayl o‘tkazib yuborildi." : "") +
         (sensitiveCount ? " Diqqat: " + sensitiveCount + " ta faylda maxfiy token belgisi topildi; Cloud Save va AI yuborish bloklanadi." : "")
       );
     } catch (error) {
