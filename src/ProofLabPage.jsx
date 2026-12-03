@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { analyseExperiment, parseObservationSeries } from "./lib/prooflab-engine.js";
 import "./prooflab.css";
 
@@ -101,7 +101,11 @@ function ResultPanel({ result, assignment, metric, title, successRule }) {
 }
 
 export default function ProofLabPage() {
-  const [form, setForm] = useState({
+  useEffect(() => {
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, []);
+
+  const [form, setForm = useState({
     title: "",
     question: "",
     hypothesis: "",
