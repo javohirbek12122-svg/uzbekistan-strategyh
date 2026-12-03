@@ -4,6 +4,7 @@ import { projects } from "./data/projects.js";
 import { supabase } from "./lib/supabase.js";
 import { importReaScriptExportZip, summarizeReaCapture } from "./reaEvidence.js";
 import { buildProposalDiff } from "./lib/proposalDiff.js";
+import { buildWorkspacePreview } from "./lib/workspacePreview.js";
 import {
   WORKSPACE_LIMITS,
   isSafeWorkspacePath,
@@ -165,28 +166,6 @@ function readLocal(projectId, project) {
   } catch { /* ignore corrupt or oversized local workspace */ }
   return { files: starterFiles(project), activeFile: "index.html", title: project.title };
 }
-function makePreview(files) {
-  let html = files["index.html"] || files["index.htm"] || "<!doctype html><html><head><meta charset='utf-8'></head><body><main><h1>TALQERIN preview</h1></main></body></html>";
-  html = html
-    .replace(/<base\b[^>]*>/gi, "")
-    .replace(/<meta\b[^>]*http-equiv=["']refresh["'][^>]*>/gi, "")
-    .replace(/<meta\b[^>]*http-equiv=["']content-security-policy["'][^>]*>/gi, "")
-    .replace(/<link\b[^>]*rel=["'][^"']*stylesheet[^"']*["'][^>]*>/gi, "")
-    .replace(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>\s*<\/script>/gi, "")
-    .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, "<!-- Nested frames are disabled in TALQERIN preview. -->");
-  // REA-exported files are forensic/reference evidence, never runnable preview code.
-  const runnableEntries = Object.entries(files).filter(([path]) => !path.startsWith("rea-evidence/"));
-  const styles = runnableEntries.filter(([path]) => /\.css$/i.test(path)).map(([,value]) => value).join("\n");
-  const scripts = runnableEntries.filter(([path]) => /\.(?:js|mjs|cjs|jsx|ts|tsx)$/i.test(path)).map(([,value]) => value).join("\n");
-  const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'; frame-src \'none\'">';
-  const styleTag = `<style> ${styles.replace(/<\/style/gi, "<\\/style")} </style>`;
-  const scriptTag = `<script> ${scripts.replace(/<\/script/gi, "<\\/script")} </script>`;
-  if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, (head) => head + csp + styleTag);
-  else html = csp + styleTag + html;
-  if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, scriptTag + "</body>");
-  else html += scriptTag;
-  return html;
-}
 function isSensitive(text) {
   return /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:sb_secret_|service_role|gsk_|sk-)[A-Za-z0-9_-]{10,}/i.test(text);
 }
@@ -222,7 +201,9 @@ export default function ProjectWorkbench({ id }) {
       return null;
     }
   }, [workspace.files]);
-  const previewDoc = useMemo(() => makePreview(workspace.files), [workspace.files]);
+  const previewResult = useMemo(() => buildWorkspacePreview(workspace.files), [workspace.files]);
+  const previewDoc = previewResult.document;
+  const unsupportedPreviewFiles = previewResult.unsupportedFiles;
   const activeContent = workspace.files[activeFile] ?? "";
   const proposalReviewFiles = useMemo(() => (proposal?.files || []).map((file) => {
     const exists = Object.prototype.hasOwnProperty.call(workspace.files, file.path);
@@ -308,8 +289,13 @@ export default function ProjectWorkbench({ id }) {
       setStatus("Fayl yo‘li ruxsat etilmagan. Yashirin fayl, .env yoki ../ ishlatilmang.");
       return;
     }
-    if (Object.prototype.hasOwnProperty.call(workspace.files, path)) {
-      setActiveFile(path);
+    const normalizedPath = path.normalize("NFC").toLocaleLowerCase("en-US");
+    const existingPath = Object.keys(workspace.files).find((existing) =>
+      existing.normalize("NFC").toLocaleLowerCase("en-US") === normalizedPath
+    );
+    if (existingPath) {
+      setActiveFile(existingPath);
+      if (existingPath !== path) setStatus("Bu nomga o‘xshash fayl allaqachon bor: " + existingPath);
       return;
     }
     if (Object.keys(workspace.files).length >= MAX_FILES) {
@@ -333,7 +319,7 @@ export default function ProjectWorkbench({ id }) {
     const fallbackFile = Object.prototype.hasOwnProperty.call(nextFiles, "index.html")
       ? "index.html"
       : "index.htm";
-    setWorkspace((current) => ({ ...current, files: nextFiles }));
+    setWorkspace((current) => ({ ...current, files: validation.files }));
     if (activeFile === path) setActiveFile(fallbackFile);
   };
 
@@ -555,10 +541,9 @@ export default function ProjectWorkbench({ id }) {
     const selectedFiles = proposal.files.filter((file) => selectedProposalPaths.includes(file.path));
     if (!selectedFiles.length) return setStatus("Qo‘llash uchun kamida bitta faylni belgilang.");
     const nextFiles = { ...workspace.files, ...Object.fromEntries(selectedFiles.map((file) => [file.path, file.content])) };
-    const fileCount = Object.keys(nextFiles).length;
-    const byteCount = Object.values(nextFiles).reduce((sum, content) => sum + new TextEncoder().encode(String(content)).byteLength, 0);
-    if (fileCount > MAX_FILES || byteCount > MAX_PROJECT_CHARS) {
-      return setStatus("Tanlangan AI taklifi workspace fayl yoki hajm limitidan oshib ketadi.");
+    const validation = validateWorkspaceFiles(nextFiles);
+    if (!validation.ok) {
+      return setStatus("Tanlangan AI taklifi workspace talablariga mos emas: " + validation.error);
     }
     if (!window.confirm(selectedFiles.length + " ta tanlangan AI fayli qo‘llansinmi? Avvalgi ish holati avtomatik snapshot qilinadi.")) return;
     saveSnapshot("AI taklifini qo‘llashdan oldingi holat");
@@ -707,7 +692,6 @@ export default function ProjectWorkbench({ id }) {
     (sum, content) => sum + new TextEncoder().encode(String(content)).byteLength,
     0
   );
-  const moduleWarning = Object.entries(workspace.files).some(([path, text]) => !path.startsWith("rea-evidence/") && /\b(import|export)\s/m.test(text));
 
   return (
     <section className="workbench-page section-wrap" aria-labelledby="workbench-title">
@@ -946,7 +930,7 @@ export default function ProjectWorkbench({ id }) {
         </aside>
 
         <section className="workbench-editor-panel">
-          <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(activeContent.length/1024).toFixed(1)} KB</span><button type="button" onClick={()=>navigator.clipboard?.writeText(activeContent)}>Copy file</button></div></div>
+          <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(new TextEncoder().encode(activeContent).byteLength/1024).toFixed(1)} KB</span><button type="button" onClick={()=>navigator.clipboard?.writeText(activeContent)}>Copy file</button></div></div>
           <Suspense fallback={<div className="workbench-editor-loading">CODE EDITOR LOADING…</div>}>
             <WorkbenchCodeEditor
               value={activeContent}
@@ -965,9 +949,9 @@ export default function ProjectWorkbench({ id }) {
           {previewOpen ? <iframe key={previewKey} title={"PROJECT "+id+" isolated preview"} className="workbench-preview-frame" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={previewDoc}/> : <div className="workbench-preview-empty">Preview yashirilgan.</div>}
           <div className="workbench-preview-notes">
             <span>ISOLATED PREVIEW</span>
-            <p>Preview iframe tarmoq so‘rovlarini, cookie va parent sahifaga kirishni cheklaydi. External assetlar yuklanmaydi. HTML/CSS/classic JavaScript uchun mo‘ljallangan; bundler yoki ES module importlari to‘liq qo‘llab-quvvatlanmaydi.</p>
+            <p>Preview alohida sandbox iframe’da ishlaydi: parent sahifaga, cookie’ga va tarmoq API’lariga kirish bloklangan. External assetlar yuklanmaydi. Faqat HTML, CSS va oddiy classic JavaScript ishga tushadi.</p>
             <p>rea-evidence/ ichidagi import qilingan REA source fayllari faqat o‘rganish va AI konteksti uchun saqlanadi; preview’da avtomatik ishlatilmaydi.</p>
-            {moduleWarning && <p className="workbench-warning">Kodda ES module import/export belgisi bor. Bu izolyatsiyalangan preview’da modul resolver ishlamaydi.</p>}
+            {unsupportedPreviewFiles.length > 0 && <p className="workbench-warning">Preview’da ishga tushirilmaydigan fayllar: {unsupportedPreviewFiles.join(", ")}. Ularni build tool yoki module resolver bilan alohida ishga tushirish kerak.</p>}
           </div>
         </section>
       </div>
