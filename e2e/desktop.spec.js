@@ -139,7 +139,7 @@ test("navigation flag opens random Uzbekistan facts with a verified external sou
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("#uz-fact-title")).not.toBeEmpty();
   const firstFact = await dialog.locator("#uz-fact-title").textContent();
-  const source = dialog.getByRole("link", { name: /UNESCO|Hukumat portali|Doimiy vakolatxonasi|Statistika qo‘mitasi/ });
+  const source = dialog.getByRole("link", { name: /UNESCO|Hukumat portali|Doimiy vakolatxonasi|statistika qo‘mitasi/i });
   await expect(source).toHaveAttribute("target", "_blank");
   await expect(source).toHaveAttribute("rel", /noopener/);
 
@@ -221,7 +221,7 @@ test("Media, Articles and Library paginate 100 curated resources and preserve wo
   await page.getByPlaceholder("Kitob, qo‘llanma, nashriyot yoki mavzuni qidiring...").fill("Supabase");
   await expect(page.locator(".space-library-card")).toHaveCount(1);
   await expect(page.locator(".space-library-card").first()).toContainText("React");
-  await expect(page.locator(".space-library-card").first().getByRole("link", { name: /Asl resursni ochish/ })).toHaveAttribute("target", "_blank");
+  await expect(page.locator(".space-library-card").first().getByRole("link", { name: /asl resursni yangi oynada ochish/i })).toHaveAttribute("target", "_blank");
 });
 
 test("tablet header switches to the compact menu before navigation becomes crowded", async ({ page }) => {
