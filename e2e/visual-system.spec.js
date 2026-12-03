@@ -25,6 +25,16 @@ test("shared visual system keeps landing page inside nine desktop, tablet and mo
     expect(titleBox, "hero title has no layout box at " + width + "px").not.toBeNull();
     expect(titleBox.x, "hero title begins outside viewport at " + width + "px").toBeGreaterThanOrEqual(-1);
     expect(titleBox.x + titleBox.width, "hero title container exceeds viewport at " + width + "px").toBeLessThanOrEqual(width + 1);
+    for (const line of await title.locator(".hero-title-line").all()) {
+      const lineDimensions = await line.evaluate((element) => ({
+        client: element.clientWidth,
+        scroll: element.scrollWidth
+      }));
+      expect(
+        lineDimensions.scroll,
+        "hero title text clips its own line at " + width + "px"
+      ).toBeLessThanOrEqual(lineDimensions.client + 1);
+    }
   }
 });
 
