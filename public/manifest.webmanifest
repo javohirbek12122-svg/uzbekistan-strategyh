@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "TALQERIN — Adaptive Digital Platform",
+  "name": "TALQERIN — Mustaqil raqamli innovatsiya studiyasi",
   "short_name": "TALQERIN",
-  "description": "TALQERIN — a modular digital platform for interactive websites, project creation, creative technology and automation.",
+  "description": "TALQERIN — mustaqil raqamli innovatsiya studiyasi. Real muammolar uchun web-platformalar, prototiplar va raqamli vositalar.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
