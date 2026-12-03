@@ -328,12 +328,13 @@ export default function ProjectWorkbench({ id }) {
       return;
     }
     if (!window.confirm(`${path} faylini o‘chirasizmi?`)) return;
-    setWorkspace((current) => {
-      const next = { ...current.files };
-      delete next[path];
-      return { ...current, files: next };
-    });
-    if (activeFile === path) setActiveFile("index.html");
+    const nextFiles = { ...workspace.files };
+    delete nextFiles[path];
+    const fallbackFile = Object.prototype.hasOwnProperty.call(nextFiles, "index.html")
+      ? "index.html"
+      : "index.htm";
+    setWorkspace((current) => ({ ...current, files: nextFiles }));
+    if (activeFile === path) setActiveFile(fallbackFile);
   };
 
   const saveSnapshot = (note = "Manual local snapshot") => {
@@ -702,7 +703,10 @@ export default function ProjectWorkbench({ id }) {
     return <section className="workbench-page"><a href="#projects">← TALQERIN LAB</a><h1>Loyiha topilmadi.</h1></section>;
   }
 
-  const totalSize = Object.values(workspace.files).reduce((sum, text) => sum + text.length, 0);
+  const totalSize = Object.values(workspace.files).reduce(
+    (sum, content) => sum + new TextEncoder().encode(String(content)).byteLength,
+    0
+  );
   const moduleWarning = Object.entries(workspace.files).some(([path, text]) => !path.startsWith("rea-evidence/") && /\b(import|export)\s/m.test(text));
 
   return (
