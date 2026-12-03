@@ -29,3 +29,41 @@ test("the hybrid strategy section stacks cleanly on mobile", async ({ page }) =>
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test("portfolio projects show their concept status and the public evidence framework", async ({ page }) => {
+  await page.goto("/#work");
+  await expect(page.locator("#work [data-testid='project-stage']")).toHaveCount(4);
+  await page.getByRole("button", { name: "Orbit loyihasi tafsilotlari" }).click();
+  const dialog = page.locator(".project-dialog");
+  await expect(dialog).toContainText("MATURITY STATUS");
+  await expect(dialog).toContainText("CONCEPT STUDY");
+  await page.keyboard.press("Escape");
+
+  const evidence = page.locator("#evidence");
+  await expect(evidence).toBeVisible();
+  await expect(evidence.locator(".evidence-card")).toHaveCount(4);
+  await expect(evidence).toContainText("Tasdiqlangan hamkorlik piloti bo‘yicha case study hozircha e’lon qilinmagan.");
+});
+
+test("discovery and pilot sprint generates a problem-validation brief", async ({ page }) => {
+  await page.goto("/#brief");
+  await page.getByRole("button", { name: /Discovery \/ Pilot Sprint/ }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+
+  await page.getByRole("button", { name: /Muammo va yechim g‘oyasini tekshirish/ }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+
+  await page.locator(".scope-option").filter({ hasText: "Muammo va foydalanuvchi tadqiqoti" }).click();
+  await page.locator(".scope-option").filter({ hasText: "MVP / muvaffaqiyat mezonlari" }).click();
+  await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
+  await page.getByRole("button", { name: /Muddat moslashuvchan/ }).click();
+  await page.getByRole("button", { name: /BRIEF’NI KO‘RISH/ }).click();
+
+  const result = page.getByTestId("brief-result");
+  await expect(result).toContainText("Muammo va asosiy taxminlar xaritasi");
+  await expect(result).toContainText("MVP muvaffaqiyat mezonlari");
+  await expect(result).toContainText("Davom etish");
+  await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
+  await expect(page.locator('select[name="project"]')).toHaveValue("Discovery / Pilot Sprint");
+});
