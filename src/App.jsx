@@ -284,7 +284,7 @@ function Playground() {
 
 function BriefBuilder({ onApplyBrief }) {
   const [step, setStep] = useState(0);
-  const [brief, setBrief] = useState({ service: "Interactive web", outcome: "Yangi raqamli tajriba yaratish", scope: ["UX / strategiya", "Frontend development"], timeframe: "1–2 oy" });
+  const [brief, setBrief] = useState({ service: "Interactive web", outcome: "Yangi raqamli tajriba yaratish", scope: ["UX / strategiya", "Frontend development"], timeframe: "1–2 oy", problem: "", audience: "", successSignal: "" });
   const [copied, setCopied] = useState(false);
   const steps = ["Yo‘nalish", "Maqsad", "Ko‘lam", "Muddat"];
   const serviceOptions = ["Discovery / Pilot Sprint", "Interactive web", "Digital identity", "Motion systems", "Creative technology"];
@@ -349,6 +349,11 @@ function BriefBuilder({ onApplyBrief }) {
     "Maqsad: " + brief.outcome,
     "Kerakli qismlar: " + (brief.scope.length ? brief.scope.join(", ") : "Aniqlashtiriladi"),
     "Muddat: " + brief.timeframe,
+    ...(brief.service === "Discovery / Pilot Sprint" ? [
+      "Muammo: " + (brief.problem.trim() || "Aniqlashtiriladi"),
+      "Maqsadli foydalanuvchi: " + (brief.audience.trim() || "Aniqlashtiriladi"),
+      "Muvaffaqiyat mezoni: " + (brief.successSignal.trim() || "Pilot davomida kelishiladi")
+    ] : []),
     "Murakkablik indeksi: " + recommendation.score + "/100 — " + recommendation.level,
     "Tavsiya etilgan texnologiyalar: " + recommendation.stack.join(", "),
     "",
@@ -373,7 +378,7 @@ function BriefBuilder({ onApplyBrief }) {
           <div className="brief-progress"><div className="brief-progress-top"><span>PROJECT CONFIGURATOR</span><span>{String(Math.min(step + 1, 4)).padStart(2, "0")} / 04</span></div><div className="progress-track"><span style={{ width: (Math.min(step + 1, 4) / 4 * 100) + "%" }} /></div><div className="step-labels">{steps.map((label, index) => <span className={index <= step ? "is-current" : ""} key={label}>{label}</span>)}</div></div>
 
           {step === 0 && <div className="brief-step" data-testid="brief-step"><span className="eyebrow">01 / YO‘NALISH</span><h3>Qanday ish ustida ishlaymiz?</h3><div className="brief-choice-grid">{serviceOptions.map((item) => <button type="button" key={item} className={brief.service === item ? "brief-choice is-selected" : "brief-choice"} aria-pressed={brief.service === item} onClick={() => setBrief((current) => ({ ...current, service: item }))}>{item}<span>↗</span></button>)}</div></div>}
-          {step === 1 && <div className="brief-step" data-testid="brief-step"><span className="eyebrow">02 / MAQSAD</span><h3>Loyiha nimaga xizmat qilishi kerak?</h3><div className="brief-choice-stack">{outcomeOptions.map((item) => <button type="button" key={item} className={brief.outcome === item ? "brief-choice is-selected" : "brief-choice"} aria-pressed={brief.outcome === item} onClick={() => setBrief((current) => ({ ...current, outcome: item }))}>{item}<span>↗</span></button>)}</div></div>}
+          {step === 1 && <div className="brief-step" data-testid="brief-step"><span className="eyebrow">02 / MAQSAD</span><h3>Loyiha nimaga xizmat qilishi kerak?</h3><div className="brief-choice-stack">{outcomeOptions.map((item) => <button type="button" key={item} className={brief.outcome === item ? "brief-choice is-selected" : "brief-choice"} aria-pressed={brief.outcome === item} onClick={() => setBrief((current) => ({ ...current, outcome: item }))}>{item}<span>↗</span></button>)}</div>{brief.service === "Discovery / Pilot Sprint" && <div className="pilot-context" aria-label="Pilot uchun muammo konteksti"><p className="step-hint">Pilotni aniqroq rejalash uchun quyidagilarni to‘ldiring. Barchasi ixtiyoriy.</p><label className="pilot-context-field"><span>MUAMMO / NIMA HAL QILINADI?</span><textarea rows="2" maxLength="500" value={brief.problem} onChange={(event) => setBrief((current) => ({ ...current, problem: event.target.value }))} placeholder="Qaysi vazifa yoki jarayon qiyin?" /></label><label className="pilot-context-field"><span>MAQSADLI FOYDALANUVCHI</span><input maxLength="180" value={brief.audience} onChange={(event) => setBrief((current) => ({ ...current, audience: event.target.value }))} placeholder="Kim bu yechimdan foydalanadi?" /></label><label className="pilot-context-field"><span>MUVAFFAQIYAT MEZONI</span><textarea rows="2" maxLength="500" value={brief.successSignal} onChange={(event) => setBrief((current) => ({ ...current, successSignal: event.target.value }))} placeholder="Natija qanday o‘lchanishini tasavvur qilyapsiz?" /></label></div>}</div>}
           {step === 2 && <div className="brief-step" data-testid="brief-step"><span className="eyebrow">03 / KO‘LAM</span><h3>Qaysi qismlar kerak bo‘lishi mumkin?</h3><p className="step-hint">Bir nechta variantni belgilash mumkin.</p><div className="scope-options">{scopeOptions.map((item) => <label className={brief.scope.includes(item) ? "scope-option is-selected" : "scope-option"} key={item}><input type="checkbox" checked={brief.scope.includes(item)} onChange={() => toggleScope(item)} /><span className="scope-check">✓</span>{item}</label>)}</div></div>}
           {step === 3 && <div className="brief-step" data-testid="brief-step"><span className="eyebrow">04 / MUDDAT</span><h3>Qachon tayyor bo‘lishi kerak?</h3><div className="brief-choice-stack">{timelineOptions.map((item) => <button type="button" key={item} className={brief.timeframe === item ? "brief-choice is-selected" : "brief-choice"} aria-pressed={brief.timeframe === item} onClick={() => setBrief((current) => ({ ...current, timeframe: item }))}>{item}<span>↗</span></button>)}</div></div>}
 

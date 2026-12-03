@@ -1480,3 +1480,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .evidence-card:nth-child(even) { border-left: 0; }
   .evidence-card:nth-child(n+2) { border-top: 1px solid var(--line); }
 }
+
+
+/* Optional discovery context fields in the pilot brief */
+.pilot-context { display: grid; gap: 13px; margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--line); }
+.pilot-context > .step-hint { margin: 0; }
+.pilot-context-field { display: grid; gap: 7px; color: #8b9680; font: 8px var(--mono); letter-spacing: .08em; }
+.pilot-context-field input, .pilot-context-field textarea { width: 100%; border: 1px solid var(--line); border-radius: 3px; padding: 11px 12px; color: var(--text); background: rgba(0,0,0,.22); font: 12px/1.65 var(--display); letter-spacing: 0; resize: vertical; }
+.pilot-context-field input::placeholder, .pilot-context-field textarea::placeholder { color: #66705e; }
+.pilot-context-field input:focus, .pilot-context-field textarea:focus { border-color: rgba(212,255,77,.55); outline: 2px solid rgba(212,255,77,.14); outline-offset: 1px; }
