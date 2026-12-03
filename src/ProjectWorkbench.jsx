@@ -7,6 +7,7 @@ import { buildProposalDiff } from "./lib/proposalDiff.js";
 import { buildWorkspacePreview } from "./lib/workspacePreview.js";
 import {
   WORKSPACE_LIMITS,
+  containsSensitiveMaterial,
   isSafeWorkspacePath,
   validateWorkspaceFiles
 } from "./lib/workspaceValidation.js";
@@ -166,9 +167,7 @@ function readLocal(projectId, project) {
   } catch { /* ignore corrupt or oversized local workspace */ }
   return { files: starterFiles(project), activeFile: "index.html", title: project.title };
 }
-function isSensitive(text) {
-  return /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:sb_secret_|service_role|gsk_|sk-)[A-Za-z0-9_-]{10,}/i.test(text);
-}
+const isSensitive = containsSensitiveMaterial;
 
 export default function ProjectWorkbench({ id }) {
   const project = projects.find((item) => item.id === id);
@@ -241,12 +240,21 @@ export default function ProjectWorkbench({ id }) {
 
   useEffect(() => {
     if (!supabase) return undefined;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    let active = true;
+    supabase.auth.getSession()
+      .then(({ data }) => { if (active) setSession(data.session); })
+      .catch((error) => {
+        if (active) setAuthMessage("Sessiya holatini tekshirib bo‘lmadi: " + (error?.message || "Tarmoq xatosi."));
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
       setSession(nextSession);
       if (!nextSession) setCloudVersions([]);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -332,6 +340,20 @@ export default function ProjectWorkbench({ id }) {
     };
     setLocalSnapshots((current) => [snapshot, ...current].slice(0, 5));
     setStatus("Versiya lokal history’ga saqlandi.");
+  };
+
+  const signOut = async () => {
+    if (!supabase) return;
+    setBusy("signout");
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) setAuthMessage("Hisobdan chiqishda xato: " + error.message);
+      else setAuthMessage("Hisobdan muvaffaqiyatli chiqildi.");
+    } catch (error) {
+      setAuthMessage("Hisobdan chiqib bo‘lmadi: " + (error?.message || "Tarmoq xatosi."));
+    } finally {
+      setBusy("");
+    }
   };
 
   const sendMagicLink = async (event) => {
@@ -751,7 +773,7 @@ export default function ProjectWorkbench({ id }) {
         {session ? (
           <>
             <span className="workbench-auth-state">Signed in: {session.user.email}</span>
-            <button type="button" onClick={() => supabase.auth.signOut()}>Sign out</button>
+            <button type="button" onClick={signOut} disabled={busy==="signout"}>{busy==="signout" ? "Chiqilmoqda..." : "Sign out"}</button>
           </>
         ) : (
           <form className="workbench-auth-form" onSubmit={sendMagicLink}>
