@@ -88,3 +88,20 @@ test("Technology Observatory falls back and releases its WebGL canvas when the c
   await expect(section.locator("canvas.chip-scene-canvas")).toHaveCount(0);
   await expectNoOverflow(page, "chip observatory WebGL fallback");
 });
+
+test("Technology Observatory 3D model supports keyboard rotation and reset", async ({ page }) => {
+  await page.goto("/#technology-observatory");
+  const section = page.getByTestId("chip-observatory");
+  await expect(section).toBeVisible();
+  const model = section.locator(".chip-scene-host");
+  test.skip(!(await model.count()), "WebGL is unavailable in this browser environment.");
+  await expect(model).toHaveAttribute("tabindex", "0");
+  await expect(model).toHaveAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight ArrowUp ArrowDown Home");
+  await model.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(model).toHaveAttribute("data-last-keyboard-control", "ArrowRight");
+  await page.keyboard.press("ArrowUp");
+  await expect(model).toHaveAttribute("data-last-keyboard-control", "ArrowUp");
+  await page.keyboard.press("Home");
+  await expect(model).toHaveAttribute("data-last-keyboard-control", "Home");
+});
