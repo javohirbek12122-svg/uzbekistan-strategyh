@@ -109,8 +109,7 @@ test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usab
 });
 
 
-test("all three 100-item editorial spaces fit the mobile viewport and remain navigable", async ({ page }) => {
-  const expectedCounts = { media: 100, articles: 100, library: 100 };
+test("all three 100-item editorial spaces paginate and fit the mobile viewport", async ({ page }) => {
   const cardSelectors = {
     media: ".space-media-card",
     articles: ".space-article-card",
@@ -121,7 +120,11 @@ test("all three 100-item editorial spaces fit the mobile viewport and remain nav
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#" + route);
     await expect(page.locator('[data-space="' + route + '"]')).toBeVisible();
-    await expect(page.locator(cardSelectors[route])).toHaveCount(expectedCounts[route]);
+    await expect(page.locator(cardSelectors[route])).toHaveCount(12);
+    await expect(page.locator(".space-results-count")).toContainText("12 / 100");
+
+    await page.getByRole("button", { name: /Yana 12 ta ko‘rsatish/ }).click();
+    await expect(page.locator(cardSelectors[route])).toHaveCount(24);
 
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
@@ -138,6 +141,21 @@ test("all three 100-item editorial spaces fit the mobile viewport and remain nav
   await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "false");
 });
 
+test("layout remains horizontally contained on narrow phones and tablet widths", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 360, 390, 430, 820, 900, 960, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document, "horizontal overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+
+    if (width >= 801 && width <= 1080) {
+      await expect(page.locator(".menu-toggle")).toBeVisible();
+    }
+  }
+});
 
 test("ProofLab remains usable on a narrow mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
