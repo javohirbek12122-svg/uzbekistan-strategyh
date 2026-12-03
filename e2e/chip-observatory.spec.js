@@ -107,3 +107,23 @@ test("Technology Observatory 3D model supports keyboard rotation and reset", asy
   await page.keyboard.press("Home");
   await expect(model).toHaveAttribute("data-last-keyboard-control", "Home");
 });
+
+test("Technology Observatory pauses rendering for reduced motion and cross-section mode", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#technology-observatory");
+  const section = page.getByTestId("chip-observatory");
+  await expect(section).toBeVisible();
+  const model = section.locator(".chip-scene-host");
+  test.skip(!(await model.count()), "WebGL is unavailable in this browser environment.");
+  await model.scrollIntoViewIfNeeded();
+  await expect(model).toHaveAttribute("data-animation-state", "paused");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(model).toHaveAttribute("data-animation-state", "running");
+
+  await section.getByRole("button", { name: /Qatlam kesimi/ }).click();
+  await expect(model).toHaveAttribute("data-animation-state", "paused");
+
+  await section.getByRole("button", { name: /3D yig‘ma/ }).click();
+  await expect(model).toHaveAttribute("data-animation-state", "running");
+});
