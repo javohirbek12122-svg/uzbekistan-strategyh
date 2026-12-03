@@ -9,8 +9,8 @@ test("builds a functional isolated HTML preview with local CSS and classic JavaS
     "app.js": "document.body.dataset.ready = 'yes';"
   });
   assert.match(result.document, /Preview ready/);
-  assert.match(result.document, /h1 \\{ color: lime; \\}/);
-  assert.match(result.document, /document\\.body\\.dataset\\.ready/);
+  assert.match(result.document, /h1 \{ color: lime; \}/);
+  assert.match(result.document, /document\.body\.dataset\.ready/);
   assert.match(result.document, /default-src 'none'/);
   assert.match(result.document, /connect-src 'none'/);
   assert.deepEqual(result.unsupportedFiles, []);
@@ -33,7 +33,7 @@ test("does not execute unsupported module, JSX, TypeScript or REA evidence files
     "source.tsx": "document.body.dataset.tsx = 'no';",
     "rea-evidence/capture.js": "document.body.dataset.evidence = 'no';"
   });
-  assert.match(result.document, /dataset.safe/);
+  assert.match(result.document, /dataset\.safe/);
   for (const marker of ["dataset.mjs", "dataset.jsx", "dataset.tsx", "dataset.evidence"]) {
     assert.doesNotMatch(result.document, new RegExp(marker));
   }
@@ -53,7 +53,7 @@ test("removes remote script, stylesheet, iframe and refresh directives", () => {
   const result = buildWorkspacePreview({
     "index.html": "<html><head><base href='https://evil.example/'><meta http-equiv='refresh' content='0;url=https://evil.example'><meta http-equiv='Content-Security-Policy' content='default-src *'><link rel='stylesheet' href='https://evil.example/x.css'><script src='https://evil.example/x.js'></script></head><body><iframe src='https://evil.example'></iframe><h1>Local</h1></body></html>"
   });
-  assert.doesNotMatch(result.document, /evil\\.example/);
+  assert.doesNotMatch(result.document, /evil\.example/);
   assert.match(result.document, /Local/);
   assert.match(result.document, /default-src 'none'/);
 });
