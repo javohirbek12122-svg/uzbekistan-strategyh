@@ -1,15 +1,21 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { articleTopics, articles } from "./data/editorial-articles.js";
 import { libraryCategories, libraryItems } from "./data/editorial-library.js";
 import { mediaFormats, mediaItems } from "./data/editorial-media.js";
 import "./independent-spaces.css";
+
+function useRouteFocus() {
+  useEffect(() => {
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, []);
+}
 
 function SpaceHeading({ id, number, label, title, description, count }) {
   return (
     <>
       <div className="space-topline">
         <span>{number} / TALQERIN {label}</span>
-        <span>{String(count).padStart(2, "0")} PUBLISHED ITEMS</span>
+        <span>{String(count).padStart(2, "0")} CATALOG RECORDS</span>
       </div>
       <div className="space-heading">
         <div>
@@ -101,7 +107,8 @@ function EmptySpace({ title, description, code, onReset }) {
 }
 
 export function MediaPage() {
-  const [query, setQuery] = useState("");
+  useRouteFocus();
+  const [query, setQuery = useState("");
   const [format, setFormat] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -156,7 +163,7 @@ export function MediaPage() {
         {filtered.length ? (
           <>
             <ResultsStatus shown={visibleItems.length} total={filtered.length} noun="manba" />
-            <div className="space-media-grid" aria-live="polite">
+            <div className="space-media-grid">
               {visibleItems.map((item) => (
                 <article className="space-media-card" key={item.id}>
                   <div className={"space-media-art space-media-art-" + item.format} aria-hidden="true">
@@ -201,7 +208,8 @@ export function MediaPage() {
 }
 
 export function ArticlesPage() {
-  const [query, setQuery] = useState("");
+  useRouteFocus();
+  const [query, setQuery = useState("");
   const [topic, setTopic] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -251,7 +259,7 @@ export function ArticlesPage() {
         {filtered.length ? (
           <>
             <ResultsStatus shown={visibleItems.length} total={filtered.length} noun="qayd" />
-            <div className="space-article-list" aria-live="polite">
+            <div className="space-article-list">
               {visibleItems.map((item) => (
                 <article className="space-article-card" key={item.id}>
                   <div className="space-article-meta"><span>{item.topicLabel || "MAQOLA"}</span><span>{item.publishedAt}</span><span>{item.readingTime || "—"} daqiqa</span></div>
@@ -290,7 +298,7 @@ function LibraryCard({ item }) {
   const categoryLabel = libraryCategories.find((category) => category.id === item.category)?.label || item.category;
   return (
     <article className="space-library-card">
-      <div className="space-library-card-top"><span>{categoryLabel}</span><span>{item.language}</span></div>
+      <div className="space-library-card-top"><span>{categoryLabel}</span><span>{item.language} · {item.resourceType}</span></div>
       <div className="space-library-symbol" aria-hidden="true">▤</div>
       <h2>{item.title}</h2>
       <p>{item.description}</p>
@@ -303,7 +311,8 @@ function LibraryCard({ item }) {
 }
 
 export function LibraryPage() {
-  const [query, setQuery] = useState("");
+  useRouteFocus();
+  const [query, setQuery = useState("");
   const [category, setCategory] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -352,7 +361,7 @@ export function LibraryPage() {
         {filtered.length ? (
           <>
             <ResultsStatus shown={visibleItems.length} total={filtered.length} noun="resurs" />
-            <div className="space-library-grid" aria-live="polite">
+            <div className="space-library-grid">
               {visibleItems.map((item) => <LibraryCard item={item} key={item.id} />)}
             </div>
             <LoadMore
