@@ -197,3 +197,40 @@ test("Media, Articles and Library open as three independent public spaces", asyn
   await expect(page.locator(".space-library-card").first()).toContainText("React");
   await expect(page.locator(".space-library-card").first().getByRole("link", { name: /Manbani ochish/ })).toHaveAttribute("target", "_blank");
 });
+
+
+test("ProofLab runs a reproducible two-group experiment and saves a local report", async ({ page }) => {
+  await page.goto("/#prooflab");
+  await expect(page.locator('[data-space="prooflab"]')).toBeVisible();
+  await expect(page.locator("#prooflab-title")).toContainText("G‘oyani sinang.");
+
+  await page.getByRole("button", { name: /Namunaviy tajribani yuklash/ }).click();
+  await expect(page.getByRole("status")).toContainText("Bular real o‘lchov emas");
+  await page.getByRole("button", { name: /Tajriba natijasini hisoblash/ }).click();
+
+  const results = page.locator("#prooflab-results");
+  await expect(results).toBeVisible();
+  await expect(results).toContainText("Ikki tomonlama p-qiymat");
+  await expect(results).toContainText("95% BOOTSTRAP ORALIG‘I");
+  await expect(results).toContainText("BARCHA AJRATISHLAR HISOBLANDI");
+
+  await page.getByRole("button", { name: /Brauzerda saqlash/ }).click();
+  await expect(page.getByRole("status")).toContainText("brauzer xotirasiga saqlandi");
+  await page.getByRole("button", { name: /Tarixni ko‘rish/ }).click();
+  await expect(page.locator(".prooflab-history-item")).toHaveCount(1);
+  await expect(page.locator(".prooflab-history-item")).toContainText("Kesh optimizatsiyasi");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /JSON hisobotni eksport qilish/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/talqerin-prooflab-.*\.json/);
+});
+
+test("ProofLab rejects invalid observations rather than returning a result", async ({ page }) => {
+  await page.goto("/#prooflab");
+  await page.getByRole("button", { name: /Namunaviy tajribani yuklash/ }).click();
+  await page.locator("#prooflab-sample-a").fill("2.1, invalid, 3.2");
+  await page.getByRole("button", { name: /Tajriba natijasini hisoblash/ }).click();
+  await expect(page.getByRole("alert")).toContainText("son emas");
+  await expect(page.locator("#prooflab-results")).toHaveCount(0);
+});
