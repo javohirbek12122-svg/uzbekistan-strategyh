@@ -88,7 +88,7 @@ export function MediaPage() {
           number="01"
           label="MEDIA"
           title={<>Tasvir. Ovoz.<br /><em>Harakat.</em></>}
-          description="TALQERIN Media — video, audio va vizual materiallar uchun alohida nashr maydoni. Bu yerda maqola matnlari yoki kitob katalogi joylashtirilmaydi."
+          description="TALQERIN Media — 100 ta saralangan video, podkast va interaktiv vizual resurs. Fayllar original platformada qoladi; bu yerda tavsif, mavzu va manba havolasi beriladi."
           count={filtered.length}
         />
         <div className="space-manifest">
@@ -112,7 +112,7 @@ export function MediaPage() {
                 <div className="space-card-meta"><span>{item.series || "TALQERIN MEDIA"}</span><span>{item.duration || "—"}</span></div>
                 <h2>{item.title}</h2>
                 <p>{item.summary}</p>
-                {item.url && <a href={item.url} target="_blank" rel="noreferrer">Materialni ko‘rish ↗</a>}
+                {item.url && <a href={item.url} target="_blank" rel="noreferrer">Asl materialni ochish ↗</a>}
               </article>
             ))}
           </div>
@@ -156,13 +156,13 @@ export function ArticlesPage() {
           number="02"
           label="ARTICLES"
           title={<>Fikr. Tahlil.<br /><em>Mustaqil qarash.</em></>}
-          description="TALQERIN Maqolalar — mualliflik maqolalari, izohlar va tahlillar uchun mustaqil tahririy maydon. Bu yerda video galereya yoki fayllar katalogi yuritilmaydi."
+          description="TALQERIN Maqolalar — internetdagi ishonchli birlamchi manbalarga tayangan 100 ta o‘zbekcha tahliliy qayd. Har bir yozuvning izohi original, asl maqola yoki hujjat esa mualliflik huquqi saqlangan holda o‘z saytida ochiladi."
           count={filtered.length}
         />
         <div className="space-article-principles">
-          <div><span>01</span><strong>Muallif aniq</strong><p>Har bir maqolada muallif va nashr sanasi ko‘rsatiladi.</p></div>
-          <div><span>02</span><strong>Manba ochiq</strong><p>Fakt va statistik da’volar tekshiriladigan manbalarga bog‘lanadi.</p></div>
-          <div><span>03</span><strong>Tahrir nazorati</strong><p>Materiallar tahririy ko‘rikdan o‘tmasdan ommaga chiqarilmaydi.</p></div>
+          <div><span>01</span><strong>Original qayd</strong><p>100 ta qisqa izoh va tahlil o‘zbek tilida qayta yozilgan.</p></div>
+          <div><span>02</span><strong>Asl manba</strong><p>Nashriyot yoki ilmiy tashkilotning original sahifasiga havola beriladi.</p></div>
+          <div><span>03</span><strong>Ko‘chirma emas</strong><p>Tashqi maqolalarning to‘liq matni nusxalanmaydi va muallifi almashtirilmaydi.</p></div>
         </div>
         <div className="space-toolbar">
           <SpaceSearch value={query} onChange={setQuery} label="MAQOLA QIDIRUV" placeholder="Sarlavha, muallif yoki mavzuni qidiring..." />
@@ -175,8 +175,8 @@ export function ArticlesPage() {
                 <div className="space-article-meta"><span>{item.topicLabel || "MAQOLA"}</span><span>{item.publishedAt}</span><span>{item.readingTime || "—"} daqiqa</span></div>
                 <h2>{item.title}</h2>
                 <p>{item.summary}</p>
-                <div className="space-article-byline">Muallif: {item.author}</div>
-                {item.url && <a href={item.url}>Maqolani o‘qish ↗</a>}
+                <div className="space-article-byline">{item.author} · Asl manba: {item.publisher}</div>
+                {item.url && <a href={item.url} target="_blank" rel="noreferrer">Asl manbani o‘qish ↗</a>}
               </article>
             ))}
           </div>
@@ -186,7 +186,7 @@ export function ArticlesPage() {
             title={query || topic !== "all" ? "Mos maqola topilmadi" : "Birinchi maqolalar tahrir qilinmoqda"}
             description={query || topic !== "all"
               ? "Boshqa qidiruv so‘zi yoki mavzuni tanlang."
-              : "Maqolalar faqat muallif, sana, tahrir va manbalar tekshirilgach e’lon qilinadi. Hozircha ommaga chiqarilgan maqola yo‘q."}
+              : "Katalogdagi 100 tahliliy qaydning barchasi yuklanishi kerak. Qidiruv yoki filtrni o‘zgartirib ko‘ring."}
           />
         )}
         <div className="space-boundary-note">
@@ -205,8 +205,8 @@ function LibraryCard({ item }) {
       <div className="space-library-symbol" aria-hidden="true">▤</div>
       <h2>{item.title}</h2>
       <p>{item.description}</p>
-      <div className="space-library-meta"><span>{item.publisher}</span><span>{item.level}</span></div>
-      <a href={item.url} target="_blank" rel="noreferrer">Manbani ochish ↗</a>
+      <div className="space-library-meta"><span>{item.publisher}</span><span>{item.level} · {item.access}</span></div>
+      <a href={item.url} target="_blank" rel="noreferrer">Asl resursni ochish ↗</a>
     </article>
   );
 }
@@ -237,8 +237,8 @@ export function LibraryPage() {
           count={filtered.length}
         />
         <div className="space-library-trust">
-          <span>CURATED SOURCES / 01</span>
-          <p>Hozirgi boshlang‘ich fond rasmiy texnik hujjatlardan tuzildi. Har bir yozuvda nashriyot, til, daraja va asl manba alohida ko‘rsatiladi.</p>
+          <span>CURATED SOURCES / 100</span>
+          <p>100 ta resurs 10 yo‘nalishga ajratildi: rasmiy hujjatlar, bepul kurslar, ochiq darsliklar, ilmiy arxivlar va interaktiv o‘quv vositalari. Har bir karta asl nashriyot sahifasiga olib boradi; yopiq yoki pullik fayl nusxalanmagan.</p>
         </div>
         <div className="space-toolbar">
           <SpaceSearch value={query} onChange={setQuery} label="KUTUBXONA QIDIRUV" placeholder="Kitob, qo‘llanma yoki manbani qidiring..." />
