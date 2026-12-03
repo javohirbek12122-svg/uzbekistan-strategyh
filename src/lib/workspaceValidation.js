@@ -43,7 +43,7 @@ export function isSafeWorkspacePath(path) {
 }
 
 export function validateWorkspaceFiles(value, {
-  maxFileBytes = WORKSPACE_LIMITS.maxProjectBytes,
+  maxFileBytes = WORKSPACE_LIMITS.maxImportedFileBytes,
   maxProjectBytes = WORKSPACE_LIMITS.maxProjectBytes,
   maxFiles = WORKSPACE_LIMITS.maxFiles
 } = {}) {
