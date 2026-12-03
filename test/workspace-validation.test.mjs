@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   WORKSPACE_LIMITS,
+  containsSensitiveMaterial,
   isSafeWorkspacePath,
   validateWorkspaceFiles
 } from "../src/lib/workspaceValidation.js";
@@ -78,4 +79,22 @@ test("rejects case-insensitive file collisions and excessive file count", () => 
     tooMany[`file-${i}.txt`] = "x";
   }
   assert.equal(validateWorkspaceFiles(tooMany).ok, false);
+});
+
+test("detects common API tokens and private keys without flagging ordinary code", () => {
+  const examples = [
+    "sk-" + "a".repeat(24),
+    "ghp_" + "a".repeat(32),
+    "github_pat_" + "a".repeat(30),
+    "xoxb-" + "a".repeat(24),
+    "AKIA1234567890ABCDEF",
+    "AIza" + "a".repeat(30),
+    "Authorization: Bearer " + "a".repeat(30),
+    "-----BEGIN PRIVATE KEY-----"
+  ];
+  for (const value of examples) {
+    assert.equal(containsSensitiveMaterial(value), true, "secret must be detected");
+  }
+  assert.equal(containsSensitiveMaterial("const greeting = 'hello';"), false);
+  assert.equal(containsSensitiveMaterial(null), false);
 });
