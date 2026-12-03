@@ -19,6 +19,7 @@ import {
 
 
 const EARTH_TEXTURE_URL = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg";
+const EARTH_TEXTURE_OFFSET_X = -0.5 + (69.28 / 180);
 
 function createCloudTexture() {
   const width = 512;
@@ -171,7 +172,7 @@ function createFallbackEarthTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
-  texture.offset.x = 0.25;
+  texture.offset.x = EARTH_TEXTURE_OFFSET_X;
   texture.anisotropy = 8;
   texture.needsUpdate = true;
   return texture;
@@ -462,7 +463,7 @@ export default function HeroScene() {
         }
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.wrapS = THREE.RepeatWrapping;
-        texture.offset.x = 0.25;
+        texture.offset.x = EARTH_TEXTURE_OFFSET_X;
         texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
         texture.needsUpdate = true;
         nasaEarthTexture = texture;
@@ -706,12 +707,12 @@ export default function HeroScene() {
     const pointer = new THREE.Vector2(0, 0);
     const smoothPointer = new THREE.Vector2(0, 0);
     const clock = new THREE.Clock();
-    const initialEarthRotation = THREE.MathUtils.degToRad(69.28);
-    const earthAxialTilt = THREE.MathUtils.degToRad(-23.44);
+    const initialEarthLatitude = THREE.MathUtils.degToRad(41.31);
+    const initialEarthLongitude = THREE.MathUtils.degToRad(69.28);
     let dragOffsetX = 0;
     let dragOffsetY = 0;
     let dragStart = null;
-    core.rotation.set(earthAxialTilt, initialEarthRotation, 0);
+    core.rotation.set(initialEarthLatitude, initialEarthLongitude, 0);
 
     const canAnimate = () => !disposed && inView && pageVisible;
 
@@ -838,9 +839,9 @@ export default function HeroScene() {
       shaderMaterial.userData.pointerUniform.value.copy(smoothPointer);
       shaderMaterial.userData.timeUniform.value = elapsed * motionScale;
 
-      core.rotation.y = initialEarthRotation + elapsed * 0.055 * motionScale
+      core.rotation.y = initialEarthLongitude + elapsed * 0.055 * motionScale
         + smoothPointer.x * 0.13 + dragOffsetY;
-      core.rotation.x = earthAxialTilt + Math.sin(elapsed * 0.16) * 0.045 * motionScale
+      core.rotation.x = initialEarthLatitude + Math.sin(elapsed * 0.16) * 0.045 * motionScale
         - smoothPointer.y * 0.08 + dragOffsetX;
       cloudLayer.rotation.y = -elapsed * 0.018 * motionScale;
       rings[0].rotation.z += 0.00045 * motionScale;
