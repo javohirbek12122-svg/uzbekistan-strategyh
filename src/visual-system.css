@@ -2058,7 +2058,7 @@ body, button, input, textarea, select {
   }
 
   :root body .hero-title {
-    font-size: clamp(52px, 7.7vw, 90px);
+    font-size: clamp(52px, 7vw, 84px);
   }
 
   :root body .strategy-pillar {
