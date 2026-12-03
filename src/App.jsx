@@ -14,25 +14,31 @@ const projects = [
 ];
 
 const services = [
-  { number: "01", title: "Digital identity", tag: "STRATEGY / DESIGN", copy: "Brendning raqamli xarakterini yagona vizual tizimga aylantiramiz.", includes: ["Art direction", "Visual identity", "Design system", "Motion principles"] },
-  { number: "02", title: "Interactive web", tag: "WEB / EXPERIENCE", copy: "Foydalanuvchi shunchaki ko‘rmaydi — kashf qiladi, harakat qiladi va tushunadi.", includes: ["UX architecture", "Responsive interface", "Frontend development", "Performance"] },
-  { number: "03", title: "Motion systems", tag: "GSAP / WEBGPU", copy: "Harakatni bezak emas, mazmun va navigatsiya vositasi sifatida ishlatamiz.", includes: ["Motion direction", "Scroll interaction", "3D / WebGL", "Micro-interactions"] },
-  { number: "04", title: "Creative technology", tag: "GENERATIVE / 3D", copy: "Dizayn va kod kesishgan nuqtada yangi raqamli tajribalar yaratamiz.", includes: ["Procedural graphics", "Creative coding", "WebGPU experiments", "Prototyping"] }
+  { number: "01", title: "Digital identity", tag: "STRATEGY / DESIGN", copy: "Brend va raqamli mahsulot uchun tushunarli vizual til, UX tamoyillari va izchil dizayn tizimini ishlab chiqamiz.", includes: ["Problem framing", "Art direction", "Visual identity", "Design system"] },
+  { number: "02", title: "Interactive web", tag: "PRODUCTS / PLATFORMS", copy: "Ta’lim, xizmat va biznes jarayonlarini foydalanuvchi uchun qulay, tezkor va mobilga mos raqamli platformalarga aylantiramiz.", includes: ["User research & UX", "Responsive frontend", "Accessibility", "API integrations"] },
+  { number: "03", title: "Motion systems", tag: "DATA / EXPERIENCE", copy: "3D, xaritalar, ma’lumot vizualizatsiyasi va harakatni bezak emas, tushunishni yengillashtiruvchi vosita sifatida qo‘llaymiz.", includes: ["Data visualization", "3D / WebGL", "Motion systems", "Performance fallbacks"] },
+  { number: "04", title: "Creative technology", tag: "RESEARCH / PROTOTYPING", copy: "AI, WebGPU va generativ texnologiyalarni avval kichik prototipda tekshiramiz; foydasi tasdiqlangan yechimgina keyingi bosqichga o‘tadi.", includes: ["Proof of concept", "Creative coding", "AI workflow experiments", "Technical validation"] }
+];
+
+const strategyPillars = [
+  { number: "01", name: "STUDIO", title: "Real muammolar. Ishlaydigan mahsulotlar.", copy: "Tashkilot, biznes yoki foydalanuvchi ehtiyojini aniqlab, undan aniq ko‘lamli raqamli yechim yaratamiz.", outputs: ["Discovery va product strategy", "UX / UI va web-platformalar", "Integratsiya va ishga tushirish"] },
+  { number: "02", name: "LAB", title: "Tadqiqot. Tajriba. Dalil.", copy: "AI, ma’lumotlar, 3D va yangi web-texnologiyalarni nazoratli prototiplarda sinab, ishlashini o‘lchaymiz.", outputs: ["Research va proof of concept", "WebGPU / 3D / data demos", "Sinov, hujjatlashtirish va xulosa"] },
+  { number: "03", name: "PRODUCTS", title: "Bir marta emas. Qayta foydalaniladigan yechim.", copy: "Takroriy muammolar uchun modullar, ichki vositalar va mustaqil raqamli mahsulotlarni bosqichma-bosqich rivojlantiramiz.", outputs: ["Reusable komponentlar", "Ish jarayoni vositalari", "Mustaqil mahsulot prototiplari"] }
 ];
 
 const processSteps = [
-  { no: "01", title: "Discover", time: "TUSHUNISH", copy: "Maqsad, auditoriya va muammoni aniqlaymiz. Yechimdan oldin savolni to‘g‘ri qo‘yamiz." },
-  { no: "02", title: "Define", time: "YO‘NALISH", copy: "Axborot arxitekturasi, konsepsiya va vizual tilni shakllantiramiz." },
-  { no: "03", title: "Build", time: "YARATISH", copy: "Interfeys, motion va texnologiyani bir tizimda ishlab chiqamiz." },
-  { no: "04", title: "Refine", time: "SAYQALLASH", copy: "Turli ekranlarda sinaymiz, tezlik va foydalanish qulayligini yaxshilaymiz." }
+  { no: "01", title: "Discover", time: "MUAMMO", copy: "Kimga, qaysi vaziyatda va nima xalaqit berayotganini aniqlaymiz; taxminni faktlardan ajratamiz." },
+  { no: "02", title: "Define", time: "MVP / MEZON", copy: "Maqsad, foydalanuvchi yo‘li, loyiha ko‘lami va muvaffaqiyat mezonlarini kelishib olamiz." },
+  { no: "03", title: "Prototype", time: "TEKSHIRISH", copy: "Asosiy g‘oyani kichik prototipga aylantirib, foydalanuvchi bilan sinaymiz." },
+  { no: "04", title: "Build & refine", time: "YETKAZISH", copy: "Tasdiqlangan yechimni ishlab chiqamiz, sifatini tekshiramiz va real fikr-mulohaza asosida takomillashtiramiz." }
 ];
 
 const faqs = [
-  { q: "TALQERIN qanday loyihalar ustida ishlaydi?", a: "Raqamli identifikatsiya, interaktiv web-saytlar, motion tizimlari va creative technology yo‘nalishlari. Har bir loyiha brief va imkoniyatlarga qarab baholanadi." },
-  { q: "Loyiha boshlash uchun nimalar kerak?", a: "Dastlab g‘oya, maqsad va taxminiy muddat yetarli. Brief-konstruktor orqali yo‘nalishni tanlab, tayyor xulosani aloqa formasiga yuborishingiz mumkin." },
-  { q: "Mobil qurilmalarda ham ishlaydimi?", a: "Ha. Interfeys mobile-first tamoyili bilan ishlab chiqiladi. 3D tajriba esa qurilma quvvatiga qarab soddalashtiriladi yoki CSS fallback bilan almashtiriladi." },
-  { q: "Saytni keyinchalik kengaytirish mumkinmi?", a: "Arxitektura modulli tuzilgan: yangi sahifalar, funksiyalar va integratsiyalarni mavjud tajribani buzmasdan qo‘shish ko‘zda tutiladi." },
-  { q: "Loyiha narxi qanday belgilanadi?", a: "Narx loyiha ko‘lami, funksiyalar, dizayn murakkabligi va muddatiga bog‘liq. Brief ma’lumotlari dastlabki baholash uchun ishlatiladi; bu sahifada avtomatik yoki kafolatlangan narx va’da qilinmaydi." }
+  { q: "TALQERIN nima bilan shug‘ullanadi?", a: "TALQERIN — mustaqil raqamli innovatsiya tashabbusi: real muammolar uchun web-platformalar yaratish, yangi texnologiyalarni prototipda tekshirish va foydali vositalarni mahsulotga aylantirishga yo‘naltirilgan." },
+  { q: "Loyiha boshlash uchun nimalar kerak?", a: "Muammo, kim foydalanishi va kutilayotgan natija haqida qisqa ma’lumot yetarli. Brief-konstruktor ko‘lam va yo‘nalishni aniqlashtiradi; keyin imkoniyat, muddat va keyingi qadamlar alohida kelishiladi." },
+  { q: "Kimlar bilan hamkorlik qilinadi?", a: "Ta’lim va yoshlar ekotizimi, kichik biznes, startaplar hamda jamoat xizmatlari yo‘nalishidagi tashkilotlar bilan aniq muammo va o‘lchanadigan natijaga ega pilot loyihalar ustuvor." },
+  { q: "TALQERIN LAB’dagi 50 loyiha nimani anglatadi?", a: "Bu mustaqil o‘rganish va amaliyot katalogi: topshiriq yoki startap yo‘nalishi, unga mos tashqi reference va o‘z yechimingizni yaratish uchun boshlang‘ich nuqta." },
+  { q: "Portfolio’dagi barcha ishlar mijoz loyihalarimi?", a: "Yo‘q. Konsept va tadqiqot ishlari alohida belgilangan. Haqiqiy hamkorlik loyihalari faqat tegishli ruxsat va tasdiqlanadigan natijalar mavjud bo‘lganda case study sifatida e’lon qilinadi." }
 ];
 
 function Arrow({ diagonal = false }) {
@@ -69,7 +75,7 @@ class SceneErrorBoundary extends Component {
 
 function Header({ onOpenUzbekistanFact }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [["#work", "Ishlar"], ["#projects", "TALQERIN LAB"], ["#services", "Xizmatlar"], ["#lab", "Playground"], ["#contact", "Aloqa"]];
+  const links = [["#work", "Ishlar"], ["#projects", "TALQERIN LAB"], ["#services", "Xizmatlar"], ["#lab", "Playground"], ["#contact", "Hamkorlik"]];
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onKeyDown = (event) => { if (event.key === "Escape") setMenuOpen(false); };
@@ -141,10 +147,10 @@ function Portfolio() {
 
   return (
     <section className="work section-wrap" id="work">
-      <SectionHeading index="03" title="Selected work" note="TALQERIN LAB / EXPERIMENTS" />
+      <SectionHeading index="04" title="Selected work" note="PROTOTYPES / CASE STUDIES" />
       <div className="work-heading reveal">
-        <div><span className="eyebrow eyebrow-acid">CONCEPTS, NOT CLIENT CLAIMS</span><h2>Ideas made<br /><em>tangible.</em></h2></div>
-        <p>Har bir tajriba — yangi savol, yangi shakl va yangi imkoniyat. Konsept ishlarni texnologiyasi, yo‘nalishi va vazifasi bo‘yicha qidiring.</p>
+        <div><span className="eyebrow eyebrow-acid">CONCEPTS ARE CLEARLY LABELLED</span><h2>Ideas made<br /><em>useful.</em></h2></div>
+        <p>Portfolio’da konsept tadqiqotlar va keyinchalik ruxsat bilan e’lon qilinadigan amaliy case study’lar ajratiladi. Har bir ish muammo, yondashuv va tekshiriladigan natija bilan tushuntiriladi.</p>
       </div>
       <div className="portfolio-toolbar reveal">
         <div className="filter-list" role="group" aria-label="Loyihalarni tur bo‘yicha filtrlash">
@@ -218,7 +224,7 @@ function Playground() {
   const activeColor = colors[palette].value;
   return (
     <section className="playground section-wrap" id="lab">
-      <SectionHeading index="06" title="Open laboratory" note="INTERACTION / PLAY / REPEAT" />
+      <SectionHeading index="07" title="Open laboratory" note="INTERACTION / TEST / LEARN" />
       <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, TALQERIN vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
       <div className="playground-grid">
         <div className={"playground-stage is-" + shape} style={{ "--play-color": activeColor, "--play-density": density, "--play-speed": String(11 - density) + "s" }}>
@@ -317,7 +323,7 @@ function BriefBuilder({ onApplyBrief }) {
 
   return (
     <section className="brief-section section-wrap" id="brief">
-      <SectionHeading index="07" title="Project brief" note="FROM IDEA TO CLEAR DIRECTION" />
+      <SectionHeading index="08" title="Project brief" note="FROM IDEA TO CLEAR DIRECTION" />
       <div className="brief-grid">
         <div className="brief-intro reveal"><span className="eyebrow eyebrow-acid">START WITH THE WHY</span><h2>Good ideas<br />need a <em>framework.</em></h2><p>To‘rt kichik qadamda loyiha yo‘nalishini belgilang. Yakunda tayyor brief’ni aloqa formasiga olib o‘tamiz.</p><div className="brief-side-note"><span className="brief-side-symbol">✳</span><span>01 — 04<br />GUIDED PROJECT SETUP</span></div></div>
         <div className="brief-builder reveal">
@@ -345,7 +351,7 @@ function BriefBuilder({ onApplyBrief }) {
 function Process() {
   return (
     <section className="process-section section-wrap" id="process">
-      <SectionHeading index="05" title="How we work" note="THOUGHTFUL BY DESIGN" />
+      <SectionHeading index="06" title="How we work" note="VALIDATE BEFORE SCALE" />
       <div className="process-heading reveal"><h2>Clear steps.<br /><em>Better outcomes.</em></h2><p>Yaxshi natija tasodif emas. U izchil qarorlar va doimiy tekshiruvlardan quriladi.</p></div>
       <div className="process-grid">{processSteps.map((item) => <article className="process-card reveal" key={item.no}><div className="process-card-top"><span>{item.no}</span><span>{item.time}</span></div><div className="process-shape" aria-hidden="true"><i /><i /><i /></div><h3>{item.title}</h3><p>{item.copy}</p><span className="process-line" /></article>)}</div>
     </section>
@@ -355,7 +361,7 @@ function Process() {
 function Faq() {
   return (
     <section className="faq-section section-wrap" id="faq">
-      <SectionHeading index="08" title="Questions" note="GOOD QUESTIONS, CLEAR ANSWERS" />
+      <SectionHeading index="09" title="Questions" note="GOOD QUESTIONS, CLEAR ANSWERS" />
       <div className="faq-grid"><div className="faq-heading reveal"><span className="eyebrow eyebrow-acid">THE SHORT VERSION</span><h2>Curiosity<br />is <em>welcome.</em></h2><p>Loyiha haqida qaror qilishdan oldin savollaringiz bo‘lishi tabiiy.</p></div><div className="faq-list reveal">{faqs.map((item, index) => <details className="faq-item" key={item.q} open={index === 0}><summary><span className="faq-number">0{index + 1}</span><span>{item.q}</span><i aria-hidden="true">+</i></summary><p>{item.a}</p></details>)}</div></div>
     </section>
   );
@@ -563,26 +569,40 @@ export default function App() {
             <i className="network-formula formula-09">lim n→∞</i>
           </div>
           <div className="hero-copy">
-            <div className="hero-kicker"><span className="status-dot" />INDEPENDENT DIGITAL STUDIO / TASHKENT</div>
-            <h1 className="hero-title"><span className="hero-title-line">DIGITAL</span><span className="hero-title-line title-second">BEYOND<span className="title-mark">®</span></span><span className="hero-title-line title-outline">ORDINARY<span className="title-period">.</span></span></h1>
-            <p className="hero-description">Biz strategiya, dizayn va texnologiyani birlashtirib, ko‘rish bilan cheklanmaydigan raqamli tajribalar yaratamiz.</p>
-            <div className="hero-actions"><a className="button button-acid" href="#work">Ishlarni ko‘rish <Arrow /></a><a className="text-link" href="#brief">G‘oyani shakllantirish <span>↘</span></a></div>
+            <div className="hero-kicker"><span className="status-dot" />INDEPENDENT DIGITAL INNOVATION STUDIO / TASHKENT</div>
+            <h1 className="hero-title"><span className="hero-title-line">IDEAS</span><span className="hero-title-line title-second">INTO</span><span className="hero-title-line title-outline">IMPACT<span className="title-period">.</span></span></h1>
+            <p className="hero-description">TALQERIN real muammolarni tadqiqot, dizayn va muhandislik orqali ishlaydigan raqamli mahsulotlar, prototiplar va platformalarga aylantiradi.</p>
+            <div className="hero-actions"><a className="button button-acid" href="#work">Yechimlarni ko‘rish <Arrow /></a><a className="text-link" href="#brief">Loyiha briefi <span>↘</span></a></div>
           </div>
           <div className="hero-art"><div className="art-label label-top">FIG. 001 / INTERACTIVE MATTER</div><SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary><div className="art-label label-bottom"><span>ROTATE / EXPLORE</span><span>WEBGPU / TSL STUDY</span></div><div className="art-cross cross-one">+</div><div className="art-cross cross-two">+</div></div>
-          <div className="hero-foot"><span>IDEAS INTO EXPERIENCES</span><span>TASHKENT / WORKING WORLDWIDE</span><a href="#studio">SCROLL TO EXPLORE ↓</a></div>
+          <div className="hero-foot"><span>FROM PROBLEM TO PRODUCT</span><span>TASHKENT / GLOBAL OUTLOOK</span><a href="#studio">SCROLL TO EXPLORE ↓</a></div>
         </section>
 
-        <div className="ticker" aria-label="TALQERIN digital studio values"><div className="ticker-track"><span>DESIGN WITH INTENT <i>✳</i> BUILD WITH FEELING <i>✳</i> MOVE THE FUTURE <i>✳</i></span><span>DESIGN WITH INTENT <i>✳</i> BUILD WITH FEELING <i>✳</i> MOVE THE FUTURE <i>✳</i></span></div></div>
+        <div className="ticker" aria-label="TALQERIN digital innovation principles"><div className="ticker-track"><span>UNDERSTAND THE PROBLEM <i>✳</i> PROVE THE IDEA <i>✳</i> BUILD WHAT MATTERS <i>✳</i></span><span>UNDERSTAND THE PROBLEM <i>✳</i> PROVE THE IDEA <i>✳</i> BUILD WHAT MATTERS <i>✳</i></span></div></div>
 
         <section className="intro section-wrap" id="studio">
-          <SectionHeading index="01" title="The approach" note="LESS NOISE. MORE MEANING." />
-          <div className="intro-grid"><h2 className="intro-title reveal">Not just a website.<br /><em>A world to enter.</em></h2><div className="intro-copy reveal"><p>Biz interfeysni ekran ichidagi dizayn deb emas, foydalanuvchi bilan mahsulot o‘rtasidagi jonli aloqa deb ko‘ramiz. Har bir harakat, har bir piksel va har bir o‘tish — bitta g‘oyaga xizmat qiladi.</p><a className="under-link" href="#process">Yondashuvni ko‘rish <Arrow /></a></div></div>
-          <div className="principle-grid reveal"><div><span>01</span><strong>Clarity first</strong><p>Avval maqsad. Keyin effekt.</p></div><div><span>02</span><strong>Systems over screens</strong><p>Bir sahifa emas, izchil tajriba.</p></div><div><span>03</span><strong>Performance matters</strong><p>Har qurilmada qulay ishlash.</p></div></div>
+          <SectionHeading index="01" title="Our mission" note="REAL PROBLEMS. USEFUL TECHNOLOGY." />
+          <div className="intro-grid"><h2 className="intro-title reveal">Real muammolar.<br /><em>Ishlaydigan yechimlar.</em></h2><div className="intro-copy reveal"><p>TALQERIN — mustaqil raqamli innovatsiya studiyasi. Biz avval muammoni va undan foydalanadigan insonlarni tushunamiz; keyin yechimni prototipda sinab, foydasi tasdiqlangan qismini mahsulotga aylantiramiz.</p><a className="under-link" href="#strategy">TALQERIN modelini ko‘rish <Arrow /></a></div></div>
+          <div className="principle-grid reveal"><div><span>01</span><strong>Problem before pixels</strong><p>Avval foydalanuvchi muammosi, keyin interfeys.</p></div><div><span>02</span><strong>Evidence over claims</strong><p>Har bir da’vo tekshiriladigan natijaga tayanadi.</p></div><div><span>03</span><strong>Useful by design</strong><p>Tezlik, qulaylik va foydalanish qiymati birga.</p></div></div>
+        </section>
+
+        <section className="strategy-section section-wrap" id="strategy" aria-labelledby="strategy-title">
+          <div className="section-heading reveal"><span className="eyebrow">02 / THE TALQERIN MODEL</span><span className="section-note">ONE MISSION / THREE ENGINES</span></div>
+          <div className="strategy-heading reveal"><div><span className="eyebrow eyebrow-acid">STUDIO × LAB × PRODUCTS</span><h2 id="strategy-title">One mission.<br /><em>Three engines.</em></h2></div><p>Uch yo‘nalish alohida-alohida loyiha emas. Studio muammoni yechadi, Lab yangi usullarni tekshiradi, Products esa takroriy qiymat yaratadigan vositalarni rivojlantiradi.</p></div>
+          <div className="strategy-pillar-grid">
+            {strategyPillars.map((pillar) => <article className="strategy-pillar reveal" key={pillar.number}>
+              <div className="strategy-pillar-top"><span>{pillar.number} / {pillar.name}</span><i aria-hidden="true">↗</i></div>
+              <h3>{pillar.title}</h3><p>{pillar.copy}</p>
+              <ul>{pillar.outputs.map((output) => <li key={output}>{output}</li>)}</ul>
+            </article>)}
+          </div>
+          <div className="strategy-audience reveal"><span>WHO WE BUILD WITH</span><p>Ta’lim va yoshlar ekotizimi <i>·</i> kichik biznes va startaplar <i>·</i> jamoat xizmatlari va tashkilotlar</p></div>
+          <div className="strategy-focus reveal"><span className="eyebrow">CURRENT FOCUS / PILOT-LED</span><p>Avval aniq muammo va kichik pilot. Keyin foydalanuvchi sinovi, tasdiqlangan natija va shundan so‘ng kengaytirish.</p></div>
         </section>
 
         <section className="services section-wrap" id="services">
-          <SectionHeading index="02" title="What we do" note="THOUGHTFUL BY DESIGN" />
-          <div className="services-intro reveal"><h2>Strategy meets<br /><em>imagination.</em></h2><p>Yagona maqsad uchun to‘rtta yo‘nalish, bitta izchil jarayon.</p></div>
+          <SectionHeading index="03" title="What we build" note="CAPABILITIES / NOT EMPTY PROMISES" />
+          <div className="services-intro reveal"><h2>Strategy meets<br /><em>engineering.</em></h2><p>Har bir xizmat discovery’dan prototip va sifat tekshiruvigacha aniq ko‘lam bilan bajariladi.</p></div>
           <div className="service-list">{services.map((item) => <details className="service-row reveal" key={item.number}><summary><span className="service-number">{item.number}</span><span className="service-main"><strong>{item.title}</strong><small>{item.copy}</small></span><span className="service-tag">{item.tag}</span><span className="service-arrow">+</span></summary><div className="service-detail"><span className="eyebrow">POSSIBLE BUILDING BLOCKS</span><div>{item.includes.map((part) => <span key={part}>{part}</span>)}</div></div></details>)}</div>
         </section>
 
@@ -592,12 +612,12 @@ export default function App() {
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
-        <section className="manifesto section-wrap"><div className="manifesto-top reveal"><span className="eyebrow">09 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT MATTER.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Good design gets attention.<br /><em>Great experiences earn</em><br />a place in memory.</p></div><div className="manifesto-bottom"><span>IDEAS INTO EXPERIENCES</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
+        <section className="manifesto section-wrap"><div className="manifesto-top reveal"><span className="eyebrow">10 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
 
         <Faq />
 
         <section className="contact section-wrap" id="contact">
-          <SectionHeading index="10" title="Start a conversation" note="HAVE A GOOD IDEA?" />
+          <SectionHeading index="11" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
           <div className="contact-grid">
             <div className="contact-copy reveal"><span className="eyebrow eyebrow-acid">YOUR NEXT MOVE STARTS HERE</span><h2>Let's make<br /><em>something</em><br />matter.</h2><p>Brief tayyormi yoki hali g‘oya shakllanmadimi — suhbatni boshlash uchun aynan to‘g‘ri joydasiz.</p><a href="#top" className="under-link">Yuqoriga qaytish ↑</a></div>
             <form className="contact-form reveal" onSubmit={handleSubmit}>
@@ -612,7 +632,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">TALQERIN</a><span>ADAPTIVE DIGITAL PLATFORM</span><div><a href="#work">WORK</a><a href="#projects">TALQERIN LAB</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — BUILT TO MOVE.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href="#top">TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href="#strategy">MODEL</a><a href="#work">WORK</a><a href="#projects">TALQERIN LAB</a><a href="#brief">BRIEF</a><a href="#faq">FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>

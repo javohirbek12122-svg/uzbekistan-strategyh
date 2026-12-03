@@ -45,20 +45,20 @@ export default function ProjectLibrary() {
   return (
     <section className="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
       <div className="section-heading">
-        <span className="eyebrow">04 / TALQERIN LAB · PROJECT INDEX</span>
+        <span className="eyebrow">05 / TALQERIN LAB · PRACTICE INDEX</span>
         <span className="section-note">PRACTICE · BUILD · LEARN</span>
       </div>
       <div className="projects-intro">
         <div>
           <span className="eyebrow eyebrow-acid">TALQERIN LAB / 50 PROJECTS</span>
-          <h2 id="projects-title">50 projects. One platform.<br /><em>Real-world references.</em></h2>
+          <h2 id="projects-title">50 loyiha yo‘nalishi.<br /><em>Real amaliyot.</em></h2>
         </div>
         <p>
-          Yoshlar-Ishi manbasidagi 50 ta original amaliy va startap loyihasi saqlangan. Har biriga shu vazifaga mos,
-          alohida va real platforma biriktirilgan. Saytni o‘rganing, keyin o‘z mustaqil
-          yechimingizni yarating.
+          Yoshlar-Ishi manbasidagi 50 ta amaliy va startap yo‘nalishi TALQERIN LAB’da mustaqil mashq katalogi sifatida jamlangan.
+          Har bir topshiriq muammoni o‘rganish, yechimni rejalash va o‘z prototipingizni yaratish uchun boshlang‘ich nuqta.
         </p>
       </div>
+      <div className="projects-trust-note"><strong>REFERENCE, NOT AFFILIATION</strong><span>Tashqi saytlar o‘rganish uchun berilgan misollar. Ular bilan rasmiy hamkorlik, homiylik yoki tasdiq mavjudligini anglatmaydi.</span></div>
 
       <div className="projects-toolbar">
         <label className="projects-search">
