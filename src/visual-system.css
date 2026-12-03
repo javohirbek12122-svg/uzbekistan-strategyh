@@ -302,7 +302,7 @@ body, button, input, textarea, select {
 
 :root body .hero-title {
   max-width: 100%;
-  font-size: clamp(56px, 7.65vw, 122px);
+  font-size: clamp(56px, 7.1vw, 110px);
   line-height: .865;
   letter-spacing: -.09em;
   font-weight: 600;
