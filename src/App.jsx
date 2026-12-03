@@ -3,8 +3,11 @@ import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 
 import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
 import PilotWorkspace from "./PilotWorkspace.jsx";
 import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
-import { ArticlesPage, LibraryPage, MediaPage } from "./IndependentSpaces.jsx";
-import ProofLabPage from "./ProofLabPage.jsx";
+const MediaPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.MediaPage })));
+const ArticlesPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.ArticlesPage })));
+const LibraryPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.LibraryPage })));
+const ProofLabPage = lazy(() => import("./ProofLabPage.jsx"));
+
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
@@ -446,6 +449,40 @@ function readIndependentRoute() {
   return ["media", "articles", "library", "prooflab"].includes(route) ? route : null;
 }
 
+const HOME_META = {
+  title: "TALQERIN — Mustaqil raqamli innovatsiya studiyasi",
+  description: "TALQERIN — real muammolarni tadqiqot, prototiplash va muhandislik orqali foydali raqamli yechimlarga aylantiradigan mustaqil innovatsiya studiyasi."
+};
+
+const INDEPENDENT_META = {
+  media: {
+    title: "TALQERIN Media — Video, audio va vizual manbalar",
+    description: "TALQERIN Media: video, podkast va interaktiv vizual manbalarning mustaqil katalogi."
+  },
+  articles: {
+    title: "TALQERIN Maqolalar — Mustaqil tahliliy qaydlar",
+    description: "TALQERIN’ning fan, ta’lim, texnologiya va innovatsiya bo‘yicha o‘zbekcha tahliliy qaydlari."
+  },
+  library: {
+    title: "TALQERIN Kutubxona — Ochiq bilim manbalari",
+    description: "Frontend, backend, AI, data, dizayn, xavfsizlik va fan bo‘yicha saralangan o‘quv manbalari."
+  },
+  prooflab: {
+    title: "TALQERIN ProofLab — Tajriba va dalil laboratoriyasi",
+    description: "Gipoteza, o‘lchov va statistik tahlilni brauzerda bajarish uchun TALQERIN tadqiqot prototipi."
+  }
+};
+
+function RouteLoading({ label }) {
+  return (
+    <main id="main-content" className="route-loading section-wrap" tabIndex="-1" aria-live="polite">
+      <span className="eyebrow">TALQERIN / LOADING</span>
+      <h1>{label} yuklanmoqda.</h1>
+      <p>Bo‘lim resurslari tayyorlanmoqda...</p>
+    </main>
+  );
+}
+
 export default function App() {
   const rootRef = useRef(null);
   const [uzbekistanFactOpen, setUzbekistanFactOpen] = useState(false);
@@ -480,6 +517,36 @@ export default function App() {
       });
     });
   }, [projectRoute, workbenchRoute, independentRoute]);
+
+  useEffect(() => {
+    const meta = independentRoute
+      ? INDEPENDENT_META[independentRoute]
+      : !projectRoute && !workbenchRoute
+        ? HOME_META
+        : null;
+    if (!meta) return undefined;
+
+    const previousTitle = document.title;
+    const descriptionTag = document.querySelector('meta[name="description"]');
+    const previousDescription = descriptionTag?.content;
+    const openGraphDescription = document.querySelector('meta[property="og:description"]');
+    const previousOpenGraphDescription = openGraphDescription?.content;
+
+    document.title = meta.title;
+    if (descriptionTag) descriptionTag.content = meta.description;
+    if (openGraphDescription) openGraphDescription.content = meta.description;
+
+    const frame = independentRoute
+      ? window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }))
+      : 0;
+
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      document.title = previousTitle;
+      if (descriptionTag && previousDescription !== undefined) descriptionTag.content = previousDescription;
+      if (openGraphDescription && previousOpenGraphDescription !== undefined) openGraphDescription.content = previousOpenGraphDescription;
+    };
+  }, [independentRoute, projectRoute, workbenchRoute]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -625,13 +692,21 @@ export default function App() {
           <ProjectPage id={projectRoute} />
         </main>
       ) : independentRoute === "media" ? (
-        <MediaPage />
+        <Suspense fallback={<RouteLoading label="Media katalogi" />}>
+          <MediaPage />
+        </Suspense>
       ) : independentRoute === "articles" ? (
-        <ArticlesPage />
+        <Suspense fallback={<RouteLoading label="Maqolalar" />}>
+          <ArticlesPage />
+        </Suspense>
       ) : independentRoute === "library" ? (
-        <LibraryPage />
+        <Suspense fallback={<RouteLoading label="Kutubxona" />}>
+          <LibraryPage />
+        </Suspense>
       ) : independentRoute === "prooflab" ? (
-        <ProofLabPage />
+        <Suspense fallback={<RouteLoading label="ProofLab" />}>
+          <ProofLabPage />
+        </Suspense>
       ) : (
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
