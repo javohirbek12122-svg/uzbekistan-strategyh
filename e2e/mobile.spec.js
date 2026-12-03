@@ -129,3 +129,23 @@ test("all three editorial spaces fit the mobile viewport and remain separately n
   await expect(page.locator('[data-space="media"]')).toBeVisible();
   await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "false");
 });
+
+
+test("ProofLab remains usable on a narrow mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#prooflab");
+  await expect(page.locator('[data-space="prooflab"]')).toBeVisible();
+  await page.getByRole("button", { name: /Namunaviy tajribani yuklash/ }).click();
+  await page.getByRole("button", { name: /Tajriba natijasini hisoblash/ }).click();
+  await expect(page.locator("#prooflab-results")).toBeVisible();
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+
+  await page.locator(".menu-toggle").click();
+  await page.locator('.main-nav a[href="#media"]').click();
+  await expect(page).toHaveURL(/#media$/);
+});
