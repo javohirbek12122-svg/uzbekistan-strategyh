@@ -16,6 +16,195 @@ import {
   vec2
 } from "three/tsl";
 
+
+function createEarthTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const context = canvas.getContext("2d", { alpha: false });
+  if (!context) throw new Error("Earth texture canvas is unavailable.");
+
+  const width = canvas.width;
+  const height = canvas.height;
+  const project = (longitude, latitude) => [
+    ((longitude + 180) / 360) * width,
+    ((90 - latitude) / 180) * height
+  ];
+
+  const ocean = context.createLinearGradient(0, 0, 0, height);
+  ocean.addColorStop(0, "#0b3040");
+  ocean.addColorStop(0.48, "#146078");
+  ocean.addColorStop(1, "#092d3c");
+  context.fillStyle = ocean;
+  context.fillRect(0, 0, width, height);
+
+  const landmasses = [
+    { color: "#789d72", points: [[-168,69],[-151,72],[-137, sixty = 60],[-128,52],[-124,42],[-117,32],[-108,28],[-105,22],[-98,19],[-91,18],[-86,22],[-82,25],[-80,31],[-75,36],[-68,45],[-59,49],[-62,55],[-77,59],[-91,63],[-105,69],[-124,73],[-145,72]] },
+    { color: "#779b70", points: [[-81,12],[-74,9],[-69,3],[-62,-4],[-59,-13],[-53,-20],[-50,-29],[-54,-39],[-62,-51],[-69,-55],[-75,-44],[-78,-29],[-80,-15]] },
+    { color: "#91aa7c", points: [[-53,82],[-42,78],[-38,70],[-43,61],[-52,59],[-60,65],[-58,73]] },
+    { color: "#86a878", points: [[-10,36],[-9,44],[-5,50],[2,55],[8,58],[16,56],[24,60],[31,70],[43,72],[54,68],[64,70],[76,67],[88,72],[103,71],[117,67],[132,61],[148,59],[163,62],[176,57],[170,48],[158,45],[148,40],[140,35],[130,31],[122,23],[118,17],[110,11],[105,5],[99,7],[94,14],[88,20],[80,23],[74,19],[68,25],[60,27],[53,32],[45,35],[38,40],[30,39],[24,34],[17,37],[10,36],[4,42],[-2,43]] },
+    { color: "#789a6e", points: [[-18,35],[-6,37],[9,36],[21,33],[32,30],[39,18],[48,11],[43,1],[40,-10],[34,-20],[28,-30],[18,-35],[11,-34],[5,-27],[-1,-17],[-7,-6],[-13,6],[-17,19]] },
+    { color: "#91aa7a", points: [[35,31],[45,30],[57,23],[55,15],[48,12],[41,15],[36,21]] },
+    { color: "#87a777", points: [[68,25],[78,29],[88,26],[91,19],[86,8],[80,6],[75,11],[71,18]] },
+    { color: "#77966d", points: [[96,21],[104,21],[110,15],[117,8],[121,1],[116,-5],[108,-4],[103,3],[98,9]] },
+    { color: "#789c72", points: [[128,31],[136,35],[142,40],[145,44],[140,42],[135,37]] },
+    { color: "#86a778", points: [[112,-11],[123,-10],[135,-12],[145,-17],[153,-26],[151,-37],[143,-39],[132,-36],[121,-32],[114,-22]] },
+    { color: "#7d9d73", points: [[-8,59],[-5,55],[-3,50],[1,51],[0,56]] },
+    { color: "#78996f", points: [[-180,-72],[-150,-75],[-120,-73],[-90,-75],[-60,-72],[-30,-74],[0,-72],[30,-75],[60,-73],[90,-75],[120,-72],[150,-75],[180,-72],[180,-90],[-180,-90]] }
+  ];
+
+  for (const land of landmasses) {
+    context.beginPath();
+    land.points.forEach(([longitude, latitude], index) => {
+      const [x, y] = project(longitude, latitude);
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.closePath();
+    const landGradient = context.createLinearGradient(0, 120, 0, 900);
+    landGradient.addColorStop(0, "#a7bd83");
+    landGradient.addColorStop(0.45, land.color);
+    landGradient.addColorStop(1, "#536f58");
+    context.fillStyle = landGradient;
+    context.fill();
+    context.strokeStyle = "rgba(205, 226, 176, 0.55)";
+    context.lineWidth = 2;
+    context.stroke();
+  }
+
+  context.save();
+  context.globalAlpha = 0.22;
+  context.strokeStyle = "#a9d9dc";
+  context.lineWidth = 1.2;
+  for (let latitude = -75; latitude <= 75; latitude += 15) {
+    const [, y] = project(0, latitude);
+    context.beginPath();
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+    context.stroke();
+  }
+  for (let longitude = -180; longitude <= 180; longitude += 20) {
+    const [x] = project(longitude, 0);
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
+    context.stroke();
+  }
+  context.restore();
+
+  const clouds = [
+    [0.22,0.23,0.13,0.025], [0.42,0.57,0.16,0.018],
+    [0.68,0.32,0.18,0.022], [0.83,0.71,0.12,0.018]
+  ];
+  context.save();
+  context.globalCompositeOperation = "screen";
+  clouds.forEach(([x, y, rx, ry]) => {
+    const gradient = context.createRadialGradient(x * width, y * height, 0, x * width, y * height, rx * width);
+    gradient.addColorStop(0, "rgba(220,245,240,0.13)");
+    gradient.addColorStop(1, "rgba(220,245,240,0)");
+    context.fillStyle = gradient;
+    context.fillRect((x - rx) * width, (y - rx) * height, rx * 2 * width, rx * 2 * height);
+  });
+  context.restore();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function createEarthGraticule(radius) {
+  const group = new THREE.Group();
+  const material = new THREE.LineBasicMaterial({
+    color: 0xb9e8eb,
+    transparent: true,
+    opacity: 0.19,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const segments = 160;
+
+  for (let latitude = -75; latitude <= 75; latitude += 15) {
+    const angle = THREE.MathUtils.degToRad(latitude);
+    const points = [];
+    for (let index = 0; index < segments; index += 1) {
+      const longitude = (index / segments) * Math.PI * 2;
+      points.push(new THREE.Vector3(
+        -radius * Math.cos(angle) * Math.sin(longitude),
+        radius * Math.sin(angle),
+        radius * Math.cos(angle) * Math.cos(longitude)
+      ));
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    group.add(new THREE.LineLoop(geometry, material));
+  }
+
+  for (let longitude = -180; longitude < 180; longitude += 20) {
+    const angle = THREE.MathUtils.degToRad(longitude);
+    const points = [];
+    for (let index = 0; index <= 80; index += 1) {
+      const latitude = -Math.PI / 2 + (index / 80) * Math.PI;
+      points.push(new THREE.Vector3(
+        -radius * Math.cos(latitude) * Math.sin(angle),
+        radius * Math.sin(latitude),
+        radius * Math.cos(latitude) * Math.cos(angle)
+      ));
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    group.add(new THREE.Line(geometry, material));
+  }
+
+  return group;
+}
+
+function createEarthMarkers() {
+  const group = new THREE.Group();
+  const locations = [
+    { lat: 41.31, lon: 69.28, primary: true },
+    { lat: 51.51, lon: -0.12 },
+    { lat: 40.71, lon: -74.01 },
+    { lat: 35.68, lon: 139.69 },
+    { lat: -33.87, lon: 151.21 }
+  ];
+  const dotMaterial = new THREE.MeshBasicMaterial({ color: 0xd9ff83 });
+  const primaryMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const haloMaterial = new THREE.MeshBasicMaterial({
+    color: 0xcaff6b,
+    transparent: true,
+    opacity: 0.7,
+    blending: THREE.AdditiveBlending
+  });
+
+  locations.forEach((location) => {
+    const latitude = THREE.MathUtils.degToRad(location.lat);
+    const longitude = THREE.MathUtils.degToRad(location.lon);
+    const normal = new THREE.Vector3(
+      -Math.cos(latitude) * Math.sin(longitude),
+      Math.sin(latitude),
+      Math.cos(latitude) * Math.cos(longitude)
+    ).normalize();
+
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(location.primary ? 0.025 : 0.016, 12, 12),
+      location.primary ? primaryMaterial : dotMaterial
+    );
+    dot.position.copy(normal.clone().multiplyScalar(1.145));
+    group.add(dot);
+
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(location.primary ? 0.052 : 0.034, 0.0025, 5, 32),
+      haloMaterial
+    );
+    halo.position.copy(normal.clone().multiplyScalar(1.15));
+    halo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+    group.add(halo);
+  });
+
+  return group;
+}
+
 function createNodeMaterial(pointerUniform) {
   const timeUniform = uniform(0);
   const uvNode = uv();
@@ -60,10 +249,10 @@ function createNodeMaterial(pointerUniform) {
   );
   const pointerGlow = float(1.0).sub(pointerDistance.mul(4.8)).clamp(0.0, 1.0).pow(2.0);
 
-  const deep = color(0x061007);
-  const forest = color(0x1a3510);
-  const acid = color(0xcfff4d);
-  const pearl = color(0xe6f0d8);
+  const deep = color(0x062b3c);
+  const forest = color(0x0e6275);
+  const acid = color(0x65d9f5);
+  const pearl = color(0xe6f5f5);
 
   material.colorNode = mix(deep, forest, flow)
     .add(acid.mul(contour.mul(0.34)))
@@ -78,13 +267,14 @@ function createNodeMaterial(pointerUniform) {
   return material;
 }
 
-function createLegacyMaterial(legacy) {
+function createLegacyMaterial(legacy, earthTexture) {
   return new legacy.MeshStandardMaterial({
-    color: 0x8eaa42,
-    emissive: 0x263400,
-    metalness: 0.62,
-    roughness: 0.24,
-    wireframe: false
+    map: earthTexture,
+    color: 0xffffff,
+    metalness: 0.18,
+    roughness: 0.76,
+    emissive: 0x071b25,
+    emissiveIntensity: 0.12
   });
 }
 
@@ -145,27 +335,39 @@ export default function HeroScene() {
 
     const pointerUniform = uniform(new THREE.Vector2(0, 0));
     const shaderMaterial = createNodeMaterial(pointerUniform);
+    shaderMaterial.transparent = true;
+    shaderMaterial.opacity = 0.20;
+    shaderMaterial.side = THREE.BackSide;
+    shaderMaterial.depthWrite = false;
 
+    const earthTexture = createEarthTexture();
+    const earthMaterial = new THREE.MeshStandardMaterial({
+      map: earthTexture,
+      metalness: 0.16,
+      roughness: 0.78,
+      emissive: 0x071c25,
+      emissiveIntensity: 0.16
+    });
     const sphere = new THREE.Mesh(
       new THREE.SphereGeometry(
         1.12,
         graphicsProfile.sphereSegments,
         graphicsProfile.sphereSegments
       ),
-      shaderMaterial
+      earthMaterial
     );
     core.add(sphere);
 
-    const wireSphere = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.18, graphicsProfile.wireframeDetail),
-      new THREE.MeshBasicMaterial({
-        color: 0xd4ff4d,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.10
-      })
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.165, 48, 48),
+      shaderMaterial
     );
+    core.add(atmosphere);
+
+    const wireSphere = createEarthGraticule(1.128);
     core.add(wireSphere);
+    const earthMarkers = createEarthMarkers();
+    core.add(earthMarkers);
 
     const ringSpecs = [
       { radius: 1.47, tube: 0.008, color: 0xd4ff4d, opacity: 0.72, rotation: [0.85, 0.2, 0.25] },
@@ -567,6 +769,8 @@ export default function HeroScene() {
       const rect = host.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
       pointer.y = -((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+      host.style.setProperty("--pointer-x", pointer.x.toFixed(3));
+      host.style.setProperty("--pointer-y", pointer.y.toFixed(3));
       if (reducedMotion && canAnimate()) renderOnce();
     };
 
@@ -636,7 +840,16 @@ export default function HeroScene() {
             stencil: false
           });
           sphere.material.dispose();
-          sphere.material = createLegacyMaterial(legacyThree);
+          sphere.material = createLegacyMaterial(legacyThree, earthTexture);
+          atmosphere.material.dispose();
+          atmosphere.material = new legacyThree.MeshBasicMaterial({
+            color: 0x43c7e8,
+            transparent: true,
+            opacity: 0.10,
+            side: legacyThree.BackSide,
+            blending: legacyThree.AdditiveBlending,
+            depthWrite: false
+          });
           renderer.setPixelRatio(pixelRatio());
           renderer.setSize(host.clientWidth || 640, host.clientHeight || 480, false);
           renderer.outputColorSpace = legacyThree.SRGBColorSpace;
@@ -689,6 +902,7 @@ export default function HeroScene() {
       reducedMotionQuery.removeEventListener?.("change", onMotionPreferenceChange);
 
       posterTexture?.dispose();
+      earthTexture.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose();
         if (object.material) {
@@ -715,6 +929,17 @@ export default function HeroScene() {
       <span className="hero-math-fallback" aria-hidden="true">
         <i>∑</i><i>∫</i><i>∂t</i><i>φ(x,y)</i><i>∇</i><i>πr²</i>
       </span>
+      <div className="hero-equation-field" aria-hidden="true">
+        <span className="equation-node equation-a">φ(n) = n · 137.5°</span>
+        <span className="equation-node equation-b">∇ × F = 0</span>
+        <span className="equation-node equation-c">r = √(x² + y²)</span>
+        <span className="equation-node equation-d">e<sup>iπ</sup> + 1 = 0</span>
+        <span className="equation-node equation-e">O(n log n)</span>
+        <span className="equation-node equation-f">θ(t) = ωt + φ</span>
+        <span className="equation-node equation-g">Σ xᵢ · wᵢ</span>
+        <span className="equation-node equation-h">∂u / ∂t = α∇²u</span>
+        <span className="equation-node equation-i">41.31° N / 69.28° E</span>
+      </div>
     </div>
   );
 }
