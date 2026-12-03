@@ -77,6 +77,7 @@ test("Technology Observatory falls back and releases its WebGL canvas when the c
 
   const canvas = section.locator("canvas.chip-scene-canvas");
   const fallback = section.locator(".chip-scene-fallback");
+  await expect.poll(async () => (await canvas.count()) + (await fallback.count())).toBeGreaterThan(0);
   const hasCanvas = await canvas.count();
 
   if (hasCanvas) {
