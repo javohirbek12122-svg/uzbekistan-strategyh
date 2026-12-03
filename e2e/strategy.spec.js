@@ -19,6 +19,7 @@ test("the home page explains TALQERIN's mission and three-pillar model", async (
   await expect(strategy).toContainText("PILOT-LED");
 
   await expect(page.locator("#services .service-row")).toHaveCount(4);
+  await page.locator("#projects").scrollIntoViewIfNeeded();
   await expect(page.locator("#projects")).toContainText("REFERENCE, NOT AFFILIATION");
   await expect(page.locator("#faq")).toContainText("Yo‘q. Konsept va tadqiqot ishlari alohida belgilangan.");
 });
