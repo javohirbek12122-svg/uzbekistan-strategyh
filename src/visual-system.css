@@ -2695,8 +2695,31 @@ body, button, input, textarea, select {
     width: 100%;
   }
 
+  :root body .wordmark {
+    font-size: 21px;
+  }
+
+  :root body .header-cta-wrap {
+    gap: 5px;
+  }
+
+  :root body .header-cta {
+    min-height: 35px;
+    padding-inline: 8px;
+    font-size: 7px;
+  }
+
   :root body .header-cta-wrap .uz-flag-trigger {
-    display: none;
+    display: inline-flex;
+    width: 30px;
+    height: 24px;
+    padding: 2px;
+  }
+
+  :root body .menu-toggle {
+    width: 38px;
+    height: 38px;
+    padding: 9px;
   }
 
   :root body .workbench-toolbar-actions {
