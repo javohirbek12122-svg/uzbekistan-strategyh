@@ -69,9 +69,9 @@ test("discovery and pilot sprint generates a problem-validation brief", async ({
   await page.getByRole("button", { name: /BRIEF’NI KO‘RISH/ }).click();
 
   const result = page.getByTestId("brief-result");
-  await expect(result).toContainText("Muammo va asosiy taxminlar xaritasi");
-  await expect(result).toContainText("MVP muvaffaqiyat mezonlari");
-  await expect(result).toContainText("Davom etish");
+  await expect(result).toContainText("Muammo, foydalanuvchi va tekshiriladigan taxminlar xaritasi");
+  await expect(result).toContainText("Foydalanuvchi ssenariylari va MVP muvaffaqiyat mezonlari");
+  await expect(result).toContainText("davom etish, o‘zgartirish yoki to‘xtatish");
   await expect(result).toContainText("Talabalar imkoniyat va amaliyot e’lonlarini bir joydan topa olmayapti.");
   await expect(result).toContainText("Texnikum va universitet talabalari");
   await expect(result).toContainText("Foydalanuvchi kerakli imkoniyatni 3 daqiqadan kam vaqtda topsin.");
