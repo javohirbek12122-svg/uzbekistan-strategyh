@@ -58,7 +58,7 @@ test("discovery and pilot sprint generates a problem-validation brief", async ({
 
   await page.getByRole("button", { name: /Muammo va yechim g‘oyasini tekshirish/ }).click();
   await page.getByLabel("MUAMMO / NIMA HAL QILINADI?").fill("Talabalar imkoniyat va amaliyot e’lonlarini bir joydan topa olmayapti.");
-  await page.getByLabel("MAQSADLI FOYDALANUVCHI").fill("Texnikum va universitet talabalari");
+  await page.getByTestId("brief-step").getByLabel("MAQSADLI FOYDALANUVCHI").fill("Texnikum va universitet talabalari");
   await page.getByLabel("MUVAFFAQIYAT MEZONI").fill("Foydalanuvchi kerakli imkoniyatni 3 daqiqadan kam vaqtda topsin.");
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
