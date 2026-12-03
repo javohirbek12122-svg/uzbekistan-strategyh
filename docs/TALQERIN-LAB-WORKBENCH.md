@@ -127,6 +127,21 @@ Rasmiy yo‘riqnomalar:
 
 TALQERIN hosted serveri foydalanuvchining Chrome CDP portiga ulanmaydi. Hosted inspector faqat ruxsat etilgan 50 reference saytdan passiv HTML metadata yig‘adi; chuqur capture va script export lokal REA’da bajariladi.
 
+### Windows Local Companion
+
+Windows 10/11 uchun portativ beta helper: [tools/talqerin-companion](../tools/talqerin-companion/README.md). U o‘z kompyuteringda loopback-only local panel ochadi, alohida Chrome/Edge profilini ishga tushiradi va ruxsatli, tanlangan page’ni REA CLI orqali kuzatadi.
+
+Talablar: Node.js 22.23.4+ (yoki REA qo‘llaydigan 24/26 liniyasi), Chrome/Edge/Brave va rasmiy `rea-agents@7.0.0`. Companion REA’ni o‘zi o‘rnatmaydi. Windows ZIP’ni GitHub Actions’dagi `talqerin-local-companion-windows` artifact’dan oling; extracted folder ichida `Start-TALQERIN-Companion.cmd`ni ishga tushiring.
+
+Companion:
+- faqat `127.0.0.1`ga bind qiladi va bir-run token/Origin/Host tekshiruvlaridan foydalanadi;
+- alohida, yangi browser profile ishlatadi; asosiy Chrome profili va undagi login sessiyalariga ulanmaydi;
+- siz tanlagan target’ni passiv kuzatadi; page’da avtomatik navigatsiya, click yoki JavaScript execution qilmaydi;
+- raw Evidence capture’ni vaqtinchalik saqlab, export’dan keyin o‘chiradi;
+- machine-specific absolute path’larni olib tashlagan REA manifest va SHA-256/byte count bilan qayta tekshirilgan kichik source fayllarni ZIP’ga joylaydi.
+
+Companion’ning local paneli yakunida `REA-EVIDENCE.json` va, export qilinadigan manba bo‘lsa, `REA-SCRIPTS.zip` beradi. Ularni Workbench’dagi mos import tugmalari orqali qo‘lda yuklang. Source fayllarda token, shaxsiy ma’lumot yoki ichki URL bo‘lishi mumkin; upload yoki AI’dan oldin tekshiring. Companion native signed installer emas — hozircha Windows uchun Node asosidagi portable beta.
+
 ### REA Evidence’ni Workbench’ga olib kirish
 
 REA lokal capture va export tayyor bo‘lgach, tegishli loyiha sahifasidagi **Open Workbench → REA Evidence Bridge** panelidan foydalaning.

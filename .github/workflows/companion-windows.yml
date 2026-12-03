@@ -1,0 +1,56 @@
+name: Build Windows Local Companion
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/talqerin-companion/**"
+      - ".github/workflows/companion-windows.yml"
+  pull_request:
+    paths:
+      - "tools/talqerin-companion/**"
+      - ".github/workflows/companion-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-portable:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up supported Node.js runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.5"
+
+      - name: Check companion source syntax
+        shell: pwsh
+        run: |
+          node --check tools/talqerin-companion/server.mjs
+          node --check tools/talqerin-companion/lib.mjs
+          node --check tools/talqerin-companion/public/app.js
+
+      - name: Run companion safety and packaging tests
+        shell: pwsh
+        run: node --test tools/talqerin-companion/test/lib.test.mjs
+
+      - name: Package portable Windows folder
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP "talqerin-local-companion-windows.zip"
+          Compress-Archive -Path "tools/talqerin-companion/*" -DestinationPath $package -Force
+          if (!(Test-Path $package)) { throw "Companion ZIP was not created." }
+          "Package: $package" | Write-Host
+
+      - name: Upload Windows Companion ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: talqerin-local-companion-windows
+          path: ${{ runner.temp }}/talqerin-local-companion-windows.zip
+          if-no-files-found: error
+          retention-days: 30

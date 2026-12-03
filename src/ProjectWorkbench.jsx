@@ -715,6 +715,7 @@ export default function ProjectWorkbench({ id }) {
                 <a href="https://rea.tools/" target="_blank" rel="noopener noreferrer">REA rasmiy sayti ↗</a>
                 <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/browser-observation.md" target="_blank" rel="noopener noreferrer">Browser observation qo‘llanmasi ↗</a>
                 <a href="https://github.com/morluto/rea/blob/main/docs/guides/web/website-script-export.md" target="_blank" rel="noopener noreferrer">Captured script export qo‘llanmasi ↗</a>
+                <a href="https://github.com/javohirbek12122-svg/uzbekistan-strategyh/tree/main/tools/talqerin-companion" target="_blank" rel="noopener noreferrer">Windows Local Companion beta ↗</a>
                 <details className="workbench-rea-quickstart">
                   <summary>Local REA quickstart · 3 qadam</summary>
                   <p>O‘zingiz boshqaradigan Chrome CDP sessiyasida, faqat loopback endpoint’dan foydalaning.</p>
