@@ -29,19 +29,19 @@ Each route has its own page heading, search, filters, data registry, empty state
 
 Fields: id, title, format, summary, series, duration, thumbnail, assetUrl or embedUrl, altText, captions, sourceCredit, tags, publishedAt and status.
 
-The initial public registry is empty. Media may only appear after the asset, source rights, captions/description and publication status have been reviewed.
+V1 contains 100 curated references to original audiovisual and interactive resources (40 video, 25 audio, 35 visual). The public catalogue links to source publishers, channels, archives and interactive tools; it does not download or mirror third-party media files. Before an item is featured as a single video or licensed asset, its exact asset and reuse rights must be checked.
 
 ### Article
 
 Fields: id, slug, title, summary, bodyMarkdown, authorName, topic, tags, coverImage, sourceLinks, readingTime, publishedAt and status.
 
-The initial public registry is empty. Drafts, author notes and unpublished materials must never appear in the public feed. Every published factual claim needs a traceable source; opinion and reporting must be labelled clearly.
+V1 contains 100 short original Uzbek editorial notes. Each note carries the TALQERIN / Tahliliy qayd byline, the original publisher and an external source link. These are concise original summaries/commentaries, not copied articles or full reproductions. Factual claims should be checked against the linked primary source; drafts and future full-length article posts still require a separate editorial review workflow.
 
 ### Library resource
 
 Fields: id, title, publisherOrAuthor, resourceType, category, language, level, description, sourceUrl, accessType, rightsNote, addedAt and status.
 
-The first public collection contains five official documentation/learning links. These are catalogue references to the original publishers, not copies of their books or documentation.
+The public collection contains 100 curated resources across ten categories: Frontend, Backend, AI/ML, Data, 3D/Graphics, Design/UX, Security, Open Source, Science and Mathematics. These are catalogue references to original providers, not copied books, paid course files or documentation. Access and license terms remain those of each provider.
 
 ## Future publishing and data architecture
 
@@ -73,9 +73,9 @@ For the eventual Supabase implementation:
 ## Delivery order
 
 1. Information architecture and public UI — completed in this change.
-2. Library catalogue quality — confirm categories, metadata and source/rights records.
-3. Article editorial workflow — draft, source check, review, scheduled publishing and public article detail pages.
-4. Media workflow — controlled upload/embedding, captions, credits, thumbnails and media detail pages.
+2. Curated public catalogues — 100 entries in each of the three distinct sections; completed in the catalogue expansion change.
+3. Article publishing workflow — full-length article editor, draft/source review, scheduled publishing and public detail pages.
+4. Media publishing workflow — controlled first-party uploads or rights-cleared embeds, captions, credits and media detail pages.
 5. Editorial administration — role-based access, preview, audit trail and publication controls.
 6. Production hardening — RLS, storage policies, file validation, accessibility, backup and restore tests.
 
