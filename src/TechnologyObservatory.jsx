@@ -502,7 +502,7 @@ export default function TechnologyObservatory() {
 
       <div className="chip-observatory-heading">
         <div>
-          <span className="chip-section-index">01 / MICROCHIP JOURNEY</span>
+          <span className="chip-section-index">TALQERIN LAB / 01 · MICROCHIP JOURNEY</span>
           <h2 id="chip-observatory-title">Mikrochip<br /><em>qanday yaratiladi?</em></h2>
         </div>
         <p>Ko‘zga ko‘rinmaydigan milliardlab tranzistorlar qanday qilib kremniy plastinada paydo bo‘lishini uch o‘lchamda ko‘ring. Modelni aylantiring, qatlamlarni ajrating va ishlab chiqarish zanjirini bosqichma-bosqich kuzating.</p>
