@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
-import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
-import PilotWorkspace from "./PilotWorkspace.jsx";
+const ProjectLibrary = lazy(() => import("./ProjectLibrary.jsx"));
+const ProjectPage = lazy(() => import("./ProjectLibrary.jsx").then((module) => ({ default: module.ProjectPage })));
+const PilotWorkspace = lazy(() => import("./PilotWorkspace.jsx"));
 import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
 const MediaPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.MediaPage })));
 const ArticlesPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.ArticlesPage })));
@@ -483,6 +484,58 @@ function RouteLoading({ label }) {
   );
 }
 
+function DeferredSection({ component: Section, anchorId, label, minHeight }) {
+  const hostRef = useRef(null);
+  const [ready, setReady] = useState(() => window.location.hash === `#${anchorId}`);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || ready) return undefined;
+
+    const activateForAnchor = () => {
+      if (window.location.hash === `#${anchorId}`) setReady(true);
+    };
+    window.addEventListener("hashchange", activateForAnchor);
+
+    if (!("IntersectionObserver" in window)) {
+      setReady(true);
+      return () => window.removeEventListener("hashchange", activateForAnchor);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "1100px 0px" });
+    observer.observe(host);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", activateForAnchor);
+    };
+  }, [anchorId, ready]);
+
+  useEffect(() => {
+    if (!ready || window.location.hash !== `#${anchorId}`) return;
+    window.requestAnimationFrame(() => {
+      document.getElementById(anchorId)?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+  }, [anchorId, ready]);
+
+  return (
+    <div ref={hostRef} className="deferred-section" style={!ready ? { minHeight } : undefined}>
+      {ready ? (
+        <Suspense fallback={<div className="deferred-section-loading" role="status">{label} yuklanmoqda…</div>}>
+          <Section />
+        </Suspense>
+      ) : (
+        <div className="deferred-section-placeholder" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const rootRef = useRef(null);
   const [uzbekistanFactOpen, setUzbekistanFactOpen] = useState(false);
@@ -684,7 +737,9 @@ export default function App() {
         </Suspense>
       ) : projectRoute ? (
         <main id="main-content" tabIndex="-1">
-          <ProjectPage id={projectRoute} />
+          <Suspense fallback={<div className="route-loading section-wrap" role="status"><span className="eyebrow">TALQERIN / LOADING</span><h1>Loyiha sahifasi yuklanmoqda.</h1></div>}>
+            <ProjectPage id={projectRoute} />
+          </Suspense>
         </main>
       ) : independentRoute === "media" ? (
         <Suspense fallback={<RouteLoading label="Media katalogi" />}>
@@ -765,8 +820,8 @@ export default function App() {
 
         <Portfolio />
         <EvidenceFramework />
-        <PilotWorkspace />
-        <ProjectLibrary />
+        <DeferredSection component={PilotWorkspace} anchorId="pilot-workspace" label="Pilot ish maydoni" minHeight={880} />
+        <DeferredSection component={ProjectLibrary} anchorId="projects" label="50 loyiha katalogi" minHeight={1080} />
         <Process />
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
