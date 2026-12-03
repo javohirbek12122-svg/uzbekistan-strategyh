@@ -47,7 +47,7 @@ REA ham original saytning yashirin backend kodini avtomatik qaytarib bermaydi. O
 - Starter workspace oddiy HTML, CSS va classic JavaScript’ga asoslangan.
 - Preview iframe `sandbox="allow-scripts"` bilan ishlaydi. U parent sahifa origin’i, cookie va tarmoq so‘rovlariga ruxsat bermaydi; external assetlar ataylab bloklangan.
 - Preview HTML/CSS/classic JavaScript uchun mo‘ljallangan. Vite, ES module importlari, React/TSX bundling bu preview ichida avtomatik kompilyatsiya qilinmaydi. Bunday loyihani ZIP qilib eksport qiling va o‘zingizning development muhitida build qiling.
-- ZIP import faqat sizga tegishli yoki litsenziyasi qayta ishlatishga ruxsat beradigan kod uchun. Import oynasidagi tasdiqni bering. Maxfiy kalitlar, `.env`, yashirin fayllar, `node_modules`, `.git`, `dist`, `build` va path traversal yo‘llari rad etiladi.
+- ZIP import faqat sizga tegishli yoki litsenziyasi qayta ishlatishga ruxsat beradigan kod uchun. Importdan oldin joriy workspace snapshot qilinadi. Import oynasidagi tasdiqni bering. Maxfiy kalitlar, `.env`, yashirin fayllar, `node_modules`, `.git`, `dist`, `build` va path traversal yo‘llari rad etiladi.
 - Hozirgi limitlar: 30 ta fayl, 14 KB/fayl, 280 KB umumiy matn, 2 MB ZIP.
 - Export ZIP sizning workspace fayllaringizni saqlaydi. Reference saytning fayllari yoki aktivlari ZIP’ga qo‘shilmaydi.
 
@@ -59,7 +59,7 @@ Fayllar brauzer localStorage’iga autosave bo‘ladi. Lokal snapshot history al
 ### Cloud
 Email magic-link bilan kirgandan keyin:
 - Cloud Save — user-owned workspace’ni Supabase’ga saqlaydi;
-- Cloud Load — o‘zingizning saqlangan workspace’ingizni yuklaydi;
+- Cloud Load — o‘zingizning saqlangan workspace’ingizni yuklaydi; almashtirishdan oldin lokal snapshot avtomatik olinadi;
 - version history — manual save’larning oldingi revision’larini ko‘rsatadi.
 
 Supabase’da `talqerin_lab_workspaces` va `talqerin_lab_workspace_versions` jadvallari RLS bilan himoyalangan. Foydalanuvchi faqat o‘zining `owner_id` yozuvlarini o‘qiydi, yaratadi va yangilaydi. Jadvallar project ID bo‘yicha workspace’ni ajratadi.
@@ -75,7 +75,7 @@ AI so‘rovi faqat foydalanuvchi “AI bilan kod taklifini yaratish” tugmasini
 
 **Kod Groq AI xizmati tomonidan qayta ishlanadi.** Maxfiy kalit, parol, shaxsiy email/telefon, production database export yoki boshqa maxfiy ma’lumotlarni yubormang. Server ayrim secret/PII ko‘rinishlarini rad etadi, lekin bu to‘liq DLP kafolati emas. Foydalanuvchi o‘z kodini yuborishga haqli ekanini va maxfiy ma’lumot yo‘qligini o‘zi tekshirishi kerak.
 
-AI natijasi — ko‘rib chiqiladigan mustaqil kod taklifi. U avtomatik bajarilmaydi. Diffni ko‘ring, Snapshot oling, Apply qiling, Preview/test bilan tekshiring.
+AI natijasi — ko‘rib chiqiladigan mustaqil kod taklifi. U avtomatik bajarilmaydi. Har bir fayl uchun eski va yangi satrlar diff ko‘rinishida beriladi; yangi yoki o‘zgartirilgan fayllarni alohida tanlab qo‘llash mumkin. Katta fayllarda diff ixchamlanadi va to‘liq kodni editor’da solishtirish kerak. AI taklifini qo‘llashdan oldin joriy workspace avtomatik lokal snapshot qilinadi. Diffni ko‘ring, Snapshot oling, tanlangan fayllarni Apply qiling, Preview/test bilan tekshiring.
 
 ### Server secret sozlash
 
