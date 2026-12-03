@@ -38,7 +38,7 @@ test("shared visual system keeps landing page inside nine desktop, tablet and mo
   }
 });
 
-test("header uses full navigation on wide screens and compact navigation on tablets and phones", async ({ page }) => {
+test("desktop header keeps full navigation without exposing compact toggle", async ({ page }) => {
   await page.goto("/");
   for (const width of [1440, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -46,9 +46,12 @@ test("header uses full navigation on wide screens and compact navigation on tabl
     await expect(page.locator(".menu-toggle")).toBeHidden();
     await expectNoHorizontalOverflow(page, "wide header");
   }
-  for (const width of [1200, 1180, 1024, 900, 768, 390, 320]) {
+});
+
+for (const width of [1200, 1180, 1024, 900, 768, 390, 320]) {
+  test("compact navigation opens, remains contained and closes with Escape at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.reload();
+    await page.goto("/");
     const menu = page.locator(".menu-toggle");
     await expect(page.locator(".site-header")).toBeVisible();
     await expect(menu).toBeVisible();
@@ -57,20 +60,31 @@ test("header uses full navigation on wide screens and compact navigation on tabl
     await expect(menu).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator(".main-nav.is-open")).toBeVisible();
     await expect(page.locator("#main-navigation a").first()).toBeFocused();
-    await expectNoHorizontalOverflow(page, "compact header");
+    await expectNoHorizontalOverflow(page, "compact header " + width);
     await page.keyboard.press("Escape");
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await expect(menu).toBeFocused();
-  }
-  await page.setViewportSize({ width: 768, height: 900 });
-  await page.reload();
-  await page.locator(".menu-toggle").click();
-  await expect(page.locator(".main-nav.is-open")).toBeVisible();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
-  await expect(page.locator(".menu-toggle")).toBeHidden();
-});
+  });
+}
 
+test("open compact navigation closes when the viewport returns to desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/");
+  const menu = page.locator(".menu-toggle");
+  await expect(menu).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".main-nav.is-open")).toBeVisible();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(menu).toBeHidden();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+});
 const routeCases = [
   { hash: "#media", selector: '[data-space="media"]', heading: "#media-title" },
   { hash: "#articles", selector: '[data-space="articles"]', heading: "#articles-title" },
