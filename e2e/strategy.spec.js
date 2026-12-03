@@ -52,6 +52,9 @@ test("discovery and pilot sprint generates a problem-validation brief", async ({
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
   await page.getByRole("button", { name: /Muammo va yechim g‘oyasini tekshirish/ }).click();
+  await page.getByLabel("MUAMMO / NIMA HAL QILINADI?").fill("Talabalar imkoniyat va amaliyot e’lonlarini bir joydan topa olmayapti.");
+  await page.getByLabel("MAQSADLI FOYDALANUVCHI").fill("Texnikum va universitet talabalari");
+  await page.getByLabel("MUVAFFAQIYAT MEZONI").fill("Foydalanuvchi kerakli imkoniyatni 3 daqiqadan kam vaqtda topsin.");
   await page.getByRole("button", { name: /KEYINGI QADAM/ }).click();
 
   await page.locator(".scope-option").filter({ hasText: "Muammo va foydalanuvchi tadqiqoti" }).click();
@@ -64,6 +67,9 @@ test("discovery and pilot sprint generates a problem-validation brief", async ({
   await expect(result).toContainText("Muammo va asosiy taxminlar xaritasi");
   await expect(result).toContainText("MVP muvaffaqiyat mezonlari");
   await expect(result).toContainText("Davom etish");
+  await expect(result).toContainText("Talabalar imkoniyat va amaliyot e’lonlarini bir joydan topa olmayapti.");
+  await expect(result).toContainText("Texnikum va universitet talabalari");
+  await expect(result).toContainText("Foydalanuvchi kerakli imkoniyatni 3 daqiqadan kam vaqtda topsin.");
   await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
   await expect(page.locator('select[name="project"]')).toHaveValue("Discovery / Pilot Sprint");
 });
