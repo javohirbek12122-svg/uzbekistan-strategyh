@@ -1,9 +1,9 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
 
 const ProjectLibrary = lazy(() => import("./ProjectLibrary.jsx"));
 const ProjectPage = lazy(() => import("./ProjectLibrary.jsx").then((module) => ({ default: module.ProjectPage })));
 const PilotWorkspace = lazy(() => import("./PilotWorkspace.jsx"));
-import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
 const MediaPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.MediaPage })));
 const ArticlesPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.ArticlesPage })));
 const LibraryPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.LibraryPage })));
@@ -524,7 +524,7 @@ function DeferredSection({ component: Section, anchorId, label, minHeight }) {
   }, [anchorId, ready]);
 
   return (
-    <div ref={hostRef} className="deferred-section" style={!ready ? { minHeight } : undefined}>
+    <div id={anchorId} ref={hostRef} className="deferred-section" style={!ready ? { minHeight } : undefined}>
       {ready ? (
         <Suspense fallback={<div className="deferred-section-loading" role="status">{label} yuklanmoqda…</div>}>
           <Section />
