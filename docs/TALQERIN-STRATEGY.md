@@ -110,6 +110,7 @@ Decline or narrow work that has no clear user, no accountable owner, unclear acc
 | Studio × Lab × Products | Explain the hybrid model | Identify the relevant pathway |
 | Services | Show concrete capability areas | Understand possible project scope |
 | Selected work | Show concept studies and verified case studies separately | Inspect approach and evidence |
+| Pilot Operations Workspace | Structure discovery, readiness checks, interview prompts and a local pilot charter | Prepare a testable pilot plan |
 | TALQERIN LAB | Provide 50 independent practice briefs and external learning references | Learn, plan and create |
 | Process | Set expectations for delivery and validation | Understand how collaboration works |
 | Playground | Let visitors experience an interactive study | Test the interface directly |
@@ -186,3 +187,8 @@ If there is no clear answer, do not add the feature yet.
 ---
 
 **Strategic north star:** TALQERIN should be recognised not for how many effects or technologies it displays, but for how clearly it turns a real problem into a useful, tested and maintainable digital solution.
+
+
+## 13. Pilot operations workspace
+
+The public site includes a browser-only pilot planning workspace. It organises the problem, target user, evidence, first experiment, success metric, owner and permission gate; provides neutral interview prompts; and exports a Markdown charter. The workspace does not submit or persist the entered content on a server. It is a planning aid, not an authorisation to start a real pilot. The operational method is documented in docs/PILOT-PLAYBOOK.md.
