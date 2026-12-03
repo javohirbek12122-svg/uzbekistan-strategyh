@@ -181,6 +181,7 @@ function Portfolio() {
                   <span><span className="eyebrow">{project.tag}</span><strong>{project.title}</strong><span className="project-type">{project.type}</span></span>
                   <span className="project-year">{project.year}<Arrow diagonal /></span>
                 </span>
+                <span className="project-stage" data-testid="project-stage">CONCEPT STUDY / NOT CLIENT WORK</span>
                 <span className="project-techline">{project.stack.slice(0, 3).join(" · ")}</span>
               </button>
             </article>
@@ -206,12 +207,46 @@ function Portfolio() {
               <span className="eyebrow">TECHNOLOGY / CONCEPT OUTPUT</span>
               <div>{activeProject.stack.map((item) => <span key={item}>{item}</span>)}</div>
               <p>{activeProject.output}</p>
-              <small>Bu TALQERIN LAB konsept tadqiqoti; ko‘rsatilgan texnologiyalar loyiha natijasi haqida mijozlik yoki tijoriy da’vo emas.</small>
+              <div className="project-evidence"><span className="eyebrow">MATURITY STATUS</span><strong>CONCEPT STUDY</strong><p>Bu ish g‘oya va texnologik yondashuvni ko‘rsatadi. U foydalanuvchilar bilan o‘tkazilgan pilot yoki buyurtmachi loyihasi sifatida taqdim etilmaydi.</p></div>
+              <small>Haqiqiy pilot va production case study faqat ruxsat, sinov va tekshiriladigan dalillar mavjud bo‘lganda e’lon qilinadi.</small>
             </div>
             <a className="button button-acid" href="#brief" onClick={() => setActiveProject(null)}>Shunga o‘xshash g‘oya yaratish <Arrow /></a>
           </div>
         )}
       </dialog>
+    </section>
+  );
+}
+
+
+function EvidenceFramework() {
+  const stages = [
+    { number: "01", title: "Concept", label: "G‘OYA", copy: "Muammo, foydalanuvchi va yechim gipotezasi shakllantiriladi. Bu bosqich hali ishlaydigan mahsulot yoki tasdiqlangan natijani anglatmaydi." },
+    { number: "02", title: "Prototype", label: "PROTOTIP", copy: "Asosiy oqim yoki texnik imkoniyat ishchi namuna orqali tekshiriladi. Cheklovlar va sinov natijalari hujjatlashtiriladi." },
+    { number: "03", title: "Pilot", label: "REAL SINOV", copy: "Ruxsat bergan real foydalanuvchi yoki hamkor bilan chegaralangan ko‘lamda sinov o‘tkaziladi; fikr va natijalar mezonlar bilan taqqoslanadi." },
+    { number: "04", title: "Production", label: "ISHLATISH", copy: "Mahsulot belgilangan foydalanuvchilar uchun ishga tushiriladi. Xavfsizlik, egasi, monitoring, qo‘llab-quvvatlash va texnik xizmat ko‘zda tutiladi." }
+  ];
+
+  return (
+    <section className="evidence-section section-wrap" id="evidence" aria-labelledby="evidence-title">
+      <div className="section-heading reveal"><span className="eyebrow">05 / EVIDENCE STANDARD</span><span className="section-note">NO CLAIM WITHOUT PROOF</span></div>
+      <div className="evidence-heading reveal">
+        <div><span className="eyebrow eyebrow-acid">TRANSPARENT PROJECT MATURITY</span><h2 id="evidence-title">From concept<br /><em>to evidence.</em></h2></div>
+        <p>Har bir loyiha qaysi bosqichda ekanini ochiq ko‘rsatamiz. Konsept, prototip, pilot va production bir xil narsa emas — ularni aralashtirmaymiz.</p>
+      </div>
+      <ol className="evidence-grid">
+        {stages.map((stage) => (
+          <li className="evidence-card reveal" key={stage.number}>
+            <div className="evidence-card-top"><span>{stage.number}</span><span>{stage.label}</span></div>
+            <h3>{stage.title}</h3>
+            <p>{stage.copy}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="evidence-current reveal" data-testid="current-evidence-status">
+        <div><span className="eyebrow">CURRENT PUBLIC PORTFOLIO</span><strong>4 concept studies</strong><p>Hozir ochiq portfolioda to‘rtta konsept tadqiqoti bor. Tasdiqlangan hamkorlik piloti bo‘yicha case study hozircha e’lon qilinmagan.</p></div>
+        <a className="button button-acid" href="#brief">Discovery / Pilot Sprint <Arrow /></a>
+      </div>
     </section>
   );
 }
@@ -224,7 +259,7 @@ function Playground() {
   const activeColor = colors[palette].value;
   return (
     <section className="playground section-wrap" id="lab">
-      <SectionHeading index="07" title="Open laboratory" note="INTERACTION / TEST / LEARN" />
+      <SectionHeading index="08" title="Open laboratory" note="INTERACTION / TEST / LEARN" />
       <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, TALQERIN vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
       <div className="playground-grid">
         <div className={"playground-stage is-" + shape} style={{ "--play-color": activeColor, "--play-density": density, "--play-speed": String(11 - density) + "s" }}>
@@ -252,13 +287,14 @@ function BriefBuilder({ onApplyBrief }) {
   const [brief, setBrief] = useState({ service: "Interactive web", outcome: "Yangi raqamli tajriba yaratish", scope: ["UX / strategiya", "Frontend development"], timeframe: "1–2 oy" });
   const [copied, setCopied] = useState(false);
   const steps = ["Yo‘nalish", "Maqsad", "Ko‘lam", "Muddat"];
-  const serviceOptions = ["Interactive web", "Digital identity", "Motion systems", "Creative technology"];
-  const outcomeOptions = ["Yangi raqamli tajriba yaratish", "Mahsulot yoki xizmatni taqdim etish", "Brendni yangilash", "Mavjud platformani takomillashtirish"];
-  const scopeOptions = ["UX / strategiya", "Visual design", "Frontend development", "3D / motion", "CMS / integratsiya"];
+  const serviceOptions = ["Discovery / Pilot Sprint", "Interactive web", "Digital identity", "Motion systems", "Creative technology"];
+  const outcomeOptions = ["Muammo va yechim g‘oyasini tekshirish", "Yangi raqamli tajriba yaratish", "Mahsulot yoki xizmatni taqdim etish", "Brendni yangilash", "Mavjud platformani takomillashtirish"];
+  const scopeOptions = ["UX / strategiya", "Muammo va foydalanuvchi tadqiqoti", "MVP / muvaffaqiyat mezonlari", "Visual design", "Frontend development", "3D / motion", "CMS / integratsiya"];
   const timelineOptions = ["2–4 hafta", "1–2 oy", "3+ oy", "Muddat moslashuvchan"];
 
   const recommendation = useMemo(() => {
     const baseScores = {
+      "Discovery / Pilot Sprint": 26,
       "Interactive web": 34,
       "Digital identity": 22,
       "Motion systems": 40,
@@ -269,13 +305,15 @@ function BriefBuilder({ onApplyBrief }) {
       + (brief.scope.includes("CMS / integratsiya") ? 9 : 0));
     const level = score >= 72 ? "Yuqori murakkablik" : score >= 48 ? "Kengaytirilgan" : "Standart";
     const stackByService = {
+      "Discovery / Pilot Sprint": ["DISCOVERY", "USER RESEARCH", "MVP DEFINITION"],
       "Interactive web": ["REACT", "VITE", "RESPONSIVE UX"],
       "Digital identity": ["FIGMA", "SVG", "DESIGN SYSTEM"],
       "Motion systems": ["GSAP", "THREE.JS", "MOTION DESIGN"],
       "Creative technology": ["THREE.JS", "WEBGPU / WEBGL", "WORKERS"]
     };
     const additions = [];
-    if (brief.scope.includes("UX / strategiya")) additions.push("USER RESEARCH");
+    if (brief.scope.includes("UX / strategiya") || brief.scope.includes("Muammo va foydalanuvchi tadqiqoti")) additions.push("USER RESEARCH");
+    if (brief.scope.includes("MVP / muvaffaqiyat mezonlari")) additions.push("MVP SUCCESS CRITERIA");
     if (brief.scope.includes("Visual design")) additions.push("VISUAL SYSTEM");
     if (brief.scope.includes("Frontend development")) additions.push("FRONTEND");
     if (brief.scope.includes("3D / motion")) additions.push("3D / MOTION");
@@ -284,7 +322,12 @@ function BriefBuilder({ onApplyBrief }) {
       score,
       level,
       stack: [...new Set([...stackByService[brief.service], ...additions])],
-      deliverables: [
+      deliverables: brief.service === "Discovery / Pilot Sprint" ? [
+        "Muammo, foydalanuvchi va tekshiriladigan taxminlar xaritasi",
+        "Foydalanuvchi ssenariylari va MVP muvaffaqiyat mezonlari",
+        "Ishchi yoki kliklanadigan prototip / texnik feasibility sinovi",
+        "Sinov natijasi va davom etish, o‘zgartirish yoki to‘xtatish bo‘yicha xulosa"
+      ] : [
         "Loyiha yo‘nalishi va qisqa texnik tavsif",
         brief.scope.includes("UX / strategiya") ? "UX oqimi va foydalanuvchi ssenariylari" : "Asosiy sahifa va kontent tuzilmasi",
         brief.scope.includes("Frontend development") ? "Responsive frontend prototipi" : "Vizual/prototip konsepsiyasi",
@@ -323,7 +366,7 @@ function BriefBuilder({ onApplyBrief }) {
 
   return (
     <section className="brief-section section-wrap" id="brief">
-      <SectionHeading index="08" title="Project brief" note="FROM IDEA TO CLEAR DIRECTION" />
+      <SectionHeading index="09" title="Project brief" note="FROM IDEA TO CLEAR DIRECTION" />
       <div className="brief-grid">
         <div className="brief-intro reveal"><span className="eyebrow eyebrow-acid">START WITH THE WHY</span><h2>Good ideas<br />need a <em>framework.</em></h2><p>To‘rt kichik qadamda loyiha yo‘nalishini belgilang. Yakunda tayyor brief’ni aloqa formasiga olib o‘tamiz.</p><div className="brief-side-note"><span className="brief-side-symbol">✳</span><span>01 — 04<br />GUIDED PROJECT SETUP</span></div></div>
         <div className="brief-builder reveal">
@@ -351,7 +394,7 @@ function BriefBuilder({ onApplyBrief }) {
 function Process() {
   return (
     <section className="process-section section-wrap" id="process">
-      <SectionHeading index="06" title="How we work" note="VALIDATE BEFORE SCALE" />
+      <SectionHeading index="07" title="How we work" note="VALIDATE BEFORE SCALE" />
       <div className="process-heading reveal"><h2>Clear steps.<br /><em>Better outcomes.</em></h2><p>Yaxshi natija tasodif emas. U izchil qarorlar va doimiy tekshiruvlardan quriladi.</p></div>
       <div className="process-grid">{processSteps.map((item) => <article className="process-card reveal" key={item.no}><div className="process-card-top"><span>{item.no}</span><span>{item.time}</span></div><div className="process-shape" aria-hidden="true"><i /><i /><i /></div><h3>{item.title}</h3><p>{item.copy}</p><span className="process-line" /></article>)}</div>
     </section>
@@ -361,7 +404,7 @@ function Process() {
 function Faq() {
   return (
     <section className="faq-section section-wrap" id="faq">
-      <SectionHeading index="09" title="Questions" note="GOOD QUESTIONS, CLEAR ANSWERS" />
+      <SectionHeading index="11" title="Questions" note="GOOD QUESTIONS, CLEAR ANSWERS" />
       <div className="faq-grid"><div className="faq-heading reveal"><span className="eyebrow eyebrow-acid">THE SHORT VERSION</span><h2>Curiosity<br />is <em>welcome.</em></h2><p>Loyiha haqida qaror qilishdan oldin savollaringiz bo‘lishi tabiiy.</p></div><div className="faq-list reveal">{faqs.map((item, index) => <details className="faq-item" key={item.q} open={index === 0}><summary><span className="faq-number">0{index + 1}</span><span>{item.q}</span><i aria-hidden="true">+</i></summary><p>{item.a}</p></details>)}</div></div>
     </section>
   );
@@ -607,6 +650,7 @@ export default function App() {
         </section>
 
         <Portfolio />
+        <EvidenceFramework />
         <ProjectLibrary />
         <Process />
         <Playground />
@@ -617,13 +661,13 @@ export default function App() {
         <Faq />
 
         <section className="contact section-wrap" id="contact">
-          <SectionHeading index="11" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
+          <SectionHeading index="12" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
           <div className="contact-grid">
             <div className="contact-copy reveal"><span className="eyebrow eyebrow-acid">YOUR NEXT MOVE STARTS HERE</span><h2>Let's make<br /><em>something</em><br />matter.</h2><p>Brief tayyormi yoki hali g‘oya shakllanmadimi — suhbatni boshlash uchun aynan to‘g‘ri joydasiz.</p><a href="#top" className="under-link">Yuqoriga qaytish ↑</a></div>
             <form className="contact-form reveal" onSubmit={handleSubmit}>
               <label className="honeypot" aria-hidden="true">Company<input name="company" value={form.company} onChange={updateForm} tabIndex="-1" autoComplete="off" /></label>
               <div className="form-row"><label>Ismingiz<input name="name" value={form.name} onChange={updateForm} placeholder="Ism familiya" minLength="2" maxLength="90" autoComplete="name" required /></label><label>Email<input name="email" type="email" value={form.email} onChange={updateForm} placeholder="you@example.com" minLength="5" maxLength="180" autoComplete="email" required /></label></div>
-              <label>Loyiha yo‘nalishi<select name="project" value={form.project} onChange={updateForm}><option>Interactive web</option><option>Digital identity</option><option>Motion systems</option><option>Creative technology</option><option>Creative development</option><option>Other</option></select></label>
+              <label>Loyiha yo‘nalishi<select name="project" value={form.project} onChange={updateForm}><option>Interactive web</option><option>Discovery / Pilot Sprint</option><option>Digital identity</option><option>Motion systems</option><option>Creative technology</option><option>Creative development</option><option>Other</option></select></label>
               <label>Qisqacha ma’lumot<textarea name="message" value={form.message} onChange={updateForm} placeholder="Maqsad, auditoriya va muhim talablar..." minLength="10" maxLength="3000" rows="5" required /></label>
               <div className="form-submit"><button className="button button-acid" type="submit" disabled={status.type === "loading"}>{status.type === "loading" ? "Yuborilmoqda..." : "Xabar yuborish"} <Arrow /></button><span className={"form-status " + status.type} role="status" aria-live="polite">{status.text}</span></div>
               <p className="form-privacy">Xabar faqat loyiha bo‘yicha bog‘lanish uchun ishlatiladi. Sayt brauzeringizdan ma’lumotlarni o‘qish yoki yuborish uchun maxsus ruxsat so‘ramaydi.</p>
