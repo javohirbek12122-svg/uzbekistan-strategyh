@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
+import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
@@ -66,7 +67,7 @@ class SceneErrorBoundary extends Component {
   }
 }
 
-function Header() {
+function Header({ onOpenUzbekistanFact }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [["#work", "Ishlar"], ["#projects", "TALQERIN LAB"], ["#services", "Xizmatlar"], ["#lab", "Playground"], ["#contact", "Aloqa"]];
   useEffect(() => {
@@ -81,9 +82,17 @@ function Header() {
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="TALQERIN bosh sahifa">TALQERIN</a>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
-          {links.map(([href, label], index) => <a href={href} onClick={() => setMenuOpen(false)} key={href}>{label}<sup>0{index + 1}</sup></a>)}
+          {links.map(([href, label], index) => (
+            <span className="nav-entry" key={href}>
+              <UzbekistanFlagButton compact onClick={() => { setMenuOpen(false); onOpenUzbekistanFact?.(); }} />
+              <a href={href} onClick={() => setMenuOpen(false)}>{label}<sup>0{index + 1}</sup></a>
+            </span>
+          ))}
         </nav>
-        <a className="header-cta" href="#brief">Brief yaratish <Arrow /></a>
+        <div className="header-cta-wrap">
+          <UzbekistanFlagButton onClick={onOpenUzbekistanFact} />
+          <a className="header-cta" href="#brief">Brief yaratish <Arrow /></a>
+        </div>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
       </header>
       {menuOpen && <button className="nav-scrim" aria-label="Navigatsiya fonini yopish" onClick={() => setMenuOpen(false)} />}
@@ -364,6 +373,7 @@ function readWorkbenchRoute() {
 
 export default function App() {
   const rootRef = useRef(null);
+  const [uzbekistanFactOpen, setUzbekistanFactOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", project: "Interactive web", message: "", company: "" });
   const [status, setStatus] = useState({ type: "idle", text: "" });
   const progressRef = useRef(null);
@@ -527,7 +537,8 @@ export default function App() {
   return (
     <div className="app-shell" ref={rootRef}>
       <div className="reading-progress" ref={progressRef} aria-hidden="true" />
-      <Header />
+      <Header onOpenUzbekistanFact={() => setUzbekistanFactOpen(true)} />
+      {uzbekistanFactOpen && <UzbekistanFactDialog onClose={() => setUzbekistanFactOpen(false)} />}
       {workbenchRoute ? (
         <Suspense fallback={<main id="main-content" className="workbench-loading" tabIndex="-1"><p>TALQERIN LAB / WORKBENCH LOADING…</p></main>}>
           <ProjectWorkbench id={workbenchRoute} key={workbenchRoute} />

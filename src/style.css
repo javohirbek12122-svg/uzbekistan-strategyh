@@ -993,3 +993,401 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .project-card { transition: none; }
   .project-card:hover { transform: none; }
 }
+
+
+/* TALQERIN / Uzbekistan discovery flags */
+.main-nav { gap: clamp(13px, 1.55vw, 24px); }
+.main-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.nav-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.nav-entry a { line-height: 1.25; }
+.header-cta-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.header-cta-wrap .header-cta { margin-left: 0; }
+.uz-flag-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid rgba(160, 199, 189, .18);
+  border-radius: 10px;
+  background: rgba(12, 27, 27, .6);
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color .25s ease, background .25s ease, transform .25s ease;
+}
+.uz-flag-trigger:hover {
+  border-color: rgba(212,255,77,.65);
+  background: rgba(16, 44, 43, .82);
+  transform: translateY(-1px);
+}
+.uz-flag-trigger:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 3px;
+}
+.uz-flag-trigger.is-compact {
+  width: 29px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 5px;
+  border-color: transparent;
+  background: rgba(255,255,255,.025);
+}
+.uz-flag-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.3));
+  transform-origin: left center;
+  animation: uz-flag-wave 3.8s ease-in-out infinite;
+}
+.uz-flag-fabric { transform-origin: left center; }
+.uz-flag-spark {
+  position: absolute;
+  inset: 2px;
+  border-radius: 7px;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 34%, rgba(255,255,255,.0) 42%, rgba(255,255,255,.17) 49%, transparent 57%);
+  transform: translateX(-130%);
+  animation: uz-flag-sheen 5.5s ease-in-out infinite;
+}
+@keyframes uz-flag-wave {
+  0%,100% { transform: perspective(80px) rotateY(0deg) skewY(0deg); }
+  40% { transform: perspective(80px) rotateY(-8deg) skewY(-1deg); }
+  70% { transform: perspective(80px) rotateY(6deg) skewY(.8deg); }
+}
+@keyframes uz-flag-sheen {
+  0%,52% { transform: translateX(-130%); opacity: 0; }
+  64% { opacity: .8; }
+  84%,100% { transform: translateX(130%); opacity: 0; }
+}
+
+/* Random, source-linked O‘zbekiston fact layer */
+.uz-fact-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(2, 8, 12, .78);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: uz-fact-backdrop-in .22s ease both;
+}
+.uz-fact-dialog {
+  position: relative;
+  width: min(590px, 100%);
+  max-height: min(760px, calc(100dvh - 36px));
+  overflow: auto;
+  padding: clamp(22px, 4vw, 42px);
+  color: #e8f0e8;
+  border: 1px solid rgba(139, 198, 204, .22);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 88% 0%, rgba(16, 112, 134, .22), transparent 36%),
+    linear-gradient(145deg, rgba(13, 30, 35, .98), rgba(8, 16, 20, .98));
+  box-shadow: 0 28px 100px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  animation: uz-fact-card-in .35s cubic-bezier(.2,.7,.2,1) both;
+}
+.uz-fact-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.uz-fact-kicker, .uz-fact-category, .uz-fact-source > span, .uz-fact-foot {
+  color: rgba(184, 210, 202, .58);
+  font: 9px var(--mono);
+  letter-spacing: .12em;
+}
+.uz-fact-kicker { display: inline-flex; align-items: center; gap: 9px; }
+.uz-fact-kicker i, .earth-panel-kicker i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c8f27b;
+  box-shadow: 0 0 12px rgba(200,242,123,.72);
+}
+.uz-fact-close {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(181, 214, 213, .22);
+  border-radius: 50%;
+  color: #dbe9e3;
+  background: rgba(255,255,255,.035);
+  font-size: 24px;
+  cursor: pointer;
+}
+.uz-fact-flag-large {
+  position: relative;
+  width: 112px;
+  height: 68px;
+  margin: 28px 0 24px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 238, 231, .2);
+  border-radius: 9px;
+  background: linear-gradient(to bottom, #1eb9e8 0 33.33%, #fff 33.33% 66.66%, #1eb45a 66.66%);
+  box-shadow: 0 10px 34px rgba(16, 128, 149, .2);
+}
+.uz-fact-flag-large::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent 32%, #e3212b 32% 34%, transparent 34% 65%, #e3212b 65% 67%, transparent 67%),
+    linear-gradient(115deg, rgba(255,255,255,.2), transparent 42%, rgba(0,0,0,.13));
+}
+.uz-fact-flag-large span {
+  position: absolute;
+  right: 9px;
+  bottom: 6px;
+  z-index: 1;
+  color: rgba(255,255,255,.84);
+  font: 10px var(--mono);
+  letter-spacing: .16em;
+}
+.uz-fact-flag-shimmer {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.3) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: uz-fact-shimmer 3.4s ease-in-out infinite;
+}
+.uz-fact-category { color: #c8f27b; margin-bottom: 13px; }
+.uz-fact-dialog h2 {
+  max-width: 480px;
+  margin: 0 0 15px;
+  color: #f1f4eb;
+  font-size: clamp(26px, 4.5vw, 39px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.uz-fact-dialog p {
+  color: rgba(222, 232, 224, .78);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.uz-fact-source {
+  display: grid;
+  gap: 8px;
+  margin-top: 23px;
+  padding: 15px 17px;
+  border: 1px solid rgba(153, 197, 197, .13);
+  border-left: 2px solid rgba(200, 242, 123, .76);
+  background: rgba(255,255,255,.025);
+}
+.uz-fact-source a {
+  color: #b8e9df;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.uz-fact-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.uz-fact-internal, .uz-fact-next {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid rgba(170, 211, 195, .2);
+  border-radius: 9px;
+  color: #dfeadf;
+  background: rgba(255,255,255,.035);
+  font: 9px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.uz-fact-next {
+  border-color: rgba(200,242,123,.42);
+  color: #d7f69c;
+}
+.uz-fact-foot {
+  display: block;
+  margin-top: 25px;
+  font-size: 7px;
+  opacity: .55;
+}
+@keyframes uz-fact-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes uz-fact-card-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes uz-fact-shimmer {
+  0%,42% { transform: translateX(-130%); }
+  75%,100% { transform: translateX(130%); }
+}
+
+/* Earth Observatory instrument console */
+.hero-scene { isolation: isolate; }
+.earth-observatory-panel {
+  position: absolute;
+  z-index: 9;
+  left: 13px;
+  bottom: 14px;
+  display: grid;
+  gap: 8px;
+  width: min(294px, calc(100% - 26px));
+  max-height: calc(100% - 82px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid rgba(134, 190, 203, .22);
+  border-radius: 13px;
+  color: #e2f0e8;
+  background: linear-gradient(145deg, rgba(4, 20, 29, .84), rgba(6, 17, 22, .69));
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 16px 45px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.045);
+  font-family: var(--mono);
+}
+.earth-panel-head, .earth-panel-primary, .earth-panel-attribution, .earth-panel-coordinate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.earth-panel-kicker, .earth-panel-live, .earth-panel-label, .earth-panel-coordinate span, .earth-panel-attribution {
+  font: 7px var(--mono);
+  letter-spacing: .12em;
+}
+.earth-panel-kicker { display: inline-flex; align-items: center; gap: 7px; color: rgba(206,228,221,.72); }
+.earth-panel-live { color: #c8f27b; white-space: nowrap; }
+.earth-panel-primary { align-items: stretch; }
+.earth-panel-mode {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid rgba(134,190,203,.18);
+  border-radius: 8px;
+  color: #e5f0e9;
+  background: rgba(255,255,255,.035);
+  text-align: left;
+  cursor: pointer;
+}
+.earth-panel-mode[aria-pressed="true"] {
+  border-color: rgba(200,242,123,.54);
+  background: rgba(66, 105, 75, .23);
+}
+.earth-panel-mode-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: #6eabb2; }
+.earth-panel-mode[aria-pressed="true"] .earth-panel-mode-dot { background: #c8f27b; box-shadow: 0 0 10px rgba(200,242,123,.6); }
+.earth-panel-mode > span:nth-child(2) { display: grid; min-width: 0; gap: 4px; }
+.earth-panel-mode strong { font: 8px var(--mono); letter-spacing: .07em; white-space: nowrap; }
+.earth-panel-mode small { overflow: hidden; color: rgba(195,220,218,.58); font: 6px var(--mono); letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
+.earth-panel-mode b { margin-left: auto; color: #b9e9e3; font: 7px var(--mono); }
+.earth-rotate-toggle {
+  display: grid;
+  min-width: 58px;
+  place-items: center;
+  gap: 2px;
+  padding: 5px 6px;
+  border: 1px solid rgba(134,190,203,.16);
+  border-radius: 8px;
+  color: rgba(219,235,226,.78);
+  background: rgba(255,255,255,.025);
+  font: 6px var(--mono);
+  cursor: pointer;
+}
+.earth-rotate-toggle[aria-pressed="true"] { color: #c8f27b; border-color: rgba(200,242,123,.4); }
+.earth-rotate-toggle span { font-size: 12px; line-height: 1; }
+.earth-panel-group { display: grid; gap: 6px; }
+.earth-panel-label { color: rgba(171,207,204,.48); }
+.earth-layer-chips, .earth-city-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.earth-layer-chips button, .earth-city-list button {
+  min-height: 23px;
+  padding: 0 7px;
+  border: 1px solid rgba(139,187,189,.15);
+  border-radius: 5px;
+  color: rgba(213,231,222,.64);
+  background: rgba(255,255,255,.025);
+  font: 6px var(--mono);
+  letter-spacing: .04em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.earth-layer-chips button[aria-pressed="true"], .earth-city-list button[aria-pressed="true"] {
+  border-color: rgba(200,242,123,.43);
+  color: #dcf6a7;
+  background: rgba(200,242,123,.08);
+}
+.earth-panel-coordinate {
+  padding-top: 8px;
+  border-top: 1px solid rgba(137,190,194,.12);
+}
+.earth-panel-coordinate > span { color: rgba(167,205,199,.64); display: inline-flex; align-items: center; gap: 6px; }
+.earth-panel-coordinate > span i { width: 5px; height: 5px; border-radius: 50%; background: #c8f27b; }
+.earth-panel-coordinate strong { color: #edf3e9; font: 8px var(--mono); white-space: nowrap; }
+.earth-map-link { color: #b9e9e3; font: 6px var(--mono); white-space: nowrap; }
+.earth-panel-attribution { color: rgba(166,200,200,.42); font-size: 6px; }
+.earth-panel-attribution a { color: rgba(184,225,217,.72); white-space: nowrap; }
+.earth-observatory-panel button:focus-visible, .uz-fact-dialog a:focus-visible, .uz-fact-dialog button:focus-visible {
+  outline: 2px solid #c8f27b;
+  outline-offset: 2px;
+}
+.earth-hud-bottom { justify-content: flex-end; }
+.earth-hud-bottom > div:first-child { display: none; }
+@media (max-width: 800px) {
+  .main-nav { gap: 0; }
+  .nav-entry { width: 100%; gap: 12px; }
+  .nav-entry a { flex: 1; }
+  .header-cta-wrap { margin-left: auto; margin-right: 12px; gap: 8px; }
+  .header-cta { margin: 0; }
+  .earth-observatory-panel { width: min(286px, calc(100% - 22px)); left: 11px; bottom: 10px; padding: 10px; gap: 7px; }
+}
+@media (max-width: 560px) {
+  .main-nav .nav-entry { gap: 11px; }
+  .main-nav .nav-entry .uz-flag-trigger { width: 30px; height: 23px; }
+  .header-cta-wrap { gap: 6px; margin-right: 8px; }
+  .header-cta-wrap > .uz-flag-trigger { width: 35px; height: 28px; }
+  .header-cta { padding: 9px 9px; gap: 6px; font-size: 7px; }
+  .earth-observatory-panel {
+    left: 6px;
+    bottom: 6px;
+    width: calc(100% - 12px);
+    max-height: 178px;
+    gap: 5px;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .earth-panel-kicker { font-size: 6px; }
+  .earth-panel-mode { padding: 6px; }
+  .earth-rotate-toggle { min-width: 53px; }
+  .earth-layer-chips button, .earth-city-list button { min-height: 21px; padding-inline: 6px; font-size: 5px; }
+  .earth-panel-attribution { font-size: 5px; }
+  .earth-panel-coordinate strong { font-size: 7px; }
+  .uz-fact-actions { flex-direction: column; align-items: stretch; }
+  .uz-fact-actions > * { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uz-flag-art, .uz-flag-spark, .uz-fact-flag-shimmer, .uz-fact-backdrop, .uz-fact-dialog { animation: none !important; transition: none !important; }
+}
