@@ -73,3 +73,41 @@ test("discovery and pilot sprint generates a problem-validation brief", async ({
   await page.getByRole("button", { name: "Formaga qo‘shish" }).click();
   await expect(page.locator('select[name="project"]')).toHaveValue("Discovery / Pilot Sprint");
 });
+
+
+test("pilot workspace captures a local charter, computes readiness, and exports Markdown", async ({ page }) => {
+  await page.goto("/#pilot-workspace");
+  const workspace = page.getByTestId("pilot-workspace");
+  await expect(workspace).toBeVisible();
+  await expect(workspace.getByTestId("pilot-readiness-count")).toHaveText("0/7");
+  await expect(workspace.getByTestId("pilot-readiness-status")).toContainText("DRAFT");
+
+  await workspace.locator('[name="title"]').fill("Student opportunity discovery");
+  await workspace.locator('[name="problem"]').fill("Students cannot reliably find current internship and learning opportunities in one place.");
+  await workspace.locator('[name="audience"]').fill("Technical college students");
+  await workspace.locator('[name="evidence"]').fill("Six discovery interviews and three observed search attempts show repeated fragmentation.");
+  await workspace.locator('[name="experiment"]').fill("Test a clickable searchable directory with five students completing one real opportunity search.");
+  await workspace.locator('[name="successMetric"]').fill("Task completion time; baseline 8 minutes; target under 3 minutes; moderated test over two weeks.");
+  await workspace.locator('[name="owner"]').fill("Pilot coordinator");
+  await workspace.locator('[name="permissionConfirmed"]').check();
+
+  await expect(workspace.getByTestId("pilot-readiness-count")).toHaveText("7/7");
+  await expect(workspace.getByTestId("pilot-readiness-status")).toContainText("MUHOKAMA UCHUN TAYYOR");
+  await expect(workspace).toContainText("7/7 — ichki muhokamaga tayyorlik xolos");
+
+  const downloadPromise = page.waitForEvent("download");
+  await workspace.getByRole("button", { name: /Markdown rejasini yuklab olish/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("talqerin-pilot-charter.md");
+});
+
+test("pilot workspace explains its local-only boundary and fits mobile width", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#pilot-workspace");
+  await expect(page.locator(".pilot-privacy-note")).toContainText("serverga yoki Supabase’ga yubormaydi");
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
