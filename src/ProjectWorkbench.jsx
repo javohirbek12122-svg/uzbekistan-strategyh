@@ -5,6 +5,7 @@ import { supabase } from "./lib/supabase.js";
 import { importReaScriptExportZip, summarizeReaCapture } from "./reaEvidence.js";
 import { buildProposalDiff } from "./lib/proposalDiff.js";
 import { buildWorkspacePreview } from "./lib/workspacePreview.js";
+import { readZipEntryText } from "./lib/workspaceArchive.js";
 import {
   WORKSPACE_LIMITS,
   containsSensitiveMaterial,
@@ -645,13 +646,17 @@ export default function ProjectWorkbench({ id }) {
       for (const entry of entries) {
         if (entry.name === "TALQERIN-LAB-NOTICE.txt") continue;
         if (!safePath(entry.name)) continue;
-        const uncompressedSize = entry._data?.uncompressedSize;
-        if (typeof uncompressedSize !== "number" || uncompressedSize > MAX_FILE_CHARS) {
-          throw new Error(entry.name + " faylining hajmi aniqlanmadi yoki 14 KB dan katta.");
+        const declaredSize = entry._data?.uncompressedSize;
+        if (Number.isSafeInteger(declaredSize) && declaredSize > MAX_FILE_CHARS) {
+          throw new Error(entry.name + " fayli 14 KB limitidan oshdi.");
         }
-        const content = await entry.async("string");
+        let content;
+        try {
+          content = await readZipEntryText(entry, MAX_FILE_CHARS);
+        } catch (error) {
+          throw new Error(entry.name + ": " + (error?.message || "ZIP faylini xavfsiz o‘qib bo‘lmadi."));
+        }
         const actualBytes = new TextEncoder().encode(content).byteLength;
-        if (actualBytes > MAX_FILE_CHARS) throw new Error(entry.name + " fayli siqishdan keyin 14 KB dan katta.");
         total += actualBytes;
         if (total > MAX_PROJECT_CHARS) throw new Error("ZIP ichidagi matnli fayllar jami 280 KB dan oshdi.");
         const normalizedPath = entry.name.normalize("NFC").toLocaleLowerCase("en-US");
