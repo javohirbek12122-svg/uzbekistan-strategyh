@@ -204,3 +204,6 @@
   .workbench-diff { max-height:310px; }
   .workbench-diff-line { grid-template-columns:22px 22px 13px minmax(0,1fr); gap:3px; padding-inline:5px; }
 }
+
+.workbench-history button { display:grid; gap:4px; }
+.workbench-history button small { color:#71806a; font-size:8px; line-height:1.45; }

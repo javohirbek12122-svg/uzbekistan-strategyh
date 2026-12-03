@@ -63,6 +63,9 @@ test("authorized ZIP import validates files and runs the imported project in the
   });
 
   await expect(page.locator(".workbench-status")).toContainText("2 ta matnli fayl import qilindi");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("talqerin-lab-history-v1:027"))).toContain("ZIP importdan oldingi lokal holat");
+  const importHistory = await page.evaluate(() => JSON.parse(localStorage.getItem("talqerin-lab-history-v1:027") || "[]"));
+  expect(Object.keys(importHistory[0].files)).toHaveLength(4);
   await expect(page.locator(".workbench-file")).toHaveCount(2);
   await page.getByRole("button", { name: "Run Preview" }).click();
   const preview = page.frameLocator('iframe[title="PROJECT 027 isolated preview"]');

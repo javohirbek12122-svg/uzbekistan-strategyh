@@ -193,14 +193,14 @@ export default function ProjectWorkbench({ id }) {
   }, [workspace.files]);
   const previewDoc = useMemo(() => makePreview(workspace.files), [workspace.files]);
   const activeContent = workspace.files[activeFile] ?? "";
-  const proposalReviewFiles = (proposal?.files || []).map((file) => {
+  const proposalReviewFiles = useMemo(() => (proposal?.files || []).map((file) => {
     const exists = Object.prototype.hasOwnProperty.call(workspace.files, file.path);
     return {
       ...file,
       exists,
       diff: buildProposalDiff(exists ? workspace.files[file.path] : "", file.content)
     };
-  });
+  }), [proposal, workspace.files]);
   const activeProposalFile = proposalReviewFiles.find((file) => file.path === proposalFile) || proposalReviewFiles[0] || null;
   const selectedProposalCount = proposalReviewFiles.filter((file) => selectedProposalPaths.includes(file.path)).length;
   useEffect(() => {
@@ -852,8 +852,11 @@ export default function ProjectWorkbench({ id }) {
                 <strong>Local snapshots</strong>
                 {localSnapshots.map((snapshot)=>(
                   <button type="button" key={snapshot.id} onClick={()=>{
-                    if(window.confirm("Local snapshot tiklansinmi?")){setWorkspace((v)=>({...v,files:snapshot.files}));setActiveFile(Object.keys(snapshot.files)[0]||"index.html");}
-                  }}>#{snapshot.id.slice(-6)} · {new Date(snapshot.createdAt).toLocaleString()}</button>
+                    if(window.confirm("Local snapshot tiklansinmi?")){saveSnapshot("Local snapshot tiklashdan oldingi holat");setWorkspace((v)=>({...v,files:snapshot.files}));setActiveFile(Object.keys(snapshot.files)[0]||"index.html");}
+                  }}>
+                    <span>#{snapshot.id.slice(-6)} · {new Date(snapshot.createdAt).toLocaleString()}</span>
+                    <small>{snapshot.note || "Local snapshot"}</small>
+                  </button>
                 ))}
                 {session && workspace.cloudId && (
                   <>
