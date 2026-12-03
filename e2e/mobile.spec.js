@@ -109,11 +109,19 @@ test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usab
 });
 
 
-test("all three editorial spaces fit the mobile viewport and remain separately navigable", async ({ page }) => {
+test("all three 100-item editorial spaces fit the mobile viewport and remain navigable", async ({ page }) => {
+  const expectedCounts = { media: 100, articles: 100, library: 100 };
+  const cardSelectors = {
+    media: ".space-media-card",
+    articles: ".space-article-card",
+    library: ".space-library-card"
+  };
+
   for (const route of ["media", "articles", "library"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#" + route);
     await expect(page.locator('[data-space="' + route + '"]')).toBeVisible();
+    await expect(page.locator(cardSelectors[route])).toHaveCount(expectedCounts[route]);
 
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
