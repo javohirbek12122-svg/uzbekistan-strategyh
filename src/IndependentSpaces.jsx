@@ -108,7 +108,7 @@ function EmptySpace({ title, description, code, onReset }) {
 
 export function MediaPage() {
   useRouteFocus();
-  const [query, setQuery = useState("");
+  const [query, setQuery] = useState("");
   const [format, setFormat] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -209,7 +209,7 @@ export function MediaPage() {
 
 export function ArticlesPage() {
   useRouteFocus();
-  const [query, setQuery = useState("");
+  const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -312,7 +312,7 @@ function LibraryCard({ item }) {
 
 export function LibraryPage() {
   useRouteFocus();
-  const [query, setQuery = useState("");
+  const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
