@@ -21,7 +21,7 @@ export default defineConfig({
     {
       name: "desktop-chromium",
       use: { browserName: "chromium", viewport: { width: 1440, height: 1000 } },
-      testMatch: /(desktop|projects|strategy)\.spec\.js/
+      testMatch: /(desktop|projects|strategy|visual-system)\.spec\.js/
     },
     {
       name: "mobile-chromium",
