@@ -319,7 +319,7 @@ export default function ProjectWorkbench({ id }) {
     const fallbackFile = Object.prototype.hasOwnProperty.call(nextFiles, "index.html")
       ? "index.html"
       : "index.htm";
-    setWorkspace((current) => ({ ...current, files: validation.files }));
+    setWorkspace((current) => ({ ...current, files: nextFiles }));
     if (activeFile === path) setActiveFile(fallbackFile);
   };
 
@@ -547,7 +547,7 @@ export default function ProjectWorkbench({ id }) {
     }
     if (!window.confirm(selectedFiles.length + " ta tanlangan AI fayli qo‘llansinmi? Avvalgi ish holati avtomatik snapshot qilinadi.")) return;
     saveSnapshot("AI taklifini qo‘llashdan oldingi holat");
-    setWorkspace((current) => ({ ...current, files: nextFiles }));
+    setWorkspace((current) => ({ ...current, files: validation.files }));
     setActiveFile(selectedFiles[0].path);
     setProposal(null);
     setSelectedProposalPaths([]);
