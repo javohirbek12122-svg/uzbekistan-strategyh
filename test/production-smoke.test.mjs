@@ -105,7 +105,7 @@ test("offline worker ignores non-GET and cross-origin requests", async () => {
   const worker = await readDist("sw.js");
   assert.match(worker, /request\.method !== "GET"/);
   assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
-  assert.match(worker, /talqerin-static-v\\d+/);
+  assert.match(worker, /talqerin-static-v[0-9]+/);
   assert.ok(worker.includes("talqerin_core.wasm"));
   assert.ok(worker.includes("talqerin-launch-poster.webp"));
 });

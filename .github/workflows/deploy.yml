@@ -98,7 +98,7 @@ jobs:
           const workerResponse = await fetch(new URL("sw.js", base));
           if (!workerResponse.ok) throw new Error(`Service worker returned HTTP ${workerResponse.status}`);
           const worker = await workerResponse.text();
-          if (!/talqerin-static-v\\d+/.test(worker)) throw new Error("Expected a versioned service worker cache was not published");
+          if (!/talqerin-static-v[0-9]+/.test(worker)) throw new Error("Expected a versioned service worker cache was not published");
 
           const wasmResponse = await fetch(new URL("talqerin_core.wasm", base));
           if (!wasmResponse.ok) throw new Error(`Rust/WASM engine returned HTTP ${wasmResponse.status}`);
