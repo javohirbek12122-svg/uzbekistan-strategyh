@@ -16,9 +16,15 @@ const views = [
 function ChipScene({ stageIndex, viewMode }) {
   const hostRef = useRef(null);
   const sceneApiRef = useRef(null);
+  const viewModeRef = useRef(viewMode);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    viewModeRef.current = viewMode;
+  }, [viewMode]);
+
+  useEffect(() => {
+    if (failed) return undefined;
     const host = hostRef.current;
     if (!host) return undefined;
 
@@ -272,6 +278,8 @@ function ChipScene({ stageIndex, viewMode }) {
       grid.position.y = -0.86;
       grid.material.transparent = true;
       grid.material.opacity = 0.24;
+      const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
+      materialPool.push(...gridMaterials);
       scene.add(grid);
 
       crossGroup.visible = false;
@@ -307,12 +315,12 @@ function ChipScene({ stageIndex, viewMode }) {
 
       let drag = null;
       const onPointerDown = (event) => {
-        if (viewMode === "cross") return;
+        if (viewModeRef.current === "cross") return;
         drag = { x: event.clientX, y: event.clientY };
         host.setPointerCapture?.(event.pointerId);
       };
       const onPointerMove = (event) => {
-        if (!drag || viewMode === "cross") return;
+        if (!drag || viewModeRef.current === "cross") return;
         const dx = event.clientX - drag.x;
         const dy = event.clientY - drag.y;
         waferGroup.rotation.y += dx * 0.006;
@@ -341,14 +349,15 @@ function ChipScene({ stageIndex, viewMode }) {
         onPointerDown,
         onPointerMove,
         onPointerUp,
-        host
+        host,
+        viewMode: viewModeRef.current
       };
 
       const animate = () => {
         if (!active) return;
         frameId = window.requestAnimationFrame(animate);
         if (!inView || document.hidden) return;
-        if (!reducedMotion && viewMode !== "cross") {
+        if (!reducedMotion && sceneApiRef.current?.viewMode !== "cross") {
           waferGroup.rotation.y += 0.0008;
           scanLine.position.x = Math.sin(performance.now() * 0.00042) * 1.4;
         }
@@ -384,12 +393,13 @@ function ChipScene({ stageIndex, viewMode }) {
       if (renderer?.domElement?.parentNode === host) host.removeChild(renderer.domElement);
       sceneApiRef.current = null;
     };
-  }, []);
+  }, [failed]);
 
   useEffect(() => {
     const api = sceneApiRef.current;
     if (!api) return;
 
+    api.viewMode = viewMode;
     api.waferGroup.visible = viewMode !== "cross";
     api.crossGroup.visible = viewMode === "cross";
     if (viewMode === "wafer") {
