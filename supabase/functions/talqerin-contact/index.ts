@@ -45,6 +45,35 @@ function clean(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
+async function readRequestBody(request: Request, maxBytes: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      if (total + value.byteLength > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin") || "";
 
@@ -63,14 +92,17 @@ Deno.serve(async (request: Request) => {
   }
 
   const declaredLength = Number(request.headers.get("content-length") || 0);
-  if (declaredLength > 12_000) {
+  if (Number.isFinite(declaredLength) && declaredLength > 12_000) {
+    return json(origin, 413, { error: "So‘rov hajmi ruxsat etilgan chegaradan katta." });
+  }
+
+  const raw = await readRequestBody(request, 12_000);
+  if (raw === null) {
     return json(origin, 413, { error: "So‘rov hajmi ruxsat etilgan chegaradan katta." });
   }
 
   let payload: Record<string, unknown>;
   try {
-    const raw = await request.text();
-    if (raw.length > 12_000) return json(origin, 413, { error: "So‘rov hajmi ruxsat etilgan chegaradan katta." });
     payload = JSON.parse(raw);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return json(origin, 400, { error: "So‘rov formati noto‘g‘ri." });
