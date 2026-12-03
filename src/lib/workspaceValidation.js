@@ -1,0 +1,89 @@
+const ALLOWED_EXTENSIONS = new Set([
+  "html", "htm", "css", "js", "mjs", "cjs", "jsx", "ts", "tsx",
+  "json", "md", "svg", "xml", "txt"
+]);
+
+export const WORKSPACE_LIMITS = Object.freeze({
+  maxFiles: 30,
+  maxFileBytes: 14_000,
+  maxProjectBytes: 280_000
+});
+
+const WINDOWS_RESERVED_NAMES = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
+
+export function isSafeWorkspacePath(path) {
+  if (
+    typeof path !== "string" ||
+    !path ||
+    path.length > 160 ||
+    path.startsWith("/") ||
+    path.includes("\\") ||
+    /[\u0000-\u001f\u007f<>:"|?*]/.test(path)
+  ) return false;
+
+  const parts = path.split("/");
+  if (parts.some((part) =>
+    !part ||
+    part === "." ||
+    part === ".." ||
+    part.startsWith(".") ||
+    part.endsWith(".") ||
+    part.endsWith(" ") ||
+    ["node_modules", ".git", "dist", "build", "coverage", "__proto__", "prototype", "constructor"].includes(part.toLowerCase())
+  )) return false;
+
+  const leaf = parts.at(-1).toLowerCase();
+  const extension = leaf.includes(".") ? leaf.split(".").at(-1) : "";
+  const baseName = leaf.split(".")[0];
+  if (WINDOWS_RESERVED_NAMES.test(baseName)) return false;
+  if (baseName === ".env" || leaf.startsWith(".env.") || leaf.endsWith(".env")) return false;
+  return ALLOWED_EXTENSIONS.has(extension);
+}
+
+export function validateWorkspaceFiles(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, error: "Workspace fayllari obyekt formatida bo‘lishi kerak." };
+  }
+
+  const entries = Object.entries(value);
+  if (!entries.length || entries.length > WORKSPACE_LIMITS.maxFiles) {
+    return { ok: false, error: "Workspace 1–30 ta fayldan iborat bo‘lishi kerak." };
+  }
+
+  const files = {};
+  const normalizedPaths = new Set();
+  let totalBytes = 0;
+  const encoder = new TextEncoder();
+
+  for (const [path, content] of entries) {
+    if (!isSafeWorkspacePath(path)) {
+      return { ok: false, error: "Workspace ichida ruxsat etilmagan fayl yo‘li mavjud: " + path };
+    }
+    if (typeof content !== "string") {
+      return { ok: false, error: path + " faylining mazmuni matn bo‘lishi kerak." };
+    }
+
+    const normalizedPath = path.normalize("NFC").toLocaleLowerCase("en-US");
+    if (normalizedPaths.has(normalizedPath)) {
+      return { ok: false, error: "Bir xil nomli yoki faqat registri bilan farqlanadigan fayllar bo‘lmasligi kerak: " + path };
+    }
+    normalizedPaths.add(normalizedPath);
+
+    const bytes = encoder.encode(content).byteLength;
+    if (bytes > WORKSPACE_LIMITS.maxFileBytes) {
+      return { ok: false, error: path + " fayli 14 KB limitidan oshdi." };
+    }
+    totalBytes += bytes;
+    if (totalBytes > WORKSPACE_LIMITS.maxProjectBytes) {
+      return { ok: false, error: "Workspace fayllarining jami hajmi 280 KB dan oshdi." };
+    }
+    files[path] = content;
+  }
+
+  if (!Object.prototype.hasOwnProperty.call(files, "index.html") &&
+      !Object.prototype.hasOwnProperty.call(files, "index.htm")) {
+    return { ok: false, error: "Workspace ichida index.html yoki index.htm asosiy fayli bo‘lishi kerak." };
+  }
+
+  return { ok: true, files, totalBytes };
+}
