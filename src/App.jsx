@@ -4,6 +4,7 @@ import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
 import PilotWorkspace from "./PilotWorkspace.jsx";
 import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
 import { ArticlesPage, LibraryPage, MediaPage } from "./IndependentSpaces.jsx";
+import ProofLabPage from "./ProofLabPage.jsx";
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
@@ -83,6 +84,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
     { href: "#services", label: "Xizmatlar" },
     { href: "#work", label: "Portfolio" },
     { href: "#projects", label: "50 loyiha" },
+    { href: "#prooflab", label: "ProofLab", route: "prooflab" },
     { href: "#media", label: "Media", route: "media" },
     { href: "#articles", label: "Maqolalar", route: "articles" },
     { href: "#library", label: "Kutubxona", route: "library" },
@@ -441,7 +443,7 @@ function readWorkbenchRoute() {
 
 function readIndependentRoute() {
   const route = window.location.hash.slice(1);
-  return ["media", "articles", "library"].includes(route) ? route : null;
+  return ["media", "articles", "library", "prooflab"].includes(route) ? route : null;
 }
 
 export default function App() {
@@ -628,6 +630,8 @@ export default function App() {
         <ArticlesPage />
       ) : independentRoute === "library" ? (
         <LibraryPage />
+      ) : independentRoute === "prooflab" ? (
+        <ProofLabPage />
       ) : (
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
@@ -717,7 +721,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>
