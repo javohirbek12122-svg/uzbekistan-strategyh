@@ -60,7 +60,7 @@ export default function ProjectLibrary() {
   };
 
   return (
-    <section className="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
+    <section className="projects-section section-wrap" aria-labelledby="projects-title">
       <div className="section-heading">
         <span className="eyebrow">07 / TALQERIN LAB · PRACTICE INDEX</span>
         <span className="section-note">PRACTICE · BUILD · LEARN</span>
