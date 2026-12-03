@@ -82,6 +82,7 @@ class SceneErrorBoundary extends Component {
 
 function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
   const homeBase = import.meta.env.BASE_URL;
   const links = [
     { href: "#strategy", label: "Model" },
@@ -96,9 +97,23 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   ];
   useEffect(() => {
     if (!menuOpen) return undefined;
-    const onKeyDown = (event) => { if (event.key === "Escape") setMenuOpen(false); };
+    const firstLink = document.querySelector("#main-navigation a");
+    firstLink?.focus({ preventScroll: true });
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButtonRef.current?.focus({ preventScroll: true });
+    };
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 1201px)").matches) setMenuOpen(false);
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
   }, [menuOpen]);
   return (
     <>
@@ -119,7 +134,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
           <UzbekistanFlagButton onClick={onOpenUzbekistanFact} />
           <a className="header-cta" href={standalonePage ? `${homeBase}#contact` : "#contact"}>Bog‘lanish <Arrow /></a>
         </div>
-        <button className="menu-toggle" type="button" aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
+        <button ref={menuButtonRef} className="menu-toggle" type="button" aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
       </header>
       {menuOpen && <button className="nav-scrim" aria-label="Navigatsiya fonini yopish" onClick={() => setMenuOpen(false)} />}
     </>
