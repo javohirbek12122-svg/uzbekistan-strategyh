@@ -249,6 +249,10 @@
 .chip-scene-frame { position: relative; min-height: 360px; flex: 1; overflow: hidden; }
 .chip-scene-host { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
 .chip-scene-host:active { cursor: grabbing; }
+.chip-scene-host:focus-visible {
+  outline: 2px solid #d7f76a;
+  outline-offset: -5px;
+}
 .chip-scene-canvas { display: block; width: 100%; height: 100%; outline: 0; }
 .chip-scene-readout {
   position: absolute;
