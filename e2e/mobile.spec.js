@@ -76,3 +76,20 @@ test("mobile hero exposes its Earth data HUD and remains horizontally contained"
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const menuButton = page.locator(".menu-toggle");
+  await menuButton.click();
+  const flag = page.getByRole("button", { name: "O‘zbekiston haqida tasodifiy ma’lumot" }).first();
+  await flag.click();
+  await expect(page.getByRole("dialog", { name: "O‘zbekiston haqida ma’lumot" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const scene = page.locator(".hero-scene");
+  await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
+  await expect(scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ })).toBeVisible();
+});

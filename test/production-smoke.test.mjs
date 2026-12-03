@@ -109,3 +109,23 @@ test("offline worker ignores non-GET and cross-origin requests", async () => {
   assert.ok(worker.includes("talqerin_core.wasm"));
   assert.ok(worker.includes("talqerin-launch-poster.webp"));
 });
+
+
+test("O‘zbekiston flag knowledge layer and verified facts module are included", async () => {
+  const flag = await readFile(new URL("../src/UzbekistanFlag.jsx", import.meta.url), "utf8");
+  const facts = await readFile(new URL("../src/data/uzbekistanFacts.js", import.meta.url), "utf8");
+  assert.match(flag, /role="dialog"/);
+  assert.match(flag, /target="_blank"/);
+  assert.match(facts, /https:\/\/gov\.uz\/en\/pages\/symbols/);
+  assert.match(facts, /https:\/\/whc\.unesco\.org/);
+});
+
+test("NASA GIBS Earth Observatory controls and source acknowledgement are present", async () => {
+  const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
+  const helper = await readFile(new URL("../src/lib/nasaGibs.js", import.meta.url), "utf8");
+  const docs = await readFile(new URL("../docs/EARTH-OBSERVATORY.md", import.meta.url), "utf8");
+  assert.match(hero, /EARTH OBSERVATORY/);
+  assert.match(hero, /MODIS TRUE COLOR/);
+  assert.match(helper, /MODIS_Terra_CorrectedReflectance_TrueColor/);
+  assert.match(docs, /NASA's Global Imagery Browse Services/);
+});

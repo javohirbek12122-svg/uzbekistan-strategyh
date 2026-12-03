@@ -127,3 +127,47 @@ test("mobile hero keeps the 3D poster and mathematical field within the viewport
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test("navigation flag opens random Uzbekistan facts with a verified external source", async ({ page }) => {
+  await page.goto("/");
+  const flagButton = page.getByRole("button", { name: "O‘zbekiston haqida tasodifiy ma’lumot" }).first();
+  await expect(flagButton).toBeVisible();
+  await flagButton.click();
+
+  const dialog = page.getByRole("dialog", { name: "O‘zbekiston haqida ma’lumot" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("#uz-fact-title")).not.toBeEmpty();
+  const firstFact = await dialog.locator("#uz-fact-title").textContent();
+  const source = dialog.getByRole("link", { name: /UNESCO|Hukumat portali|Doimiy vakolatxonasi|Statistika qo‘mitasi/ });
+  await expect(source).toHaveAttribute("target", "_blank");
+  await expect(source).toHaveAttribute("rel", /noopener/);
+
+  await dialog.getByRole("button", { name: /KEYINGI FAKT/ }).click();
+  await expect(dialog.locator("#uz-fact-title")).not.toHaveText(firstFact);
+  await dialog.getByRole("link", { name: /TALQERIN/ }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page).toHaveURL(/#(studio|services|process|projects|work|lab)$/);
+});
+
+test("Earth Observatory toggles data layers, focuses cities and exposes coordinate tools", async ({ page }) => {
+  await page.goto("/");
+  const scene = page.locator(".hero-scene");
+  await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
+
+  const clouds = scene.getByRole("button", { name: "Bulutlar qatlami" });
+  await expect(clouds).toHaveAttribute("aria-pressed", "true");
+  await clouds.click();
+  await expect(clouds).toHaveAttribute("aria-pressed", "false");
+
+  const nrt = scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ });
+  await expect(nrt).toBeVisible();
+  await nrt.click();
+  await expect(nrt).toHaveAttribute("aria-pressed", "true");
+
+  const samarkand = scene.getByRole("button", { name: "Samarqandni globus markaziga olish" });
+  await samarkand.click();
+  await expect(samarkand).toHaveAttribute("aria-pressed", "true");
+  await expect(scene.locator(".earth-panel-coordinate")).toContainText("Samarqand");
+  await expect(scene.locator(".earth-map-link")).toHaveAttribute("href", /google\.com\/maps\?q=/);
+});

@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three/webgpu";
 import { generateFibonacciShell } from "./engine/fibonacci";
 import { generateParticleField } from "./engine/particleField";
 import { equirectangularTextureOffsetForCenterLongitude } from "./lib/earthProjection";
+import { buildGibsNrtWmsUrl, getRecentGibsDates } from "./lib/nasaGibs.js";
 import {
   abs,
   color,
@@ -21,6 +22,18 @@ import {
 
 const EARTH_TEXTURE_URL = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg";
 const EARTH_TEXTURE_OFFSET_X = equirectangularTextureOffsetForCenterLongitude(69.28);
+
+const EARTH_CITIES = [
+  { name: "Toshkent", lat: 41.31, lon: 69.28 },
+  { name: "Samarqand", lat: 39.65, lon: 66.97 },
+  { name: "Buxoro", lat: 39.77, lon: 64.42 },
+  { name: "Xiva", lat: 41.38, lon: 60.36 },
+  { name: "Nukus", lat: 42.46, lon: 59.61 }
+];
+
+function formatCoordinate(value, positive, negative) {
+  return Math.abs(value).toFixed(2) + "° " + (value >= 0 ? positive : negative);
+}
 
 function createCloudTexture() {
   const width = 512;
@@ -227,6 +240,10 @@ function createEarthMarkers() {
   const group = new THREE.Group();
   const locations = [
     { lat: 41.31, lon: 69.28, primary: true },
+    { lat: 39.65, lon: 66.97, local: true },
+    { lat: 39.77, lon: 64.42, local: true },
+    { lat: 41.38, lon: 60.36, local: true },
+    { lat: 42.46, lon: 59.61, local: true },
     { lat: 51.51, lon: -0.12 },
     { lat: 40.71, lon: -74.01 },
     { lat: 35.68, lon: 139.69 },
@@ -251,14 +268,14 @@ function createEarthMarkers() {
     ).normalize();
 
     const dot = new THREE.Mesh(
-      new THREE.SphereGeometry(location.primary ? 0.025 : 0.016, 12, 12),
+      new THREE.SphereGeometry(location.primary ? 0.025 : location.local ? 0.018 : 0.016, 12, 12),
       location.primary ? primaryMaterial : dotMaterial
     );
     dot.position.copy(normal.clone().multiplyScalar(1.145));
     group.add(dot);
 
     const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(location.primary ? 0.052 : 0.034, 0.0025, 5, 32),
+      new THREE.TorusGeometry(location.primary ? 0.052 : location.local ? 0.039 : 0.034, 0.0025, 5, 32),
       haloMaterial
     );
     halo.position.copy(normal.clone().multiplyScalar(1.15));
@@ -344,6 +361,70 @@ function createLegacyMaterial(legacy, earthTexture) {
 
 export default function HeroScene() {
   const hostRef = useRef(null);
+  const [layerVisibility, setLayerVisibility] = useState({
+    clouds: true, graticule: true, cities: true, atmosphere: true, orbits: true
+  });
+  const layerVisibilityRef = useRef(layerVisibility);
+  layerVisibilityRef.current = layerVisibility;
+  const [autoRotate, setAutoRotate] = useState(true);
+  const autoRotateRef = useRef(autoRotate);
+  autoRotateRef.current = autoRotate;
+  const [satelliteMode, setSatelliteMode] = useState(false);
+  const [satelliteMeta, setSatelliteMeta] = useState({
+    status: "historical", date: "2004-01", message: "NASA BLUE MARBLE / JAN 2004"
+  });
+  const [selectedPoint, setSelectedPoint] = useState({
+    lat: 41.31, lon: 69.28, source: "Toshkent"
+  });
+  const [focusedCity, setFocusedCity] = useState("Toshkent");
+  const earthObjectsRef = useRef(null);
+  const sceneActionsRef = useRef(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const onSatelliteStatus = (event) => setSatelliteMeta(event.detail);
+    const onEarthCoordinate = (event) => {
+      setSelectedPoint({ ...event.detail, source: "XARITADAN TANLANDI" });
+      setFocusedCity("");
+    };
+    host.addEventListener("talqerin:earth-satellite-status", onSatelliteStatus);
+    host.addEventListener("talqerin:earth-coordinate", onEarthCoordinate);
+    return () => {
+      host.removeEventListener("talqerin:earth-satellite-status", onSatelliteStatus);
+      host.removeEventListener("talqerin:earth-coordinate", onEarthCoordinate);
+    };
+  }, []);
+
+  useEffect(() => {
+    const objects = earthObjectsRef.current;
+    if (!objects) return;
+    objects.clouds.visible = layerVisibility.clouds && !objects.satelliteActive();
+    objects.graticule.visible = layerVisibility.graticule;
+    objects.cities.visible = layerVisibility.cities;
+    objects.atmosphere.visible = layerVisibility.atmosphere;
+    objects.orbits.forEach((ring) => { ring.visible = layerVisibility.orbits; });
+  }, [layerVisibility]);
+
+  const toggleLayer = (key) => {
+    setLayerVisibility((current) => ({ ...current, [key]: !current[key] }));
+  };
+  const toggleAutoRotate = () => {
+    autoRotateRef.current = !autoRotateRef.current;
+    setAutoRotate(autoRotateRef.current);
+  };
+  const toggleSatelliteMode = () => {
+    const next = !satelliteMode;
+    setSatelliteMode(next);
+    sceneActionsRef.current?.setSatelliteMode?.(next);
+  };
+  const focusCity = (city) => {
+    setFocusedCity(city.name);
+    setSelectedPoint({ lat: city.lat, lon: city.lon, source: city.name });
+    autoRotateRef.current = false;
+    setAutoRotate(false);
+    sceneActionsRef.current?.focusCity?.(city);
+  };
 
   useEffect(() => {
     const host = hostRef.current;
@@ -407,6 +488,9 @@ export default function HeroScene() {
     let fallbackEarthTexture = createFallbackEarthTexture();
     let activeEarthTexture = fallbackEarthTexture;
     let nasaEarthTexture = null;
+    let gibsEarthTexture = null;
+    let satelliteRequestId = 0;
+    let satelliteActive = false;
     const earthMaterial = new THREE.MeshStandardMaterial({
       map: activeEarthTexture,
       metalness: 0.025,
@@ -452,9 +536,116 @@ export default function HeroScene() {
     const earthMarkers = createEarthMarkers();
     core.add(earthMarkers);
 
-    host.dataset.earthTextureStatus = "loading";
+    const raycaster = new THREE.Raycaster();
+    const raycastPoint = new THREE.Vector2();
     const earthTextureLoader = new THREE.TextureLoader();
     earthTextureLoader.setCrossOrigin("anonymous");
+
+    const applyEarthTexture = (texture) => {
+      if (!texture || disposed) return;
+      activeEarthTexture = texture;
+      sphere.material.map = texture;
+      sphere.material.needsUpdate = true;
+    };
+    const emitSatelliteStatus = (detail) => {
+      host.dataset.earthSatelliteStatus = detail.status;
+      host.dispatchEvent(new CustomEvent("talqerin:earth-satellite-status", { detail }));
+    };
+    const restoreHistoricalTexture = () => {
+      satelliteActive = false;
+      satelliteRequestId += 1;
+      cloudLayer.visible = layerVisibilityRef.current.clouds;
+      if (gibsEarthTexture) {
+        gibsEarthTexture.dispose();
+        gibsEarthTexture = null;
+      }
+      applyEarthTexture(nasaEarthTexture || fallbackEarthTexture);
+      emitSatelliteStatus({
+        status: "historical",
+        date: "2004-01",
+        message: "NASA BLUE MARBLE / JAN 2004"
+      });
+    };
+    const loadGibsDate = (dates, dateIndex, requestId) => {
+      if (disposed || requestId !== satelliteRequestId || !satelliteActive) return;
+      const date = dates[dateIndex];
+      let resolved = false;
+      const onFailure = (error) => {
+        if (resolved || disposed || requestId !== satelliteRequestId || !satelliteActive) return;
+        resolved = true;
+        if (dateIndex + 1 < dates.length) {
+          loadGibsDate(dates, dateIndex + 1, requestId);
+          return;
+        }
+        satelliteActive = false;
+        cloudLayer.visible = layerVisibilityRef.current.clouds;
+        applyEarthTexture(nasaEarthTexture || fallbackEarthTexture);
+        emitSatelliteStatus({
+          status: "unavailable",
+          date: null,
+          message: "GIBS unavailable · BLUE MARBLE ACTIVE"
+        });
+        if (error) console.warn("NASA GIBS daily imagery unavailable; historical Earth texture remains active.", error);
+      };
+
+      try {
+        earthTextureLoader.load(
+          buildGibsNrtWmsUrl(date),
+          (texture) => {
+            if (resolved || disposed || requestId !== satelliteRequestId || !satelliteActive) {
+              texture.dispose();
+              return;
+            }
+            resolved = true;
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.offset.x = EARTH_TEXTURE_OFFSET_X;
+            texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
+            texture.needsUpdate = true;
+            if (gibsEarthTexture) gibsEarthTexture.dispose();
+            gibsEarthTexture = texture;
+            applyEarthTexture(texture);
+            emitSatelliteStatus({
+              status: "ready",
+              date,
+              message: "NASA MODIS TERRA / " + date + " UTC"
+            });
+          },
+          undefined,
+          onFailure
+        );
+      } catch (error) {
+        onFailure(error);
+      }
+    };
+    const setSatelliteLayer = (enabled) => {
+      if (!enabled) {
+        restoreHistoricalTexture();
+        return;
+      }
+      satelliteActive = true;
+      cloudLayer.visible = false;
+      satelliteRequestId += 1;
+      const requestId = satelliteRequestId;
+      emitSatelliteStatus({
+        status: "loading",
+        date: null,
+        message: "REQUESTING NASA GIBS DAILY IMAGE…"
+      });
+      let dates;
+      try {
+        dates = getRecentGibsDates(new Date(), [2, 3, 4, 5, 6]);
+      } catch (error) {
+        satelliteActive = false;
+        cloudLayer.visible = layerVisibilityRef.current.clouds;
+        emitSatelliteStatus({ status: "unavailable", date: null, message: "DATE SERVICE UNAVAILABLE" });
+        console.warn("NASA GIBS date selection failed.", error);
+        return;
+      }
+      loadGibsDate(dates, 0, requestId);
+    };
+
+    host.dataset.earthTextureStatus = "loading";
     earthTextureLoader.load(
       EARTH_TEXTURE_URL,
       (texture) => {
@@ -468,14 +659,19 @@ export default function HeroScene() {
         texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
         texture.needsUpdate = true;
         nasaEarthTexture = texture;
-        activeEarthTexture = texture;
-        sphere.material.map = texture;
-        sphere.material.needsUpdate = true;
+        if (!satelliteActive) {
+          applyEarthTexture(texture);
+          const sourceLabel = host.querySelector(".earth-hud-source");
+          if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
+          emitSatelliteStatus({
+            status: "historical",
+            date: "2004-01",
+            message: "NASA BLUE MARBLE / JAN 2004"
+          });
+        }
         fallbackEarthTexture?.dispose();
         fallbackEarthTexture = null;
         host.dataset.earthTextureStatus = "nasa-blue-marble";
-        const sourceLabel = host.querySelector(".earth-hud-source");
-        if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
       },
       undefined,
       (error) => {
@@ -507,6 +703,21 @@ export default function HeroScene() {
       core.add(ring);
       return ring;
     });
+
+    earthObjectsRef.current = {
+      clouds: cloudLayer,
+      graticule: wireSphere,
+      cities: earthMarkers,
+      atmosphere,
+      orbits: rings,
+      satelliteActive: () => satelliteActive
+    };
+    const initialVisibility = layerVisibilityRef.current;
+    cloudLayer.visible = initialVisibility.clouds;
+    wireSphere.visible = initialVisibility.graticule;
+    earthMarkers.visible = initialVisibility.cities;
+    atmosphere.visible = initialVisibility.atmosphere;
+    rings.forEach((ring) => { ring.visible = initialVisibility.orbits; });
 
     const particleCount = graphicsProfile.particleCount;
     const particleSeed = 0x54414c51;
@@ -835,31 +1046,32 @@ export default function HeroScene() {
 
       const elapsed = clock.getElapsedTime();
       const motionScale = reducedMotion ? 0 : 1;
+      const autoMotion = autoRotateRef.current ? motionScale : 0;
 
       smoothPointer.lerp(pointer, 0.045);
       shaderMaterial.userData.pointerUniform.value.copy(smoothPointer);
       shaderMaterial.userData.timeUniform.value = elapsed * motionScale;
 
-      core.rotation.y = initialEarthLongitude + elapsed * 0.055 * motionScale
+      core.rotation.y = initialEarthLongitude + elapsed * 0.055 * autoMotion
         + smoothPointer.x * 0.13 + dragOffsetY;
-      core.rotation.x = initialEarthLatitude + Math.sin(elapsed * 0.16) * 0.045 * motionScale
+      core.rotation.x = initialEarthLatitude + Math.sin(elapsed * 0.16) * 0.045 * autoMotion
         - smoothPointer.y * 0.08 + dragOffsetX;
-      cloudLayer.rotation.y = -elapsed * 0.018 * motionScale;
-      rings[0].rotation.z += 0.00045 * motionScale;
-      rings[1].rotation.y -= 0.00032 * motionScale;
-      rings[2].rotation.x += 0.00025 * motionScale;
-      particles.rotation.y = elapsed * 0.012 * motionScale;
-      particles.rotation.x = Math.sin(elapsed * 0.11) * 0.07 * motionScale;
+      cloudLayer.rotation.y = -elapsed * 0.018 * autoMotion;
+      rings[0].rotation.z += 0.00045 * autoMotion;
+      rings[1].rotation.y -= 0.00032 * autoMotion;
+      rings[2].rotation.x += 0.00025 * autoMotion;
+      particles.rotation.y = elapsed * 0.012 * autoMotion;
+      particles.rotation.x = Math.sin(elapsed * 0.11) * 0.07 * autoMotion;
 
       updateMathematicalField(elapsed, motionScale);
       equationLines.rotation.z = elapsed * 0.018 * motionScale;
       equationLines.rotation.x = Math.sin(elapsed * 0.16) * 0.035 * motionScale;
       posterGroup.position.x = posterBaseX + smoothPointer.x * 0.035;
-      posterGroup.position.y = -0.43 + Math.sin(elapsed * 0.72) * 0.026 * motionScale
+      posterGroup.position.y = -0.43 + Math.sin(elapsed * 0.72) * 0.026 * autoMotion
         + smoothPointer.y * 0.025;
-      posterGroup.rotation.y = -0.16 + Math.sin(elapsed * 0.34) * 0.024 * motionScale
+      posterGroup.rotation.y = -0.16 + Math.sin(elapsed * 0.34) * 0.024 * autoMotion
         - smoothPointer.x * 0.018;
-      posterGroup.rotation.z = -0.04 + Math.cos(elapsed * 0.27) * 0.012 * motionScale;
+      posterGroup.rotation.z = -0.04 + Math.cos(elapsed * 0.27) * 0.012 * autoMotion;
 
       if (!renderSafely()) return;
       if (!reducedMotion) rafId = requestAnimationFrame(renderFrame);
@@ -869,9 +1081,23 @@ export default function HeroScene() {
       if (disposed || !renderer) return;
       smoothPointer.copy(pointer);
       shaderMaterial.userData.pointerUniform.value.copy(pointer);
+      core.rotation.y = initialEarthLongitude + smoothPointer.x * 0.13 + dragOffsetY;
+      core.rotation.x = initialEarthLatitude - smoothPointer.y * 0.08 + dragOffsetX;
       updateMathematicalField(clock.getElapsedTime(), 0);
       renderSafely();
     }
+
+    const focusCityInScene = (city) => {
+      dragOffsetY = THREE.MathUtils.degToRad(city.lon - 69.28);
+      dragOffsetX = THREE.MathUtils.degToRad(city.lat - 41.31);
+      pointer.set(0, 0);
+      renderOnce();
+    };
+    sceneActionsRef.current = {
+      setSatelliteMode: setSatelliteLayer,
+      focusCity: focusCityInScene,
+      renderOnce
+    };
 
     function startLoop() {
       if (!canAnimate() || reducedMotion || rafId) return;
@@ -894,6 +1120,7 @@ export default function HeroScene() {
     };
 
     const onPointerDown = (event) => {
+      if (event.target.closest?.(".earth-observatory-panel")) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
       const rect = host.getBoundingClientRect();
       dragStart = {
@@ -903,7 +1130,9 @@ export default function HeroScene() {
         width: Math.max(rect.width, 1),
         height: Math.max(rect.height, 1),
         offsetX: dragOffsetX,
-        offsetY: dragOffsetY
+        offsetY: dragOffsetY,
+        startedOnCanvas: Boolean(event.target.closest?.(".hero-canvas")),
+        moved: false
       };
       host.setPointerCapture?.(event.pointerId);
       host.classList.add("is-dragging");
@@ -916,6 +1145,8 @@ export default function HeroScene() {
       host.style.setProperty("--pointer-x", pointer.x.toFixed(3));
       host.style.setProperty("--pointer-y", pointer.y.toFixed(3));
       if (dragStart?.pointerId === event.pointerId) {
+        const pixelDistance = Math.hypot(event.clientX - dragStart.clientX, event.clientY - dragStart.clientY);
+        dragStart.moved = pixelDistance > 5;
         const dx = (event.clientX - dragStart.clientX) / dragStart.width;
         const dy = (event.clientY - dragStart.clientY) / dragStart.height;
         dragOffsetY = dragStart.offsetY + dx * Math.PI * 1.6;
@@ -926,6 +1157,23 @@ export default function HeroScene() {
 
     const onPointerUp = (event) => {
       if (dragStart?.pointerId !== event.pointerId) return;
+      const interaction = dragStart;
+      if (interaction.startedOnCanvas && !interaction.moved) {
+        const rect = host.getBoundingClientRect();
+        raycastPoint.x = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+        raycastPoint.y = -(((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1);
+        raycaster.setFromCamera(raycastPoint, camera);
+        core.updateMatrixWorld(true);
+        const hit = raycaster.intersectObject(sphere, false)[0];
+        if (hit) {
+          const local = sphere.worldToLocal(hit.point.clone());
+          const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(local.y / 1.12, -1, 1)));
+          const longitude = THREE.MathUtils.radToDeg(Math.atan2(-local.x, local.z));
+          host.dispatchEvent(new CustomEvent("talqerin:earth-coordinate", {
+            detail: { lat: Number(latitude.toFixed(4)), lon: Number(longitude.toFixed(4)) }
+          }));
+        }
+      }
       dragStart = null;
       host.classList.remove("is-dragging");
       if (host.hasPointerCapture?.(event.pointerId)) host.releasePointerCapture(event.pointerId);
@@ -1071,6 +1319,9 @@ export default function HeroScene() {
       posterTexture?.dispose();
       fallbackEarthTexture?.dispose();
       nasaEarthTexture?.dispose();
+      gibsEarthTexture?.dispose();
+      earthObjectsRef.current = null;
+      sceneActionsRef.current = null;
       cloudTexture.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose();
@@ -1085,8 +1336,18 @@ export default function HeroScene() {
     };
   }, []);
 
+  const selectedCoordinate = formatCoordinate(selectedPoint.lat, "N", "S")
+    + " / " + formatCoordinate(selectedPoint.lon, "E", "W");
+  const satelliteStatusText = satelliteMeta.status === "ready"
+    ? "DAILY COMPOSITE / " + satelliteMeta.date + " UTC"
+    : satelliteMeta.status === "loading"
+      ? "NASA GIBS / SO‘ROV BAJARILMOQDA"
+      : satelliteMeta.status === "unavailable"
+        ? "NASA GIBS / MAVJUD EMAS"
+        : "HISTORICAL / JAN 2004";
+
   return (
-    <div className="hero-scene" ref={hostRef} aria-label="NASA Blue Marble ma’lumotlari bilan interaktiv Yer shari. Sichqoncha yoki sensorli ekranda sudrab aylantiring." role="img">
+    <div className="hero-scene" ref={hostRef} aria-label="NASA Earth Observatory: xarita qatlamlari, shaharlar va koordinatalarni interaktiv o‘rganish." role="group">
       <span className="earth-css-fallback" aria-hidden="true" />
       <div className="earth-hud" aria-hidden="true">
         <div className="earth-hud-top">
@@ -1098,6 +1359,49 @@ export default function HeroScene() {
           <div><span>REFERENCE / EARTH</span><strong>RADIUS 6,371 KM</strong></div>
         </div>
         <span className="earth-hud-drag">DRAG TO ROTATE <b>↗</b></span>
+      </div>
+      <div className="earth-observatory-panel" aria-label="Earth Observatory boshqaruv paneli" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
+        <div className="earth-panel-head">
+          <span className="earth-panel-kicker"><i />EARTH OBSERVATORY / 001</span>
+          <span className="earth-panel-live">{satelliteMeta.status === "ready" ? "DATA READY" : satelliteMeta.status === "loading" ? "CONNECTING" : "LAYER CONTROL"}</span>
+        </div>
+        <div className="earth-panel-primary">
+          <button className="earth-panel-mode" type="button" aria-label="NASA MODIS kunlik tasviri" aria-pressed={satelliteMode} onClick={toggleSatelliteMode}>
+            <span className="earth-panel-mode-dot" />
+            <span><strong>{satelliteMode ? "MODIS TRUE COLOR" : "BLUE MARBLE"}</strong><small>{satelliteStatusText}</small></span>
+            <b>{satelliteMode ? "NRT" : "2004"}</b>
+          </button>
+          <button className="earth-rotate-toggle" type="button" aria-label="Avtomatik aylanish" aria-pressed={autoRotate} onClick={toggleAutoRotate}>
+            <span>{autoRotate ? "Ⅱ" : "↻"}</span>{autoRotate ? "PAUSE" : "ROTATE"}
+          </button>
+        </div>
+        <div className="earth-panel-group">
+          <span className="earth-panel-label">LAYERS / QATLAMLAR</span>
+          <div className="earth-layer-chips">
+            <button type="button" aria-label="Bulutlar qatlami" aria-pressed={layerVisibility.clouds} onClick={() => toggleLayer("clouds")}>CLOUDS</button>
+            <button type="button" aria-label="Koordinata to‘ri" aria-pressed={layerVisibility.graticule} onClick={() => toggleLayer("graticule")}>GRID</button>
+            <button type="button" aria-label="Shahar markerlari" aria-pressed={layerVisibility.cities} onClick={() => toggleLayer("cities")}>CITIES</button>
+            <button type="button" aria-label="Atmosfera qatlami" aria-pressed={layerVisibility.atmosphere} onClick={() => toggleLayer("atmosphere")}>ATMOS</button>
+            <button type="button" aria-label="Orbital yo‘llar" aria-pressed={layerVisibility.orbits} onClick={() => toggleLayer("orbits")}>ORBIT</button>
+          </div>
+        </div>
+        <div className="earth-panel-group">
+          <span className="earth-panel-label">FOCUS / O‘ZBEKISTON</span>
+          <div className="earth-city-list">
+            {EARTH_CITIES.map((city) => (
+              <button key={city.name} type="button" aria-label={city.name + "ni globus markaziga olish"} aria-pressed={focusedCity === city.name} onClick={() => focusCity(city)}>{city.name}</button>
+            ))}
+          </div>
+        </div>
+        <div className="earth-panel-coordinate">
+          <span><i />{selectedPoint.source}</span>
+          <strong>{selectedCoordinate}</strong>
+          <a className="earth-map-link" href={"https://www.google.com/maps?q=" + selectedPoint.lat + "," + selectedPoint.lon} target="_blank" rel="noopener noreferrer">OPEN IN MAPS ↗</a>
+        </div>
+        <div className="earth-panel-attribution">
+          <span>{satelliteMeta.status === "ready" ? "NASA GIBS / DAILY MODIS" : "NASA EARTH OBSERVATORY / BLUE MARBLE"}</span>
+          <a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer">SOURCE ↗</a>
+        </div>
       </div>
       <span className="hero-poster-fallback" aria-hidden="true">
         <img

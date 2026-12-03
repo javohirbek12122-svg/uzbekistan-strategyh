@@ -28,7 +28,11 @@ TALQERIN is a modular adaptive digital platform presented through a focused publ
 
 ## Graphics strategy
 
-The hero is an interactive Three.js Earth observatory. Its globe loads NASA's Blue Marble: Next Generation January 2004 global base map (5,400 × 2,700, 8 km/pixel) as the true-colour Earth surface, with a procedural fallback for offline/CORS failure. The NASA composite is historical satellite imagery, not live weather or a real-time satellite feed. A deterministic multi-octave cloud shell, directional solar lighting, a subtle atmospheric shell, geographic graticule and Tashkent-centred orientation add depth without implying live geophysical data. Drag the globe with a mouse or touch to rotate it. The CSS recovery state also retains a rotating Earth map when GPU rendering is unavailable.
+The hero is an interactive Three.js Earth Observatory. Its historical base layer uses NASA Blue Marble: Next Generation, January 2004 (5,400 × 2,700, 8 km/pixel); an optional daily MODIS Terra Corrected Reflectance True Color layer can be requested from NASA GIBS with its exact observation date displayed. The MODIS layer is a near-real-time daily composite, not live video; cloud cover and orbital gaps may remain. The globe includes Tashkent/Samarkand/Bukhara/Khiva/Nukus focus controls, click-to-inspect latitude/longitude, Google Maps handoff, cloud/atmosphere/grid/city/orbit visibility controls, drag rotation and reduced-motion-aware auto-rotation. NASA's historical base map and local procedural fallback remain available when a remote layer cannot load. The CSS recovery state retains an Earth map when GPU rendering is unavailable.
+
+The navigation uses animated miniature Uzbekistan flags. Each flag opens a random source-linked fact about Uzbekistan and a relevant TALQERIN section. Statistics are explicitly date-labelled rather than presented as live values.
+
+See `docs/EARTH-OBSERVATORY.md` for imagery sources and acknowledgements.
 
 NASA source and credits: https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/ . Blue Marble: Next Generation is credited to NASA's Earth Observatory / Goddard Space Flight Center and the contributing satellite, land and ocean data teams.
 
