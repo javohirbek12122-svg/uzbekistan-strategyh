@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import ProjectLibrary, { ProjectPage } from "./ProjectLibrary.jsx";
+import PilotWorkspace from "./PilotWorkspace.jsx";
 import { UzbekistanFactDialog, UzbekistanFlagButton } from "./UzbekistanFlag.jsx";
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
@@ -259,7 +260,7 @@ function Playground() {
   const activeColor = colors[palette].value;
   return (
     <section className="playground section-wrap" id="lab">
-      <SectionHeading index="08" title="Open laboratory" note="INTERACTION / TEST / LEARN" />
+      <SectionHeading index="09" title="Open laboratory" note="INTERACTION / TEST / LEARN" />
       <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, TALQERIN vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
       <div className="playground-grid">
         <div className={"playground-stage is-" + shape} style={{ "--play-color": activeColor, "--play-density": density, "--play-speed": String(11 - density) + "s" }}>
@@ -371,7 +372,7 @@ function BriefBuilder({ onApplyBrief }) {
 
   return (
     <section className="brief-section section-wrap" id="brief">
-      <SectionHeading index="09" title="Project brief" note="FROM IDEA TO CLEAR DIRECTION" />
+      <SectionHeading index="10" title="Project brief" note="FROM IDEA TO CLEAR DIRECTION" />
       <div className="brief-grid">
         <div className="brief-intro reveal"><span className="eyebrow eyebrow-acid">START WITH THE WHY</span><h2>Good ideas<br />need a <em>framework.</em></h2><p>To‘rt kichik qadamda loyiha yo‘nalishini belgilang. Yakunda tayyor brief’ni aloqa formasiga olib o‘tamiz.</p><div className="brief-side-note"><span className="brief-side-symbol">✳</span><span>01 — 04<br />GUIDED PROJECT SETUP</span></div></div>
         <div className="brief-builder reveal">
@@ -399,7 +400,7 @@ function BriefBuilder({ onApplyBrief }) {
 function Process() {
   return (
     <section className="process-section section-wrap" id="process">
-      <SectionHeading index="07" title="How we work" note="VALIDATE BEFORE SCALE" />
+      <SectionHeading index="08" title="How we work" note="VALIDATE BEFORE SCALE" />
       <div className="process-heading reveal"><h2>Clear steps.<br /><em>Better outcomes.</em></h2><p>Yaxshi natija tasodif emas. U izchil qarorlar va doimiy tekshiruvlardan quriladi.</p></div>
       <div className="process-grid">{processSteps.map((item) => <article className="process-card reveal" key={item.no}><div className="process-card-top"><span>{item.no}</span><span>{item.time}</span></div><div className="process-shape" aria-hidden="true"><i /><i /><i /></div><h3>{item.title}</h3><p>{item.copy}</p><span className="process-line" /></article>)}</div>
     </section>
@@ -409,7 +410,7 @@ function Process() {
 function Faq() {
   return (
     <section className="faq-section section-wrap" id="faq">
-      <SectionHeading index="11" title="Questions" note="GOOD QUESTIONS, CLEAR ANSWERS" />
+      <SectionHeading index="12" title="Questions" note="GOOD QUESTIONS, CLEAR ANSWERS" />
       <div className="faq-grid"><div className="faq-heading reveal"><span className="eyebrow eyebrow-acid">THE SHORT VERSION</span><h2>Curiosity<br />is <em>welcome.</em></h2><p>Loyiha haqida qaror qilishdan oldin savollaringiz bo‘lishi tabiiy.</p></div><div className="faq-list reveal">{faqs.map((item, index) => <details className="faq-item" key={item.q} open={index === 0}><summary><span className="faq-number">0{index + 1}</span><span>{item.q}</span><i aria-hidden="true">+</i></summary><p>{item.a}</p></details>)}</div></div>
     </section>
   );
@@ -656,17 +657,18 @@ export default function App() {
 
         <Portfolio />
         <EvidenceFramework />
+        <PilotWorkspace />
         <ProjectLibrary />
         <Process />
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
-        <section className="manifesto section-wrap"><div className="manifesto-top reveal"><span className="eyebrow">10 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
+        <section className="manifesto section-wrap"><div className="manifesto-top reveal"><span className="eyebrow">11 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
 
         <Faq />
 
         <section className="contact section-wrap" id="contact">
-          <SectionHeading index="12" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
+          <SectionHeading index="13" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
           <div className="contact-grid">
             <div className="contact-copy reveal"><span className="eyebrow eyebrow-acid">YOUR NEXT MOVE STARTS HERE</span><h2>Let's make<br /><em>something</em><br />matter.</h2><p>Brief tayyormi yoki hali g‘oya shakllanmadimi — suhbatni boshlash uchun aynan to‘g‘ri joydasiz.</p><a href="#top" className="under-link">Yuqoriga qaytish ↑</a></div>
             <form className="contact-form reveal" onSubmit={handleSubmit}>
