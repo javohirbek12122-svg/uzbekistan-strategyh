@@ -1391,3 +1391,44 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .uz-flag-art, .uz-flag-spark, .uz-fact-flag-shimmer, .uz-fact-backdrop, .uz-fact-dialog { animation: none !important; transition: none !important; }
 }
+
+
+/* TALQERIN strategic architecture */
+.strategy-section { padding: 12px 0 132px; }
+.strategy-heading { display: flex; align-items: end; justify-content: space-between; gap: 56px; padding: 62px 0 42px; }
+.strategy-heading h2 { margin: 17px 0 0; font-size: clamp(48px, 6.4vw, 88px); line-height: .9; letter-spacing: -.075em; font-weight: 500; }
+.strategy-heading h2 em { color: var(--acid); font-style: normal; }
+.strategy-heading > p { max-width: 390px; margin: 0 0 7px; color: #aeb6a4; font-size: 14px; line-height: 1.85; }
+.strategy-pillar-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--line); }
+.strategy-pillar { min-width: 0; min-height: 355px; display: flex; flex-direction: column; padding: 24px 25px 26px; background: linear-gradient(155deg, rgba(212,255,77,.045), transparent 42%); }
+.strategy-pillar + .strategy-pillar { border-left: 1px solid var(--line); }
+.strategy-pillar-top { display: flex; justify-content: space-between; align-items: center; color: var(--acid); font: 9px var(--mono); letter-spacing: .09em; }
+.strategy-pillar-top i { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 50%; font-size: 14px; font-style: normal; }
+.strategy-pillar h3 { max-width: 290px; margin: 42px 0 15px; font-size: clamp(22px, 2.3vw, 29px); line-height: 1.12; letter-spacing: -.05em; font-weight: 500; }
+.strategy-pillar p { max-width: 350px; margin: 0; color: #929c88; font-size: 12px; line-height: 1.8; }
+.strategy-pillar ul { display: grid; gap: 10px; padding: 18px 0 0; margin: auto 0 0; list-style: none; border-top: 1px solid var(--line); }
+.strategy-pillar li { position: relative; padding-left: 14px; color: #c1c9b7; font: 9px var(--mono); line-height: 1.5; }
+.strategy-pillar li::before { content: ""; position: absolute; left: 0; top: .48em; width: 5px; height: 5px; border-radius: 50%; background: var(--acid); }
+.strategy-audience { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: 24px; padding: 25px 0; border-bottom: 1px solid var(--line); }
+.strategy-audience > span, .strategy-focus > span { color: #7f8b75; font: 9px var(--mono); letter-spacing: .1em; }
+.strategy-audience p { margin: 0; color: #d0d7c8; font-size: 13px; line-height: 1.7; }
+.strategy-audience i { color: var(--acid); font-style: normal; padding: 0 7px; }
+.strategy-focus { display: grid; grid-template-columns: 190px 1fr; align-items: start; gap: 24px; padding-top: 18px; }
+.strategy-focus p { max-width: 670px; margin: 0; color: #929c88; font-size: 12px; line-height: 1.8; }
+@media (max-width: 900px) {
+  .strategy-heading { gap: 30px; }
+  .strategy-pillar { padding: 20px 18px 22px; }
+  .strategy-pillar h3 { margin-top: 32px; }
+}
+@media (max-width: 700px) {
+  .strategy-section { padding-bottom: 100px; }
+  .strategy-heading { display: grid; gap: 24px; padding: 45px 0 30px; }
+  .strategy-heading > p { max-width: none; }
+  .strategy-pillar-grid { grid-template-columns: 1fr; }
+  .strategy-pillar { min-height: 0; padding: 22px; }
+  .strategy-pillar + .strategy-pillar { border-left: 0; border-top: 1px solid var(--line); }
+  .strategy-pillar h3 { max-width: 420px; margin: 28px 0 12px; }
+  .strategy-pillar ul { margin-top: 22px; }
+  .strategy-audience, .strategy-focus { grid-template-columns: 1fr; gap: 10px; }
+  .strategy-audience p { font-size: 12px; }
+}
