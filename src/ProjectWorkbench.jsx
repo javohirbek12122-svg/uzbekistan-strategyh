@@ -177,7 +177,8 @@ export default function ProjectWorkbench({ id }) {
   const [localSnapshots, setLocalSnapshots] = useState(() => readLocalSnapshots(id));
   const [previewKey, setPreviewKey] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(true);
-  const [status, setStatus] = useState("Lokal autosave tayyor");
+  const [status, setStatus] = useState("Workbench tayyor");
+  const [autosaveStatus, setAutosaveStatus] = useState("LOCAL / READY");
   const [session, setSession] = useState(null);
   const [email, setEmail] = useState("");
   const [authMessage, setAuthMessage] = useState("");
@@ -226,9 +227,9 @@ export default function ProjectWorkbench({ id }) {
           return;
         }
         localStorage.setItem(key, serialized);
-        setStatus("Lokal saqlandi · " + new Date().toLocaleTimeString());
+        setAutosaveStatus("Lokal saqlandi · " + new Date().toLocaleTimeString());
       } catch {
-        setStatus("Brauzer xotirasiga yozib bo‘lmadi.");
+        setAutosaveStatus("Lokal saqlash bajarilmadi.");
       }
     }, 450);
     return () => window.clearTimeout(timer);
@@ -791,7 +792,11 @@ export default function ProjectWorkbench({ id }) {
       </div>
 
       <div className="workbench-toolbar">
-        <div className="workbench-status"><span className="workbench-live-dot" />{status}</div>
+        <div className="workbench-status" role="status" aria-live="polite">
+          <span className="workbench-live-dot" />
+          <span className="workbench-action-status">{status}</span>
+          <span className="workbench-autosave-status" aria-live="off">{autosaveStatus}</span>
+        </div>
         <div className="workbench-toolbar-actions">
           <button type="button" className="workbench-button" onClick={() => saveSnapshot()}>Snapshot</button>
           <button type="button" className="workbench-button" onClick={saveCloud} disabled={!session || Boolean(busy)}>Cloud Save</button>
