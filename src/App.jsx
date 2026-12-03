@@ -6,10 +6,10 @@ const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
 const projects = [
-  { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], role: "TALQERIN LAB · CONCEPT STUDY" },
-  { id: "forma", number: "02", title: "Forma", type: "Spatial commerce", category: "web", tag: "WEB / EXPERIENCE", year: "2026", tone: "project-violet", visual: "form", summary: "Mahsulotni katalog elementi emas, raqamli makonning markaziy qahramoni sifatida ko‘rsatadigan interfeys.", details: ["Spatial product layout", "Interaktiv ma’lumot qatlamlari", "Mobile-first navigatsiya"], role: "TALQERIN LAB · CONCEPT STUDY" },
-  { id: "flux", number: "03", title: "Flux", type: "Motion language", category: "motion", tag: "MOTION / SYSTEMS", year: "2026", tone: "project-orange", visual: "flux", summary: "Scroll, tezlik va foydalanuvchi harakatiga javob beradigan motion tizimi bo‘yicha izlanish.", details: ["Velocity-driven motion", "Modular transitionlar", "Reduced-motion fallback"], role: "TALQERIN LAB · MOTION STUDY" },
-  { id: "signal", number: "04", title: "Signal", type: "Editorial digital", category: "web", tag: "EDITORIAL / WEB", year: "2026", tone: "project-blue", visual: "signal", summary: "Murakkab ma’lumotni aniq ierarxiya va tipografiya yordamida o‘qiladigan raqamli hikoyaga aylantirish.", details: ["Editorial grid", "Kontent ierarxiyasi", "Accessible reading flow"], role: "TALQERIN LAB · CONCEPT STUDY" }
+  { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], stack: ["THREE.JS", "WEBGPU", "TSL", "RUST / WASM"], output: "Generativ vizual identifikatsiya prototipi", role: "TALQERIN LAB · CONCEPT STUDY" },
+  { id: "forma", number: "02", title: "Forma", type: "Spatial commerce", category: "web", tag: "WEB / EXPERIENCE", year: "2026", tone: "project-violet", visual: "form", summary: "Mahsulotni katalog elementi emas, raqamli makonning markaziy qahramoni sifatida ko‘rsatadigan interfeys.", details: ["Spatial product layout", "Interaktiv ma’lumot qatlamlari", "Mobile-first navigatsiya"], stack: ["REACT", "THREE.JS", "GSAP", "RESPONSIVE UX"], output: "Spatial commerce interfeys prototipi", role: "TALQERIN LAB · CONCEPT STUDY" },
+  { id: "flux", number: "03", title: "Flux", type: "Motion language", category: "motion", tag: "MOTION / SYSTEMS", year: "2026", tone: "project-orange", visual: "flux", summary: "Scroll, tezlik va foydalanuvchi harakatiga javob beradigan motion tizimi bo‘yicha izlanish.", details: ["Velocity-driven motion", "Modular transitionlar", "Reduced-motion fallback"], stack: ["GSAP", "OBSERVER", "WEBGL", "MOTION SYSTEMS"], output: "Tezlikka moslashuvchi motion prototipi", role: "TALQERIN LAB · MOTION STUDY" },
+  { id: "signal", number: "04", title: "Signal", type: "Editorial digital", category: "web", tag: "EDITORIAL / WEB", year: "2026", tone: "project-blue", visual: "signal", summary: "Murakkab ma’lumotni aniq ierarxiya va tipografiya yordamida o‘qiladigan raqamli hikoyaga aylantirish.", details: ["Editorial grid", "Kontent ierarxiyasi", "Accessible reading flow"], stack: ["REACT", "CONTENT DESIGN", "ACCESSIBILITY", "DATA VISUALS"], output: "Ma’lumotga yo‘naltirilgan editorial interfeys", role: "TALQERIN LAB · CONCEPT STUDY" }
 ];
 
 const services = [
@@ -107,9 +107,21 @@ function ProjectVisual({ project }) {
 
 function Portfolio() {
   const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [sortMode, setSortMode] = useState("featured");
   const [activeProject, setActiveProject] = useState(null);
   const dialogRef = useRef(null);
-  const filteredProjects = useMemo(() => projects.filter((project) => filter === "all" || project.category === filter), [filter]);
+  const filteredProjects = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase("uz");
+    const matches = projects.filter((project) => {
+      const categoryMatch = filter === "all" || project.category === filter;
+      const searchable = [project.title, project.type, project.summary, project.tag, ...project.stack].join(" ").toLocaleLowerCase("uz");
+      return categoryMatch && (!term || searchable.includes(term));
+    });
+    return sortMode === "az"
+      ? [...matches].sort((left, right) => left.title.localeCompare(right.title))
+      : matches;
+  }, [filter, query, sortMode]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -123,27 +135,49 @@ function Portfolio() {
       <SectionHeading index="03" title="Selected work" note="TALQERIN LAB / EXPERIMENTS" />
       <div className="work-heading reveal">
         <div><span className="eyebrow eyebrow-acid">CONCEPTS, NOT CLIENT CLAIMS</span><h2>Ideas made<br /><em>tangible.</em></h2></div>
-        <p>Har bir tajriba — yangi savol, yangi shakl va yangi imkoniyat. Bu yerda TALQERIN laboratoriyasining konsept ishlari jamlangan.</p>
+        <p>Har bir tajriba — yangi savol, yangi shakl va yangi imkoniyat. Konsept ishlarni texnologiyasi, yo‘nalishi va vazifasi bo‘yicha qidiring.</p>
       </div>
       <div className="portfolio-toolbar reveal">
         <div className="filter-list" role="group" aria-label="Loyihalarni tur bo‘yicha filtrlash">
-          {[["all", "Hammasi"], ["web", "Web"], ["spatial", "3D / Identity"], ["motion", "Motion"]].map(([value, label]) => <button type="button" key={value} className={filter === value ? "filter-button is-active" : "filter-button"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+          {[[ "all", "Hammasi" ], [ "web", "Web" ], [ "spatial", "3D / Identity" ], [ "motion", "Motion" ]].map(([value, label]) => <button type="button" key={value} className={filter === value ? "filter-button is-active" : "filter-button"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
         </div>
-        <span className="results-count">{String(filteredProjects.length).padStart(2, "0")} / 04 STUDIES</span>
+        <span className="results-count" aria-live="polite">{String(filteredProjects.length).padStart(2, "0")} / 04 STUDIES</span>
       </div>
-      <div className="project-grid">
-        {filteredProjects.map((project) => (
-          <article className="project-card reveal is-visible" key={project.id}>
-            <button className="project-open" type="button" onClick={() => setActiveProject(project)} aria-label={project.title + " loyihasi tafsilotlari"}>
-              <ProjectVisual project={project} />
-              <span className="project-meta">
-                <span><span className="eyebrow">{project.tag}</span><strong>{project.title}</strong><span className="project-type">{project.type}</span></span>
-                <span className="project-year">{project.year}<Arrow diagonal /></span>
-              </span>
-            </button>
-          </article>
-        ))}
+      <div className="portfolio-tools reveal">
+        <label className="portfolio-search" htmlFor="portfolio-search">
+          <span>QIDIRUV / PROJECT INDEX</span>
+          <input id="portfolio-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Loyiha, yo‘nalish yoki texnologiya..." />
+        </label>
+        <label className="portfolio-sort" htmlFor="portfolio-sort">
+          <span>SARALASH</span>
+          <select id="portfolio-sort" value={sortMode} onChange={(event) => setSortMode(event.target.value)}>
+            <option value="featured">Tanlangan tartib</option>
+            <option value="az">A dan Z gacha</option>
+          </select>
+        </label>
       </div>
+      {filteredProjects.length ? (
+        <div className="project-grid" aria-live="polite">
+          {filteredProjects.map((project) => (
+            <article className="project-card reveal is-visible" key={project.id}>
+              <button className="project-open" type="button" onClick={() => setActiveProject(project)} aria-label={project.title + " loyihasi tafsilotlari"}>
+                <ProjectVisual project={project} />
+                <span className="project-meta">
+                  <span><span className="eyebrow">{project.tag}</span><strong>{project.title}</strong><span className="project-type">{project.type}</span></span>
+                  <span className="project-year">{project.year}<Arrow diagonal /></span>
+                </span>
+                <span className="project-techline">{project.stack.slice(0, 3).join(" · ")}</span>
+              </button>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="portfolio-empty" role="status">
+          <span>NO MATCH / 00 RESULTS</span>
+          <p>Bu so‘rov bo‘yicha loyiha topilmadi. Qidiruv so‘zini yoki tanlangan filtrni o‘zgartiring.</p>
+          <button type="button" className="reset-button" onClick={() => { setQuery(""); setFilter("all"); setSortMode("featured"); }}>Filtrlarni tozalash ↺</button>
+        </div>
+      )}
       <dialog className="project-dialog" ref={dialogRef} onClose={() => setActiveProject(null)} aria-labelledby="project-dialog-title">
         {activeProject && (
           <div className="dialog-inner">
@@ -152,6 +186,12 @@ function Portfolio() {
             <div className="dialog-copy">
               <div><span className="eyebrow">{activeProject.tag} / {activeProject.number}</span><h2 id="project-dialog-title">{activeProject.title}</h2></div>
               <div><p>{activeProject.summary}</p><ul>{activeProject.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div>
+            </div>
+            <div className="dialog-stack">
+              <span className="eyebrow">TECHNOLOGY / CONCEPT OUTPUT</span>
+              <div>{activeProject.stack.map((item) => <span key={item}>{item}</span>)}</div>
+              <p>{activeProject.output}</p>
+              <small>Bu TALQERIN LAB konsept tadqiqoti; ko‘rsatilgan texnologiyalar loyiha natijasi haqida mijozlik yoki tijoriy da’vo emas.</small>
             </div>
             <a className="button button-acid" href="#brief" onClick={() => setActiveProject(null)}>Shunga o‘xshash g‘oya yaratish <Arrow /></a>
           </div>
@@ -202,6 +242,44 @@ function BriefBuilder({ onApplyBrief }) {
   const scopeOptions = ["UX / strategiya", "Visual design", "Frontend development", "3D / motion", "CMS / integratsiya"];
   const timelineOptions = ["2–4 hafta", "1–2 oy", "3+ oy", "Muddat moslashuvchan"];
 
+  const recommendation = useMemo(() => {
+    const baseScores = {
+      "Interactive web": 34,
+      "Digital identity": 22,
+      "Motion systems": 40,
+      "Creative technology": 48
+    };
+    const score = Math.min(94, baseScores[brief.service] + brief.scope.length * 8
+      + (brief.scope.includes("3D / motion") ? 8 : 0)
+      + (brief.scope.includes("CMS / integratsiya") ? 9 : 0));
+    const level = score >= 72 ? "Yuqori murakkablik" : score >= 48 ? "Kengaytirilgan" : "Standart";
+    const stackByService = {
+      "Interactive web": ["REACT", "VITE", "RESPONSIVE UX"],
+      "Digital identity": ["FIGMA", "SVG", "DESIGN SYSTEM"],
+      "Motion systems": ["GSAP", "THREE.JS", "MOTION DESIGN"],
+      "Creative technology": ["THREE.JS", "WEBGPU / WEBGL", "WORKERS"]
+    };
+    const additions = [];
+    if (brief.scope.includes("UX / strategiya")) additions.push("USER RESEARCH");
+    if (brief.scope.includes("Visual design")) additions.push("VISUAL SYSTEM");
+    if (brief.scope.includes("Frontend development")) additions.push("FRONTEND");
+    if (brief.scope.includes("3D / motion")) additions.push("3D / MOTION");
+    if (brief.scope.includes("CMS / integratsiya")) additions.push("SUPABASE / API");
+    return {
+      score,
+      level,
+      stack: [...new Set([...stackByService[brief.service], ...additions])],
+      deliverables: [
+        "Loyiha yo‘nalishi va qisqa texnik tavsif",
+        brief.scope.includes("UX / strategiya") ? "UX oqimi va foydalanuvchi ssenariylari" : "Asosiy sahifa va kontent tuzilmasi",
+        brief.scope.includes("Frontend development") ? "Responsive frontend prototipi" : "Vizual/prototip konsepsiyasi",
+        brief.scope.includes("3D / motion") ? "Interaktiv 3D yoki motion tajribasi" : "Sinov va sifat nazorati rejasi"
+      ]
+    };
+  }, [brief.service, brief.scope]);
+
+
+
   const toggleScope = (item) => setBrief((current) => ({
     ...current,
     scope: current.scope.includes(item) ? current.scope.filter((value) => value !== item) : [...current.scope, item]
@@ -213,8 +291,10 @@ function BriefBuilder({ onApplyBrief }) {
     "Maqsad: " + brief.outcome,
     "Kerakli qismlar: " + (brief.scope.length ? brief.scope.join(", ") : "Aniqlashtiriladi"),
     "Muddat: " + brief.timeframe,
+    "Murakkablik indeksi: " + recommendation.score + "/100 — " + recommendation.level,
+    "Tavsiya etilgan texnologiyalar: " + recommendation.stack.join(", "),
     "",
-    "Tafsilotlarni birgalikda aniqlashtirish mumkin."
+    "Bu avtomatik dastlabki tavsiya; narx yoki aniq muddat va’dasi emas."
   ].join("\n");
 
   async function copyBrief() {
@@ -240,7 +320,13 @@ function BriefBuilder({ onApplyBrief }) {
           {step === 3 && <div className="brief-step" data-testid="brief-step"><span className="eyebrow">04 / MUDDAT</span><h3>Qachon tayyor bo‘lishi kerak?</h3><div className="brief-choice-stack">{timelineOptions.map((item) => <button type="button" key={item} className={brief.timeframe === item ? "brief-choice is-selected" : "brief-choice"} aria-pressed={brief.timeframe === item} onClick={() => setBrief((current) => ({ ...current, timeframe: item }))}>{item}<span>↗</span></button>)}</div></div>}
 
           {step < 4 && <div className="brief-actions"><button type="button" className="brief-back" onClick={() => setStep((value) => Math.max(0, value - 1))} disabled={step === 0}>← ORQAGA</button><button type="button" className="button button-acid" onClick={() => setStep((value) => Math.min(4, value + 1))}>{step < 3 ? "KEYINGI QADAM" : "BRIEF’NI KO‘RISH"} <Arrow /></button></div>}
-          {step === 4 && <div className="brief-result" data-testid="brief-result"><div className="result-top"><span className="eyebrow">YOUR PROJECT OUTLINE</span><span className="result-mark">TALQERIN / 01</span></div><h3>Yo‘nalish aniq.</h3><pre>{summary}</pre><div className="result-actions"><button type="button" className="button button-acid" onClick={() => onApplyBrief(summary, brief.service)}>Formaga qo‘shish <Arrow /></button><button type="button" className="brief-copy" onClick={copyBrief}>{copied ? "NUSXALANDI ✓" : "BRIEF’NI NUSXALASH ↗"}</button></div><button type="button" className="brief-reset" onClick={() => { setStep(0); setCopied(false); }}>Qayta boshlash ↺</button></div>}
+          {step === 4 && <div className="brief-result" data-testid="brief-result"><div className="result-top"><span className="eyebrow">YOUR PROJECT OUTLINE</span><span className="result-mark">TALQERIN / 01</span></div><h3>Yo‘nalish aniq.</h3>
+            <div className="brief-intelligence">
+              <div className="brief-score"><div><span className="eyebrow">SCOPE COMPLEXITY</span><strong>{recommendation.score}<small>/100</small></strong><span>{recommendation.level}</span></div><div className="brief-score-track"><i style={{ width: recommendation.score + "%" }} /></div></div>
+              <div className="brief-recommendation"><span className="eyebrow">TAVSIYA ETILGAN TEXNOLOGIYALAR</span><div>{recommendation.stack.map((item) => <span key={item}>{item}</span>)}</div></div>
+              <div className="brief-recommendation"><span className="eyebrow">BRIEF NATIJALARI</span><ul>{recommendation.deliverables.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            </div>
+            <pre>{summary}</pre><p className="brief-estimate-note">Indeks — tanlangan funksiyalar soni va xizmat turiga asoslangan qoida-dvigatelining ko‘rsatkichi. Bu narx, ish kunlari yoki kafolatlangan natija hisob-kitobi emas.</p><div className="result-actions"><button type="button" className="button button-acid" onClick={() => onApplyBrief(summary, brief.service)}>Formaga qo‘shish <Arrow /></button><button type="button" className="brief-copy" onClick={copyBrief}>{copied ? "NUSXALANDI ✓" : "BRIEF’NI NUSXALASH ↗"}</button></div><button type="button" className="brief-reset" onClick={() => { setStep(0); setCopied(false); }}>Qayta boshlash ↺</button></div>}
         </div>
       </div>
     </section>
@@ -412,14 +498,23 @@ export default function App() {
       return;
     }
     try {
-      const { error } = await supabase.from("nova_contact_messages").insert({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        project_type: form.project,
-        message: form.message.trim(),
-        source: "talqerin-web"
+      const { data, error } = await supabase.functions.invoke("talqerin-contact", {
+        body: {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          projectType: form.project,
+          message: form.message.trim(),
+          website: form.company
+        }
       });
-      if (error) throw error;
+      if (error) {
+        if (error.context?.status === 429) {
+          setStatus({ type: "error", text: "Bu emaildan yaqinda bir nechta xabar yuborilgan. 10 daqiqadan keyin qayta urinib ko‘ring." });
+          return;
+        }
+        throw error;
+      }
+      if (!data?.ok) throw new Error("Contact endpoint returned an unexpected response.");
     } catch (submissionError) {
       console.error("Contact form submission failed:", submissionError);
       setStatus({ type: "error", text: "Xabar yuborilmadi. Birozdan keyin qayta urinib ko‘ring." });
