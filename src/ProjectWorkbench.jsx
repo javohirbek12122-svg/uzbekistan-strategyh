@@ -649,7 +649,7 @@ export default function ProjectWorkbench({ id }) {
       <div className="workbench-toolbar">
         <div className="workbench-status"><span className="workbench-live-dot" />{status}</div>
         <div className="workbench-toolbar-actions">
-          <button type="button" className="workbench-button" onClick={saveSnapshot}>Snapshot</button>
+          <button type="button" className="workbench-button" onClick={() => saveSnapshot()}>Snapshot</button>
           <button type="button" className="workbench-button" onClick={saveCloud} disabled={!session || busy==="cloud"}>Cloud Save</button>
           <button type="button" className="workbench-button" onClick={loadCloud} disabled={!session || busy==="load"}>Cloud Load</button>
           <button type="button" className="workbench-button workbench-button-acid" onClick={runPreview}>Run Preview ↗</button>
