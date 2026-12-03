@@ -48,16 +48,27 @@ test("header uses full navigation on wide screens and compact navigation on tabl
   }
   for (const width of [1200, 1180, 1024, 900, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.reload();
     const menu = page.locator(".menu-toggle");
+    await expect(page.locator(".site-header")).toBeVisible();
     await expect(menu).toBeVisible();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator(".main-nav.is-open")).toBeVisible();
+    await expect(page.locator("#main-navigation a").first()).toBeFocused();
     await expectNoHorizontalOverflow(page, "compact header");
     await page.keyboard.press("Escape");
     await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toBeFocused();
   }
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.reload();
+  await page.locator(".menu-toggle").click();
+  await expect(page.locator(".main-nav.is-open")).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
+  await expect(page.locator(".menu-toggle")).toBeHidden();
 });
 
 const routeCases = [
