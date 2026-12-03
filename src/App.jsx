@@ -76,7 +76,7 @@ class SceneErrorBoundary extends Component {
 
 function Header({ onOpenUzbekistanFact }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [["#work", "Ishlar"], ["#projects", "TALQERIN LAB"], ["#services", "Xizmatlar"], ["#lab", "Playground"], ["#contact", "Hamkorlik"]];
+  const links = [["#strategy", "Yondashuv"], ["#services", "Xizmatlar"], ["#work", "Ishlar"], ["#projects", "50 loyiha"], ["#pilot-workspace", "Pilot"]];
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onKeyDown = (event) => { if (event.key === "Escape") setMenuOpen(false); };
@@ -91,14 +91,13 @@ function Header({ onOpenUzbekistanFact }) {
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
           {links.map(([href, label], index) => (
             <span className="nav-entry" key={href}>
-              <UzbekistanFlagButton compact onClick={() => { setMenuOpen(false); onOpenUzbekistanFact?.(); }} />
               <a href={href} onClick={() => setMenuOpen(false)}>{label}<sup>0{index + 1}</sup></a>
             </span>
           ))}
         </nav>
         <div className="header-cta-wrap">
           <UzbekistanFlagButton onClick={onOpenUzbekistanFact} />
-          <a className="header-cta" href="#brief">Brief yaratish <Arrow /></a>
+          <a className="header-cta" href="#contact">Bog‘lanish <Arrow /></a>
         </div>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
       </header>
@@ -148,9 +147,9 @@ function Portfolio() {
 
   return (
     <section className="work section-wrap" id="work">
-      <SectionHeading index="04" title="Selected work" note="PROTOTYPES / CASE STUDIES" />
+      <SectionHeading index="04" title="Ishlarimiz" note="KONSEPTLAR / TASDIQLANGAN NATIJALAR" />
       <div className="work-heading reveal">
-        <div><span className="eyebrow eyebrow-acid">CONCEPTS ARE CLEARLY LABELLED</span><h2>Ideas made<br /><em>useful.</em></h2></div>
+        <div><span className="eyebrow eyebrow-acid">HAR BIR ISHNING HOLATI OCHIQ</span><h2>G‘oyadan<br /><em>amaliyotga.</em></h2></div>
         <p>Portfolio’da konsept tadqiqotlar va keyinchalik ruxsat bilan e’lon qilinadigan amaliy case study’lar ajratiladi. Har bir ish muammo, yondashuv va tekshiriladigan natija bilan tushuntiriladi.</p>
       </div>
       <div className="portfolio-toolbar reveal">
@@ -230,9 +229,9 @@ function EvidenceFramework() {
 
   return (
     <section className="evidence-section section-wrap" id="evidence" aria-labelledby="evidence-title">
-      <div className="section-heading reveal"><span className="eyebrow">05 / EVIDENCE STANDARD</span><span className="section-note">NO CLAIM WITHOUT PROOF</span></div>
+      <div className="section-heading reveal"><span className="eyebrow">05 / DALIL STANDARTI</span><span className="section-note">DALILSIZ DA’VO YO‘Q</span></div>
       <div className="evidence-heading reveal">
-        <div><span className="eyebrow eyebrow-acid">TRANSPARENT PROJECT MATURITY</span><h2 id="evidence-title">From concept<br /><em>to evidence.</em></h2></div>
+        <div><span className="eyebrow eyebrow-acid">LOYIHA BOSQICHLARI OCHIQ KO‘RSATILADI</span><h2 id="evidence-title">G‘oyadan<br /><em>dalilgacha.</em></h2></div>
         <p>Har bir loyiha qaysi bosqichda ekanini ochiq ko‘rsatamiz. Konsept, prototip, pilot va production bir xil narsa emas — ularni aralashtirmaymiz.</p>
       </div>
       <ol className="evidence-grid">
@@ -400,8 +399,8 @@ function BriefBuilder({ onApplyBrief }) {
 function Process() {
   return (
     <section className="process-section section-wrap" id="process">
-      <SectionHeading index="08" title="How we work" note="VALIDATE BEFORE SCALE" />
-      <div className="process-heading reveal"><h2>Clear steps.<br /><em>Better outcomes.</em></h2><p>Yaxshi natija tasodif emas. U izchil qarorlar va doimiy tekshiruvlardan quriladi.</p></div>
+      <SectionHeading index="08" title="Qanday ishlaymiz?" note="AVVAL SINOV / KEYIN KENGAYTIRISH" />
+      <div className="process-heading reveal"><h2>Aniq qadamlar.<br /><em>Asosli natijalar.</em></h2><p>Avval muammoni va foydalanuvchini tushunamiz, keyin kichik prototipni sinaymiz. Faqat dalil bilan o‘zini oqlagan yechimni kengaytiramiz.</p></div>
       <div className="process-grid">{processSteps.map((item) => <article className="process-card reveal" key={item.no}><div className="process-card-top"><span>{item.no}</span><span>{item.time}</span></div><div className="process-shape" aria-hidden="true"><i /><i /><i /></div><h3>{item.title}</h3><p>{item.copy}</p><span className="process-line" /></article>)}</div>
     </section>
   );
@@ -618,26 +617,34 @@ export default function App() {
             <i className="network-formula formula-09">lim n→∞</i>
           </div>
           <div className="hero-copy">
-            <div className="hero-kicker"><span className="status-dot" />INDEPENDENT DIGITAL INNOVATION STUDIO / TASHKENT</div>
-            <h1 className="hero-title"><span className="hero-title-line">IDEAS</span><span className="hero-title-line title-second">INTO</span><span className="hero-title-line title-outline">IMPACT<span className="title-period">.</span></span></h1>
-            <p className="hero-description">TALQERIN real muammolarni tadqiqot, dizayn va muhandislik orqali ishlaydigan raqamli mahsulotlar, prototiplar va platformalarga aylantiradi.</p>
-            <div className="hero-actions"><a className="button button-acid" href="#work">Yechimlarni ko‘rish <Arrow /></a><a className="text-link" href="#brief">Loyiha briefi <span>↘</span></a></div>
+            <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI / TOSHKENT</div>
+            <h1 className="hero-title"><span className="hero-title-line">MUAMMODAN</span><span className="hero-title-line title-second">YECHIMGACHA<span className="title-period">.</span></span></h1>
+            <p className="hero-description">TALQERIN — real muammolarni o‘rganib, ularni foydali raqamli yechimlarga aylantiradigan mustaqil studiya. Ta’lim va yoshlar ekotizimi, biznes hamda tashkilotlar uchun web-platformalar, prototiplar va raqamli vositalar yaratamiz.</p>
+            <div className="hero-audience-block" aria-label="TALQERIN ustuvor yo‘nalishlari">
+              <span className="hero-audience-label">KIMLAR UCHUN</span>
+              <div className="hero-audience">
+                <span>Ta’lim va yoshlar</span>
+                <span>Biznes va startaplar</span>
+                <span>Tashkilotlar</span>
+              </div>
+            </div>
+            <div className="hero-actions"><a className="button button-acid" href="#contact">Loyiha haqida gaplashish <Arrow /></a><a className="text-link" href="#process">Qanday ishlaymiz? <span>↘</span></a></div>
           </div>
-          <div className="hero-art"><div className="art-label label-top">FIG. 001 / INTERACTIVE MATTER</div><SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary><div className="art-label label-bottom"><span>ROTATE / EXPLORE</span><span>WEBGPU / TSL STUDY</span></div><div className="art-cross cross-one">+</div><div className="art-cross cross-two">+</div></div>
-          <div className="hero-foot"><span>FROM PROBLEM TO PRODUCT</span><span>TASHKENT / GLOBAL OUTLOOK</span><a href="#studio">SCROLL TO EXPLORE ↓</a></div>
+          <div className="hero-art"><div className="art-label label-top">FIG. 001 / TALQERIN DIGITAL SYSTEMS</div><SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary><div className="art-label label-bottom"><span>O‘RGANISH / INTERAKSIYA</span><span>3D / DATA VISUALISATION</span></div><div className="art-cross cross-one">+</div><div className="art-cross cross-two">+</div></div>
+          <div className="hero-foot"><span>MUAMMO → TADQIQOT → PROTOTIP → SINOV</span><span>TOSHKENT / O‘ZBEKISTON</span><a href="#studio">YONDASHUVNI KO‘RISH ↓</a></div>
         </section>
 
-        <div className="ticker" aria-label="TALQERIN digital innovation principles"><div className="ticker-track"><span>UNDERSTAND THE PROBLEM <i>✳</i> PROVE THE IDEA <i>✳</i> BUILD WHAT MATTERS <i>✳</i></span><span>UNDERSTAND THE PROBLEM <i>✳</i> PROVE THE IDEA <i>✳</i> BUILD WHAT MATTERS <i>✳</i></span></div></div>
+        <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
 
         <section className="intro section-wrap" id="studio">
-          <SectionHeading index="01" title="Our mission" note="REAL PROBLEMS. USEFUL TECHNOLOGY." />
+          <SectionHeading index="01" title="Missiyamiz" note="REAL MUAMMOLAR / FOYDALI TEXNOLOGIYA" />
           <div className="intro-grid"><h2 className="intro-title reveal">Real muammolar.<br /><em>Ishlaydigan yechimlar.</em></h2><div className="intro-copy reveal"><p>TALQERIN — mustaqil raqamli innovatsiya studiyasi. Biz avval muammoni va undan foydalanadigan insonlarni tushunamiz; keyin yechimni prototipda sinab, foydasi tasdiqlangan qismini mahsulotga aylantiramiz.</p><a className="under-link" href="#strategy">TALQERIN modelini ko‘rish <Arrow /></a></div></div>
           <div className="principle-grid reveal"><div><span>01</span><strong>Problem before pixels</strong><p>Avval foydalanuvchi muammosi, keyin interfeys.</p></div><div><span>02</span><strong>Evidence over claims</strong><p>Har bir da’vo tekshiriladigan natijaga tayanadi.</p></div><div><span>03</span><strong>Useful by design</strong><p>Tezlik, qulaylik va foydalanish qiymati birga.</p></div></div>
         </section>
 
         <section className="strategy-section section-wrap" id="strategy" aria-labelledby="strategy-title">
           <div className="section-heading reveal"><span className="eyebrow">02 / THE TALQERIN MODEL</span><span className="section-note">ONE MISSION / THREE ENGINES</span></div>
-          <div className="strategy-heading reveal"><div><span className="eyebrow eyebrow-acid">STUDIO × LAB × PRODUCTS</span><h2 id="strategy-title">One mission.<br /><em>Three engines.</em></h2></div><p>Uch yo‘nalish alohida-alohida loyiha emas. Studio muammoni yechadi, Lab yangi usullarni tekshiradi, Products esa takroriy qiymat yaratadigan vositalarni rivojlantiradi.</p></div>
+          <div className="strategy-heading reveal"><div><span className="eyebrow eyebrow-acid">STUDIO × LAB × PRODUCTS</span><h2 id="strategy-title">Bir maqsad.<br /><em>Uch yo‘nalish.</em></h2></div><p>Bu uch yo‘nalish bitta vazifaga xizmat qiladi: Studio real muammoni yechadi, Lab yangi usullarni tekshiradi, Products esa qayta foydalanish mumkin bo‘lgan raqamli vositalarni rivojlantiradi.</p></div>
           <div className="strategy-pillar-grid">
             {strategyPillars.map((pillar) => <article className="strategy-pillar reveal" key={pillar.number}>
               <div className="strategy-pillar-top"><span>{pillar.number} / {pillar.name}</span><i aria-hidden="true">↗</i></div>
@@ -650,7 +657,7 @@ export default function App() {
         </section>
 
         <section className="services section-wrap" id="services">
-          <SectionHeading index="03" title="What we build" note="CAPABILITIES / NOT EMPTY PROMISES" />
+          <SectionHeading index="03" title="Xizmatlarimiz" note="ANIQ IMKONIYATLAR / OCHIQ CHEGARALAR" />
           <div className="services-intro reveal"><h2>Strategy meets<br /><em>engineering.</em></h2><p>Har bir xizmat discovery’dan prototip va sifat tekshiruvigacha aniq ko‘lam bilan bajariladi.</p></div>
           <div className="service-list">{services.map((item) => <details className="service-row reveal" key={item.number}><summary><span className="service-number">{item.number}</span><span className="service-main"><strong>{item.title}</strong><small>{item.copy}</small></span><span className="service-tag">{item.tag}</span><span className="service-arrow">+</span></summary><div className="service-detail"><span className="eyebrow">POSSIBLE BUILDING BLOCKS</span><div>{item.includes.map((part) => <span key={part}>{part}</span>)}</div></div></details>)}</div>
         </section>
