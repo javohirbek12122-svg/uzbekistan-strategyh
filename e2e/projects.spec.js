@@ -9,7 +9,7 @@ test("TALQERIN Lab project library preserves all 50 original projects and uses u
   await expect(section).toContainText("12 STARTAP · 38 AMALIY");
 
   for (let index = 0; index < 5; index += 1) {
-    const more = page.getByRole("button", { name: /Yana \\d+ ta ko‘rsatish/ });
+    const more = page.getByRole("button", { name: /Yana \d+ ta ko‘rsatish/ });
     if (!(await more.count())) break;
     await more.click();
   }
@@ -71,4 +71,19 @@ test("project catalogue filters reset pagination and expose the selected state",
   await expect(section.locator(".project-card")).toHaveCount(1);
   await expect(section.locator(".project-card").first()).toContainText("Interaktiv krossvord");
   await expect(section.locator(".projects-results")).toContainText("01 / 01");
+});
+
+
+test("home navigation resolves deferred pilot and project sections", async ({ page }) => {
+  await page.goto("/");
+
+  await page.locator('.nav-entry a[href="#pilot-workspace"]').click();
+  await expect(page).toHaveURL(/#pilot-workspace$/);
+  await expect(page.locator("#pilot-workspace .pilot-workspace")).toBeVisible();
+  await expect(page.locator("#pilot-workspace .pilot-readiness")).toBeVisible();
+
+  await page.locator('.nav-entry a[href="#projects"]').click();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator("#projects .projects-section")).toBeVisible();
+  await expect(page.locator("#projects .project-card")).toHaveCount(12);
 });
