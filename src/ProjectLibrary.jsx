@@ -45,7 +45,7 @@ export default function ProjectLibrary() {
   return (
     <section className="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
       <div className="section-heading">
-        <span className="eyebrow">05 / TALQERIN LAB · PRACTICE INDEX</span>
+        <span className="eyebrow">06 / TALQERIN LAB · PRACTICE INDEX</span>
         <span className="section-note">PRACTICE · BUILD · LEARN</span>
       </div>
       <div className="projects-intro">
