@@ -1,3 +1,6 @@
+import { isSafeWorkspacePath } from "./lib/workspaceValidation.js";
+import { readZipEntryBytes } from "./lib/workspaceArchive.js";
+
 const MAX_CAPTURE_BYTES = 1_500_000;
 const MAX_MANIFEST_BYTES = 512_000;
 const MAX_SCRIPT_BYTES = 14_000;
@@ -207,9 +210,13 @@ export async function importReaScriptExportZip(file, existingFiles) {
   if (!entries.length || entries.length > 1200) throw new Error("REA ZIP ichidagi fayllar soni me’yordan oshdi.");
 
   const byName = new Map();
+  const archivePaths = new Set();
   for (const entry of entries) {
     const original = entry.unsafeOriginalName || entry.name;
     if (!safeArchivePath(original) || !safeArchivePath(entry.name)) throw new Error("ZIP ichida xavfli fayl yo‘li topildi.");
+    const normalizedArchivePath = entry.name.normalize("NFC").toLocaleLowerCase("en-US");
+    if (archivePaths.has(normalizedArchivePath)) throw new Error("ZIP ichida takroriy yoki registri bilan farqlanadigan fayl yo‘li bor.");
+    archivePaths.add(normalizedArchivePath);
     const mode = Number(entry.unixPermissions || 0);
     if ((mode & 0o170000) === 0o120000) throw new Error("Symbolic link mavjud; import xavfsizlik uchun bekor qilindi.");
     byName.set(entry.name, entry);
@@ -229,6 +236,13 @@ export async function importReaScriptExportZip(file, existingFiles) {
   const baseFiles = Object.fromEntries(Object.entries(object(existingFiles) || {}).filter(([path]) =>
     path !== "REA-EVIDENCE.json" && path !== "REA-EVIDENCE.md"
   ));
+  const occupiedPaths = new Set();
+  for (const [path, content] of Object.entries(baseFiles)) {
+    if (!isSafeWorkspacePath(path) || typeof content !== "string") {
+      throw new Error("Joriy workspace’da xavfsiz bo‘lmagan fayl yo‘li yoki mazmuni bor.");
+    }
+    occupiedPaths.add(path.normalize("NFC").toLocaleLowerCase("en-US"));
+  }
   const slots = Math.min(22, Math.max(0, 30 - Object.keys(baseFiles).length - 2));
   if (slots < 1) throw new Error("REA Evidence uchun Workbench’da bo‘sh fayl limiti yo‘q.");
   let totalBytes = Object.values(baseFiles).reduce((sum, value) => sum + new TextEncoder().encode(String(value)).byteLength, 0);
@@ -253,26 +267,29 @@ export async function importReaScriptExportZip(file, existingFiles) {
       skippedScripts.push({ path: script.relativePath, reason: "ZIP ichida source topilmadi" });
       continue;
     }
-    const size = Number(entry._data?.uncompressedSize);
-    if (!Number.isSafeInteger(size) || size > 14_000) {
-      skippedScripts.push({ path: script.relativePath, reason: "14 KB file limitidan katta yoki hajmi noma’lum" });
-      continue;
-    }
-    if (script.bytes !== null && size !== script.bytes) {
-      skippedScripts.push({ path: script.relativePath, reason: "Manifest byte count mos kelmadi" });
-      continue;
-    }
-    if (totalBytes + size > MAX_IMPORT_BYTES - 24_000) {
-      skippedScripts.push({ path: script.relativePath, reason: "280 KB workspace limiti" });
+    const declaredSize = entry._data?.uncompressedSize;
+    if (Number.isSafeInteger(declaredSize) && declaredSize > MAX_SCRIPT_BYTES) {
+      skippedScripts.push({ path: script.relativePath, reason: "14 KB file limitidan katta" });
       continue;
     }
     let bytes;
     let content;
     try {
-      bytes = await entry.async("uint8array");
+      bytes = await readZipEntryBytes(entry, MAX_SCRIPT_BYTES);
       content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    } catch {
-      skippedScripts.push({ path: script.relativePath, reason: "UTF-8 matnli source emas" });
+    } catch (error) {
+      skippedScripts.push({
+        path: script.relativePath,
+        reason: error?.message?.includes("limitidan oshdi") ? "14 KB file limitidan katta" : "UTF-8 matnli source emas"
+      });
+      continue;
+    }
+    if (script.bytes !== null && bytes.byteLength !== script.bytes) {
+      skippedScripts.push({ path: script.relativePath, reason: "Manifest byte count mos kelmadi" });
+      continue;
+    }
+    if (totalBytes + bytes.byteLength > MAX_IMPORT_BYTES - 24_000) {
+      skippedScripts.push({ path: script.relativePath, reason: "280 KB workspace limiti" });
       continue;
     }
     if (script.sha256) {
@@ -288,14 +305,16 @@ export async function importReaScriptExportZip(file, existingFiles) {
       }
     }
     const workspacePath = "rea-evidence/" + relative;
-    if (baseFiles[workspacePath] !== undefined) {
-      skippedScripts.push({ path: script.relativePath, reason: "Shu nomli Evidence source allaqachon workspace’da bor; ustidan yozilmadi" });
-      continue;
-    }
-    if (!safeArchivePath(workspacePath) || !safeReaRelativePath(relative)) {
+    const normalizedWorkspacePath = workspacePath.normalize("NFC").toLocaleLowerCase("en-US");
+    if (!safeReaRelativePath(relative) || !isSafeWorkspacePath(workspacePath)) {
       skippedScripts.push({ path: script.relativePath, reason: "Workbench path xavfsiz emas" });
       continue;
     }
+    if (occupiedPaths.has(normalizedWorkspacePath)) {
+      skippedScripts.push({ path: script.relativePath, reason: "Shu nomli yoki o‘xshash Evidence source workspace’da allaqachon bor; ustidan yozilmadi" });
+      continue;
+    }
+    occupiedPaths.add(normalizedWorkspacePath);
     importedFiles[workspacePath] = content;
     totalBytes += bytes.byteLength;
     importedScripts.push({
