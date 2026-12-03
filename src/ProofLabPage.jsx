@@ -105,7 +105,7 @@ export default function ProofLabPage() {
     document.getElementById("main-content")?.focus({ preventScroll: true });
   }, []);
 
-  const [form, setForm = useState({
+  const [form, setForm] = useState({
     title: "",
     question: "",
     hypothesis: "",
