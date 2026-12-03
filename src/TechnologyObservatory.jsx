@@ -32,7 +32,7 @@ function ChipScene({ stageIndex, viewMode }) {
     let frameId = 0;
     let resizeObserver;
     let active = true;
-    let inView = true;
+    let inView = !("IntersectionObserver" in window);
     let reducedMotion = false;
 
     const materialPool = [];
@@ -297,12 +297,49 @@ function ChipScene({ stageIndex, viewMode }) {
 
       const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       reducedMotion = motionQuery.matches;
-      const onMotionChange = (event) => { reducedMotion = event.matches; };
+
+      const stopAnimation = () => {
+        if (frameId) window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      };
+      const renderOnce = () => {
+        if (active && inView && !document.hidden) renderer.render(scene, camera);
+      };
+      const animate = () => {
+        frameId = 0;
+        if (!active || !inView || document.hidden) return;
+        if (reducedMotion || sceneApiRef.current?.viewMode === "cross") {
+          renderer.render(scene, camera);
+          return;
+        }
+        waferGroup.rotation.y += 0.0008;
+        scanLine.position.x = Math.sin(performance.now() * 0.00042) * 1.4;
+        renderer.render(scene, camera);
+        frameId = window.requestAnimationFrame(animate);
+      };
+      const updateAnimation = () => {
+        const shouldAnimate = active && inView && !document.hidden &&
+          !reducedMotion && sceneApiRef.current?.viewMode !== "cross";
+        host.dataset.animationState = shouldAnimate ? "running" : "paused";
+        if (shouldAnimate) {
+          if (!frameId) frameId = window.requestAnimationFrame(animate);
+        } else {
+          stopAnimation();
+          renderOnce();
+        }
+      };
+      const onMotionChange = (event) => {
+        reducedMotion = event.matches;
+        updateAnimation();
+      };
+      const onDocumentVisibilityChange = () => updateAnimation();
       motionQuery.addEventListener?.("change", onMotionChange);
+      document.addEventListener("visibilitychange", onDocumentVisibilityChange);
 
       const visibilityObserver = "IntersectionObserver" in window
         ? new IntersectionObserver((entries) => {
           inView = entries.some((entry) => entry.isIntersecting);
+          updateAnimation();
         }, { rootMargin: "180px" })
         : null;
       visibilityObserver?.observe(host);
@@ -326,6 +363,7 @@ function ChipScene({ stageIndex, viewMode }) {
         waferGroup.rotation.y += dx * 0.006;
         waferGroup.rotation.x = THREE.MathUtils.clamp(waferGroup.rotation.x + dy * 0.003, -0.42, 0.42);
         drag = { x: event.clientX, y: event.clientY };
+        if (reducedMotion) renderer.render(scene, camera);
       };
       const onPointerUp = () => { drag = null; };
       const onKeyDown = (event) => {
@@ -370,21 +408,12 @@ function ChipScene({ stageIndex, viewMode }) {
         onPointerMove,
         onPointerUp,
         onKeyDown,
+        onDocumentVisibilityChange,
+        updateAnimation,
         host,
         viewMode: viewModeRef.current
       };
-
-      const animate = () => {
-        if (!active) return;
-        frameId = window.requestAnimationFrame(animate);
-        if (!inView || document.hidden) return;
-        if (!reducedMotion && sceneApiRef.current?.viewMode !== "cross") {
-          waferGroup.rotation.y += 0.0008;
-          scanLine.position.x = Math.sin(performance.now() * 0.00042) * 1.4;
-        }
-        renderer.render(scene, camera);
-      };
-      frameId = window.requestAnimationFrame(animate);
+      updateAnimation();
     } catch (error) {
       console.warn("TALQERIN chip model is unavailable; showing a static fallback.", error);
       setFailed(true);
@@ -397,6 +426,7 @@ function ChipScene({ stageIndex, viewMode }) {
       const api = sceneApiRef.current;
       if (api) {
         api.motionQuery.removeEventListener?.("change", api.onMotionChange);
+        document.removeEventListener("visibilitychange", api.onDocumentVisibilityChange);
         api.visibilityObserver?.disconnect();
         api.renderer.domElement.removeEventListener("webglcontextlost", api.onContextLost);
         api.host.removeEventListener("pointerdown", api.onPointerDown);
@@ -442,6 +472,7 @@ function ChipScene({ stageIndex, viewMode }) {
     api.selectionMaterial.emissive.copy(api.selectionMaterial.color);
     api.scanLine.visible = stageIndex >= 4 && stageIndex <= 9 && viewMode !== "cross";
     api.renderer.render(api.scene, api.camera);
+    api.updateAnimation();
   }, [stageIndex, viewMode]);
 
   const currentStep = chipManufacturingStages[stageIndex];
