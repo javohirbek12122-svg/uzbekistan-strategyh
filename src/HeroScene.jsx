@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three/webgpu";
 import { generateFibonacciShell } from "./engine/fibonacci";
 import { generateParticleField } from "./engine/particleField";
+import { equirectangularTextureOffsetForCenterLongitude } from "./lib/earthProjection";
 import {
   abs,
   color,
@@ -19,7 +20,7 @@ import {
 
 
 const EARTH_TEXTURE_URL = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg";
-const EARTH_TEXTURE_OFFSET_X = -0.5 + (69.28 / 180);
+const EARTH_TEXTURE_OFFSET_X = equirectangularTextureOffsetForCenterLongitude(69.28);
 
 function createCloudTexture() {
   const width = 512;
