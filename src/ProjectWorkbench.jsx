@@ -3,6 +3,7 @@ const WorkbenchCodeEditor = lazy(() => import("./WorkbenchCodeEditor.jsx"));
 import { projects } from "./data/projects.js";
 import { supabase } from "./lib/supabase.js";
 import { importReaScriptExportZip, summarizeReaCapture } from "./reaEvidence.js";
+import { buildProposalDiff } from "./lib/proposalDiff.js";
 import "./project-workbench.css";
 
 const MAX_FILES = 30;
@@ -177,6 +178,7 @@ export default function ProjectWorkbench({ id }) {
   const [aiTask, setAiTask] = useState("");
   const [proposal, setProposal] = useState(null);
   const [proposalFile, setProposalFile] = useState("");
+  const [selectedProposalPaths, setSelectedProposalPaths] = useState([]);
   const [cloudVersions, setCloudVersions] = useState([]);
   const [showHistory, setShowHistory] = useState(false);
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
@@ -191,6 +193,16 @@ export default function ProjectWorkbench({ id }) {
   }, [workspace.files]);
   const previewDoc = useMemo(() => makePreview(workspace.files), [workspace.files]);
   const activeContent = workspace.files[activeFile] ?? "";
+  const proposalReviewFiles = useMemo(() => (proposal?.files || []).map((file) => {
+    const exists = Object.prototype.hasOwnProperty.call(workspace.files, file.path);
+    return {
+      ...file,
+      exists,
+      diff: buildProposalDiff(exists ? workspace.files[file.path] : "", file.content)
+    };
+  }), [proposal, workspace.files]);
+  const activeProposalFile = proposalReviewFiles.find((file) => file.path === proposalFile) || proposalReviewFiles[0] || null;
+  const selectedProposalCount = proposalReviewFiles.filter((file) => selectedProposalPaths.includes(file.path)).length;
   useEffect(() => {
     const key = `talqerin-lab-v1:${id}`;
     const timer = window.setTimeout(() => {
@@ -273,11 +285,11 @@ export default function ProjectWorkbench({ id }) {
     if (activeFile === path) setActiveFile("index.html");
   };
 
-  const saveSnapshot = () => {
+  const saveSnapshot = (note = "Manual local snapshot") => {
     const snapshot = {
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
-      note: "Manual local snapshot",
+      note,
       files: workspace.files
     };
     setLocalSnapshots((current) => [snapshot, ...current].slice(0, 5));
@@ -355,6 +367,7 @@ export default function ProjectWorkbench({ id }) {
     if (error) return setStatus("Cloud workspace yuklanmadi: " + error.message);
     if (!data) return setStatus("Cloud’da bu loyiha uchun saqlangan workspace yo‘q.");
     if (!window.confirm("Cloud’dagi revision " + data.revision + " lokal fayllarni almashtirsinmi?")) return;
+    saveSnapshot("Cloud Load’dan oldingi lokal holat");
     setWorkspace((current) => ({ ...current, files: data.files, cloudId: data.id, revision: data.revision }));
     setActiveFile(Object.keys(data.files)[0] || "index.html");
     setStatus("Cloud revision " + data.revision + " yuklandi.");
@@ -372,6 +385,7 @@ export default function ProjectWorkbench({ id }) {
 
   const restoreCloudVersion = async (version) => {
     if (!window.confirm("Revision " + version.revision + " ni qaytarasizmi? Joriy lokal fayllar almashtiriladi.")) return;
+    saveSnapshot("Cloud revision tiklashdan oldingi holat");
     setWorkspace((current) => ({ ...current, files: version.files }));
     setActiveFile(Object.keys(version.files)[0] || "index.html");
     setStatus("Eski versiya yuklandi. Saqlash uchun Cloud Save bosing.");
@@ -462,21 +476,39 @@ export default function ProjectWorkbench({ id }) {
     setBusy("");
     if (error) return setStatus("AI so‘rovi xatosi: " + error.message);
     if (data?.error) return setStatus(data.error);
-    setProposal(data);
-    setProposalFile(data.files?.[0]?.path || "");
-    setStatus("AI mustaqil kod taklifini tayyorladi. " + aiFiles.length + " ta fayl va REA Evidence konteksti yuborildi. Qo‘llashdan oldin fayllarni tekshiring.");
+    const seenPaths = new Set();
+    const proposedFiles = (Array.isArray(data?.files) ? data.files : []).filter((file) => {
+      if (!file || typeof file.path !== "string" || typeof file.content !== "string") return false;
+      if (!safePath(file.path) || file.path.startsWith("rea-evidence/") || ["REA-EVIDENCE.json", "REA-EVIDENCE.md"].includes(file.path)) return false;
+      if (seenPaths.has(file.path) || new TextEncoder().encode(file.content).byteLength > MAX_FILE_CHARS || isSensitive(file.content)) return false;
+      seenPaths.add(file.path);
+      return true;
+    }).slice(0, 12);
+    if (!proposedFiles.length) return setStatus("AI javobida xavfsiz va ruxsat etilgan fayl taklifi topilmadi.");
+    setProposal({ ...data, files: proposedFiles });
+    setProposalFile(proposedFiles[0].path);
+    setSelectedProposalPaths(proposedFiles.map((file) => file.path));
+    const rejected = Math.max(0, (Array.isArray(data?.files) ? data.files.length : 0) - proposedFiles.length);
+    setStatus("AI taklifi tayyor. " + proposedFiles.length + " ta fayl diff bilan tekshiruvga qo‘yildi." + (rejected ? " " + rejected + " ta mos kelmagan fayl chetlatildi." : ""));
   };
 
   const applyProposal = () => {
     if (!proposal?.files?.length) return;
-    if (!window.confirm("AI taklifidagi " + proposal.files.length + " ta fayl joriy workspace’ga qo‘llansinmi? Avval local snapshot saqlash tavsiya qilinadi.")) return;
-    setWorkspace((current) => ({
-      ...current,
-      files: { ...current.files, ...Object.fromEntries(proposal.files.map((file) => [file.path, file.content])) }
-    }));
-    setActiveFile(proposal.files[0].path);
+    const selectedFiles = proposal.files.filter((file) => selectedProposalPaths.includes(file.path));
+    if (!selectedFiles.length) return setStatus("Qo‘llash uchun kamida bitta faylni belgilang.");
+    const nextFiles = { ...workspace.files, ...Object.fromEntries(selectedFiles.map((file) => [file.path, file.content])) };
+    const fileCount = Object.keys(nextFiles).length;
+    const byteCount = Object.values(nextFiles).reduce((sum, content) => sum + new TextEncoder().encode(String(content)).byteLength, 0);
+    if (fileCount > MAX_FILES || byteCount > MAX_PROJECT_CHARS) {
+      return setStatus("Tanlangan AI taklifi workspace fayl yoki hajm limitidan oshib ketadi.");
+    }
+    if (!window.confirm(selectedFiles.length + " ta tanlangan AI fayli qo‘llansinmi? Avvalgi ish holati avtomatik snapshot qilinadi.")) return;
+    saveSnapshot("AI taklifini qo‘llashdan oldingi holat");
+    setWorkspace((current) => ({ ...current, files: nextFiles }));
+    setActiveFile(selectedFiles[0].path);
     setProposal(null);
-    setStatus("AI taklifi qo‘llandi. Preview va test bilan tekshiring.");
+    setSelectedProposalPaths([]);
+    setStatus(selectedFiles.length + " ta AI fayli qo‘llandi. Preview va test bilan tekshiring.");
   };
 
   const exportZip = async () => {
@@ -521,6 +553,7 @@ export default function ProjectWorkbench({ id }) {
       }
       if (!imported["index.html"]) throw new Error("ZIP ichida index.html bo‘lishi kerak.");
       if (!Object.keys(imported).length) throw new Error("Importga ruxsatli matnli fayl topilmadi.");
+      saveSnapshot("ZIP importdan oldingi lokal holat");
       setWorkspace((current) => ({ ...current, files: imported }));
       setActiveFile("index.html");
       setStatus(Object.keys(imported).length + " ta matnli fayl import qilindi.");
@@ -551,6 +584,7 @@ export default function ProjectWorkbench({ id }) {
       if (Object.keys(nextFiles).length > MAX_FILES || total > MAX_PROJECT_CHARS) {
         throw new Error("REA Evidence hisobotini saqlash uchun workspace’da joy yetarli emas.");
       }
+      saveSnapshot("REA Evidence importdan oldingi lokal holat");
       setWorkspace((current) => ({ ...current, files: nextFiles }));
       setActiveFile("REA-EVIDENCE.md");
       setReaImportMessage("REA capture metadata import qilindi. Xom DOM, cookie, storage qiymatlari va kod body’lari saqlanmadi.");
@@ -572,7 +606,7 @@ export default function ProjectWorkbench({ id }) {
     setReaImportMessage("");
     try {
       const result = await importReaScriptExportZip(file, workspace.files);
-      saveSnapshot();
+      saveSnapshot("REA script importdan oldingi lokal holat");
       setWorkspace((current) => ({ ...current, files: result.files }));
       setActiveFile(result.importedScripts[0]?.path || "REA-EVIDENCE.md");
       const note = result.importedScripts.length + " ta source import qilindi";
@@ -615,7 +649,7 @@ export default function ProjectWorkbench({ id }) {
       <div className="workbench-toolbar">
         <div className="workbench-status"><span className="workbench-live-dot" />{status}</div>
         <div className="workbench-toolbar-actions">
-          <button type="button" className="workbench-button" onClick={saveSnapshot}>Snapshot</button>
+          <button type="button" className="workbench-button" onClick={() => saveSnapshot()}>Snapshot</button>
           <button type="button" className="workbench-button" onClick={saveCloud} disabled={!session || busy==="cloud"}>Cloud Save</button>
           <button type="button" className="workbench-button" onClick={loadCloud} disabled={!session || busy==="load"}>Cloud Load</button>
           <button type="button" className="workbench-button workbench-button-acid" onClick={runPreview}>Run Preview ↗</button>
@@ -749,15 +783,65 @@ export default function ProjectWorkbench({ id }) {
             <small>AI limiti: 2 so‘rov / daqiqa / hisob. Yuborgan kodingiz Groq AI xizmatiga qayta ishlash uchun uzatiladi. Maxfiy kalit, email yoki shaxsiy ma’lumot yubormang.</small>
             {proposal && (
               <div className="workbench-proposal">
-                <span className="eyebrow">REVIEW BEFORE APPLY</span>
+                <span className="eyebrow">REVIEW BEFORE APPLY / FILE DIFF</span>
                 <strong>{proposal.summary}</strong>
-                <select value={proposalFile} onChange={(event)=>setProposalFile(event.target.value)}>
-                  {proposal.files.map((file)=> <option key={file.path} value={file.path}>{file.path}</option>)}
-                </select>
-                <pre>{proposal.files.find((file)=>file.path===proposalFile)?.content || ""}</pre>
+                <div className="workbench-proposal-stats">
+                  <span>{proposalReviewFiles.length} ta fayl</span>
+                  <span>{proposalReviewFiles.filter((file) => file.exists).length} ta o‘zgarish</span>
+                  <span>{proposalReviewFiles.filter((file) => !file.exists).length} ta yangi fayl</span>
+                  <span>{selectedProposalCount} ta tanlangan</span>
+                </div>
+                <div className="workbench-proposal-file-list" aria-label="AI taklifidagi fayllarni qo‘llash uchun tanlash">
+                  {proposalReviewFiles.map((file) => (
+                    <label className="workbench-proposal-file" key={file.path}>
+                      <input
+                        type="checkbox"
+                        checked={selectedProposalPaths.includes(file.path)}
+                        onChange={(event) => setSelectedProposalPaths((current) => event.target.checked ? [...current, file.path] : current.filter((path) => path !== file.path))}
+                      />
+                      <span className="workbench-proposal-file-copy">
+                        <strong>{file.path}</strong>
+                        <small>{file.exists ? "Mavjud fayl o‘zgaradi" : "Yangi fayl"} · +{file.diff.additions} / −{file.diff.deletions}</small>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {activeProposalFile && (
+                  <>
+                    <label className="workbench-diff-select">
+                      <span>DIFF / KO‘RILADIGAN FAYL</span>
+                      <select aria-label="Diff ko‘riladigan fayl" value={activeProposalFile.path} onChange={(event)=>setProposalFile(event.target.value)}>
+                        {proposalReviewFiles.map((file)=><option key={file.path} value={file.path}>{file.path}</option>)}
+                      </select>
+                    </label>
+                    <div className="workbench-diff-meta">
+                      <strong>{activeProposalFile.path}</strong>
+                      <span>{activeProposalFile.exists ? "MAVJUD FAYL" : "YANGI FAYL"} · +{activeProposalFile.diff.additions} / −{activeProposalFile.diff.deletions}</span>
+                    </div>
+                    <div className="workbench-diff" role="region" aria-label={activeProposalFile.path + " satrlar farqi"} tabIndex={0}>
+                      {activeProposalFile.diff.rows.length ? activeProposalFile.diff.rows.map((row, index) => (
+                        row.type === "omitted" ? (
+                          <div className="workbench-diff-omitted" key={activeProposalFile.path + "-omitted-" + index}>… {row.text}</div>
+                        ) : (
+                          <div className={"workbench-diff-line is-" + row.type} key={activeProposalFile.path + "-line-" + index}>
+                            <span>{row.oldLine ?? ""}</span>
+                            <span>{row.newLine ?? ""}</span>
+                            <b>{row.type === "add" ? "+" : row.type === "remove" ? "−" : " "}</b>
+                            <code>{row.text || " "}</code>
+                          </div>
+                        )
+                      )) : <p className="workbench-diff-empty">Fayl mazmuni o‘zgarmagan.</p>}
+                    </div>
+                    <small className="workbench-diff-note">
+                      {activeProposalFile.diff.approximate
+                        ? "Katta fayl: o‘zgarish oralig‘i ixcham ko‘rinishda berildi; to‘liq kodni editor’da solishtiring."
+                        : "Yashil satrlar — qo‘shiladi, qizil satrlar — olib tashlanadi, oddiy satrlar — o‘zgarishsiz."}
+                    </small>
+                  </>
+                )}
                 {proposal.warnings?.map((warning,index)=><p className="workbench-warning" key={index}>{warning}</p>)}
-                <button className="workbench-full-button" type="button" onClick={applyProposal}>Taklifni workspace’ga qo‘llash</button>
-                <button className="workbench-muted-button" type="button" onClick={()=>setProposal(null)}>Bekor qilish</button>
+                <button className="workbench-full-button" type="button" onClick={applyProposal} disabled={selectedProposalCount === 0}>Tanlangan fayllarni qo‘llash ({selectedProposalCount})</button>
+                <button className="workbench-muted-button" type="button" onClick={()=>{setProposal(null);setSelectedProposalPaths([]);}}>Bekor qilish</button>
               </div>
             )}
           </section>
@@ -768,8 +852,11 @@ export default function ProjectWorkbench({ id }) {
                 <strong>Local snapshots</strong>
                 {localSnapshots.map((snapshot)=>(
                   <button type="button" key={snapshot.id} onClick={()=>{
-                    if(window.confirm("Local snapshot tiklansinmi?")){setWorkspace((v)=>({...v,files:snapshot.files}));setActiveFile(Object.keys(snapshot.files)[0]||"index.html");}
-                  }}>#{snapshot.id.slice(-6)} · {new Date(snapshot.createdAt).toLocaleString()}</button>
+                    if(window.confirm("Local snapshot tiklansinmi?")){saveSnapshot("Local snapshot tiklashdan oldingi holat");setWorkspace((v)=>({...v,files:snapshot.files}));setActiveFile(Object.keys(snapshot.files)[0]||"index.html");}
+                  }}>
+                    <span>#{snapshot.id.slice(-6)} · {new Date(snapshot.createdAt).toLocaleString()}</span>
+                    <small>{snapshot.note || "Local snapshot"}</small>
+                  </button>
                 ))}
                 {session && workspace.cloudId && (
                   <>

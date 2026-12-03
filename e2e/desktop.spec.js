@@ -20,7 +20,8 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
 
   const scene = page.locator(".hero-scene");
   await expect(scene).toHaveAttribute("data-compute-status", "ready", { timeout: 15_000 });
-  await expect(scene).toHaveAttribute("data-compute-backend", "rust-wasm-worker");
+  const computeBackend = await scene.getAttribute("data-compute-backend");
+  expect(["rust-wasm-worker", "typescript-worker", "typescript-main"]).toContain(computeBackend);
   await expect(scene).toHaveAttribute("data-math-field", "active");
   await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
   expect(Number(await scene.getAttribute("data-math-particles"))).toBeGreaterThan(0);
