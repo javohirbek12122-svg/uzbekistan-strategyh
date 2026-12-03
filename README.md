@@ -104,3 +104,13 @@ Every PROJECT 001–050 has a dedicated editor route. The workbench includes loc
 - AI rebuild Edge Function: supabase/functions/talqerin-lab-ai/index.ts
 
 The hosted inspector is passive HTML metadata/resource inventory, not a full website source-code downloader or REA runtime. For authorized deep browser observation and captured script export, use the official local REA project and follow its browser capture/export guides. AI provider secrets belong in Supabase Edge Function Secrets, never in the browser or repository.
+
+
+## Evidence and pilot pathway
+
+TALQERIN distinguishes four maturity levels: concept, prototype, pilot and production. A concept is not a client case; a prototype has limited validation; a pilot requires permission and real-user feedback; a production release requires an accountable owner, security, monitoring and a support plan. The current public portfolio lists four concept studies and does not claim a published partner pilot.
+
+The project brief builder includes an optional **Discovery / Pilot Sprint** path to define a problem, target users, MVP success criteria and a testable prototype before a full build. Its generated complexity indicator is not a quotation or delivery promise.
+
+- Evidence standard: see the public site's “From concept to evidence” section.
+- Case-study publishing checklist: `docs/CASE-STUDY-TEMPLATE.md`.
