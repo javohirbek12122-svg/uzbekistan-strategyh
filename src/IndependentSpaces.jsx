@@ -60,18 +60,6 @@ function SpaceFilters({ items, value, onChange, label }) {
   );
 }
 
-function EmptySpace({ title, description, code }) {
-  return (
-    <div className="space-empty" role="status">
-      <span className="space-empty-code">{code} / 00</span>
-      <div className="space-empty-mark" aria-hidden="true">＋</div>
-      <h2>{title}</h2>
-      <p>{description}</p>
-      <span className="space-empty-foot">NASHRGA TAYYOR MATERIALLAR TASDIQDAN SO‘NG JOYLANADI</span>
-    </div>
-  );
-}
-
 const PAGE_SIZE = 12;
 
 function ResultsStatus({ shown, total, noun }) {
