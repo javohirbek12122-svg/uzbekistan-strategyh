@@ -1,12 +1,30 @@
-# TALQERIN — Adaptive Digital Platform
+# TALQERIN — Independent Digital Innovation Studio
 
-TALQERIN is a modular adaptive digital platform presented through a focused public studio experience and a practical project library. The project is an independent implementation: it studies interaction patterns and motion craft without copying third-party source code, assets, or proprietary components.
+TALQERIN is an independent digital innovation initiative based in Tashkent, built around one mission: turn real problems into useful digital products. Its model combines three connected engines — **Studio** (problem-led digital delivery), **Lab** (applied research and prototypes), and **Products** (reusable tools and independent product experiments).
+
+The public experience is intentionally transparent: concept studies are labelled as concepts, practice references are not presented as partners, and client outcomes are only published when they can be verified and shared with permission. TALQERIN is being developed from Uzbekistan with an international outlook. It does not claim an established client roster, institutional affiliation, or measured impact that has not been evidenced.
+
+The project is an independent implementation: it studies interaction patterns and motion craft without copying third-party source code, assets, or proprietary components.
+
+## Strategic direction
+
+- **Mission:** make useful technology by solving a real user or organisational problem.
+- **Vision:** develop a trusted, internationally collaborative digital studio originating in Uzbekistan.
+- **Studio:** discover, design, build and maintain scoped digital solutions.
+- **Lab:** test emerging technology through documented, measurable prototypes.
+- **Products:** turn repeated needs into reusable tools and independent products.
+- **Initial focus:** education and youth ecosystems, small businesses/startups, and carefully scoped public-service pilots.
+- **Commercial path:** discovery and product definition → paid or sponsored pilot → verified case study → repeatable product or ongoing support. Pricing, timing and delivery are agreed per project; no guaranteed result is implied.
+- **Proof standard:** distinguish concept, prototype, pilot and production. Publish metrics only when the measurement method, period and source are clear.
+
+Full positioning, audience, operating model and a 90-day execution roadmap are documented in docs/TALQERIN-STRATEGY.md.
 
 ## Product experience
 
+- **Clear studio positioning** — a single mission supported by Studio, Lab and Products pillars, plus a transparent pilot-led collaboration model.
 - **Generative hero** — Three.js WebGPURenderer + TSL material, WebGL fallback, adaptive detail and CSS recovery.
-- **Interactive portfolio** — category filters and accessible case-study dialogs. Entries are clearly presented as TALQERIN Lab concept studies, not client claims.
-- **TALQERIN Lab** — 50 original practical/startup projects from the Yoshlar-Ishi source, each with a distinct real-world reference website and its own shareable project page.
+- **Interactive portfolio** — category filters and accessible case-study dialogs. Entries are clearly presented as TALQERIN Lab concept studies, not client claims; future client work requires permission and evidence.
+- **TALQERIN Lab** — a 50-item practical/startup exercise catalogue based on the Yoshlar-Ishi source. External websites are learning references only and do not imply a formal partnership or endorsement.
 - **Service system** — expandable service descriptions and deliverable building blocks.
 - **Creative playground** — users can change shape, colour palette and visual density in a local interactive study.
 - **Project brief configurator** — a four-step workflow for service, outcome, scope and timeline; the result can be copied or transferred directly into the contact form.
