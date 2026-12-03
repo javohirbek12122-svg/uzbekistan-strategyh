@@ -48,6 +48,17 @@ test("rejects missing entry point and malformed file collections", () => {
   assert.equal(validateWorkspaceFiles({ "index.html": "<p>ok</p>", "../bad.js": "" }).ok, false);
 });
 
+test("accepts index.htm as an alternate entry point and preserves empty files", () => {
+  const result = validateWorkspaceFiles({
+    "index.htm": "",
+    "app.js": ""
+  });
+  assert.equal(result.ok, true);
+  assert.equal(Object.prototype.hasOwnProperty.call(result.files, "index.htm"), true);
+  assert.equal(result.files["index.htm"], "");
+  assert.equal(result.files["app.js"], "");
+});
+
 test("enforces the per-file and total UTF-8 byte limits", () => {
   const oversizedFile = validateWorkspaceFiles({
     "index.html": "a".repeat(WORKSPACE_LIMITS.maxImportedFileBytes + 1)
