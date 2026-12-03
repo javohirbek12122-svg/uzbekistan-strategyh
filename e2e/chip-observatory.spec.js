@@ -68,3 +68,23 @@ test("Technology Observatory remains inside mobile, tablet and desktop viewports
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("Technology Observatory falls back and releases its WebGL canvas when the context is lost", async ({ page }) => {
+  await page.goto("/#technology-observatory");
+  const section = page.getByTestId("chip-observatory");
+  await expect(section).toBeVisible();
+
+  const canvas = section.locator("canvas.chip-scene-canvas");
+  const fallback = section.locator(".chip-scene-fallback");
+  const hasCanvas = await canvas.count();
+
+  if (hasCanvas) {
+    await canvas.evaluate((element) => {
+      element.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+    });
+  }
+
+  await expect(fallback).toBeVisible();
+  await expect(section.locator("canvas.chip-scene-canvas")).toHaveCount(0);
+  await expectNoOverflow(page, "chip observatory WebGL fallback");
+});
