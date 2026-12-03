@@ -536,12 +536,7 @@ export default function App() {
     if (descriptionTag) descriptionTag.content = meta.description;
     if (openGraphDescription) openGraphDescription.content = meta.description;
 
-    const frame = independentRoute
-      ? window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }))
-      : 0;
-
     return () => {
-      if (frame) window.cancelAnimationFrame(frame);
       document.title = previousTitle;
       if (descriptionTag && previousDescription !== undefined) descriptionTag.content = previousDescription;
       if (openGraphDescription && previousOpenGraphDescription !== undefined) openGraphDescription.content = previousOpenGraphDescription;
