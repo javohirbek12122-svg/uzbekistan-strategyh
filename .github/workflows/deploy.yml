@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: https://javohirbek12122-svg.github.io/uzbekistan-strategyh/
