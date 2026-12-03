@@ -33,11 +33,12 @@ test("Technology Observatory exposes three chip views and the full 12-stage lear
   await expect(dialog.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "8");
   await expect(dialog.locator("h3")).toContainText("Arxitektura");
 
-  await dialog.getByRole("button", { name: /2-bosqich:/ }).click();
+  const stageSidebar = dialog.getByRole("complementary", { name: "Ishlab chiqarish bosqichlari" });
+  await stageSidebar.getByRole("button", { name: /^02-bosqich:/ }).click();
   await expect(dialog.locator("h3")).toContainText("EDA");
   await expect(dialog.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "17");
 
-  await dialog.getByRole("button", { name: /7-bosqich:/ }).click();
+  await stageSidebar.getByRole("button", { name: /^07-bosqich:/ }).click();
   await expect(dialog.locator("h3")).toContainText("Rivojlantirish va o‘yish");
   await expect(dialog.locator(".chip-detail-card").first()).toContainText("Fotorezist");
   await dialog.getByRole("button", { name: /Keyingi bosqich/ }).click();
