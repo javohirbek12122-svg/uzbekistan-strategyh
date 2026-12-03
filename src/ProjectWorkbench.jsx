@@ -633,7 +633,8 @@ export default function ProjectWorkbench({ id }) {
       anchor.href = objectUrl;
       anchor.download = "talqerin-project-" + id + ".zip";
       anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      const urlToRevoke = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(urlToRevoke), 1000);
       objectUrl = "";
       setStatus("ZIP eksport tayyor.");
     } catch (error) {
