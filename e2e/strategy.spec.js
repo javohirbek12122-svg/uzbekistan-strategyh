@@ -2,9 +2,13 @@ import { test, expect } from "@playwright/test";
 
 test("the home page explains TALQERIN's mission and three-pillar model", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".hero-kicker")).toContainText("INDEPENDENT DIGITAL INNOVATION STUDIO");
-  await expect(page.locator(".hero-title")).toContainText("IMPACT");
+  await expect(page.locator(".hero-kicker")).toContainText("MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI");
+  await expect(page.locator(".hero-title")).toContainText("MUAMMODAN");
+  await expect(page.locator(".hero-title")).toContainText("YECHIMGACHA");
   await expect(page.locator(".hero-description")).toContainText("real muammolarni");
+  await expect(page.locator(".hero-audience")).toContainText("Ta’lim va yoshlar");
+  await expect(page.locator(".hero-audience")).toContainText("Biznes va startaplar");
+  await expect(page.getByRole("link", { name: "Loyiha haqida gaplashish" })).toHaveAttribute("href", "#contact");
 
   const strategy = page.locator("#strategy");
   await expect(strategy).toBeVisible();

@@ -9,7 +9,7 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(page.locator(".hero-title")).toBeVisible();
   await expect(page.locator(".hero-description")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Brief yaratish" })).toHaveAttribute("href", "#brief");
+  await expect(page.getByRole("link", { name: "Bog‘lanish" })).toHaveAttribute("href", "#contact");
   await expect(page.locator("#services .service-row")).toHaveCount(4);
   await expect(page.locator("#work .project-card")).toHaveCount(4);
 
