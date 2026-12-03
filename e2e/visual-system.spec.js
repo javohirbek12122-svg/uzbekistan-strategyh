@@ -30,13 +30,13 @@ test("shared visual system keeps landing page inside nine desktop, tablet and mo
 
 test("header uses full navigation on wide screens and compact navigation on tablets and phones", async ({ page }) => {
   await page.goto("/");
-  for (const width of [1440, 1280, 1200]) {
+  for (const width of [1440, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
     await expect(page.locator(".menu-toggle")).toBeHidden();
     await expectNoHorizontalOverflow(page, "wide header");
   }
-  for (const width of [1180, 1024, 900, 768, 390, 320]) {
+  for (const width of [1200, 1180, 1024, 900, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const menu = page.locator(".menu-toggle");
     await expect(menu).toBeVisible();
