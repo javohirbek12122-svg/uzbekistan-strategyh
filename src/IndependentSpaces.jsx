@@ -4,7 +4,7 @@ import { libraryCategories, libraryItems } from "./data/editorial-library.js";
 import { mediaFormats, mediaItems } from "./data/editorial-media.js";
 import "./independent-spaces.css";
 
-function SpaceHeading({ number, label, title, description, count }) {
+function SpaceHeading({ id, number, label, title, description, count }) {
   return (
     <>
       <div className="space-topline">
@@ -14,7 +14,7 @@ function SpaceHeading({ number, label, title, description, count }) {
       <div className="space-heading">
         <div>
           <span className="space-kicker">MUSTAQIL BO‘LIM / {label}</span>
-          <h1>{title}</h1>
+          <h1 id={id}>{title}</h1>
         </div>
         <p>{description}</p>
       </div>
@@ -84,6 +84,7 @@ export function MediaPage() {
     <main id="main-content" className="editorial-route-main">
       <section className="editorial-page section-wrap" data-space="media" aria-labelledby="media-title">
         <SpaceHeading
+          id="media-title"
           number="01"
           label="MEDIA"
           title={<>Tasvir. Ovoz.<br /><em>Harakat.</em></>}
@@ -151,6 +152,7 @@ export function ArticlesPage() {
     <main id="main-content" className="editorial-route-main">
       <section className="editorial-page section-wrap" data-space="articles" aria-labelledby="articles-title">
         <SpaceHeading
+          id="articles-title"
           number="02"
           label="ARTICLES"
           title={<>Fikr. Tahlil.<br /><em>Mustaqil qarash.</em></>}
@@ -227,6 +229,7 @@ export function LibraryPage() {
     <main id="main-content" className="editorial-route-main">
       <section className="editorial-page section-wrap" data-space="library" aria-labelledby="library-title">
         <SpaceHeading
+          id="library-title"
           number="03"
           label="LIBRARY"
           title={<>Bilim manbalari.<br /><em>Tartibli fond.</em></>}
