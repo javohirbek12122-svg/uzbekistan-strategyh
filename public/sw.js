@@ -1,4 +1,4 @@
-const CACHE_NAME = "talqerin-static-v12";
+const CACHE_NAME = "talqerin-static-v13";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,
