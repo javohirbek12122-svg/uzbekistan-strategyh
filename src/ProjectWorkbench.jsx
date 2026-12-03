@@ -382,6 +382,9 @@ export default function ProjectWorkbench({ id }) {
     if (!supabase || !session?.user) return setAuthMessage("Avval email orqali kiring.");
     const validation = validateWorkspaceFiles(workspace.files);
     if (!validation.ok) return setStatus("Cloud saqlash rad etildi: " + validation.error);
+    if (Object.values(validation.files).some(isSensitive)) {
+      return setStatus("Cloud saqlash bloklandi: fayllarda maxfiy kalit yoki token belgisi bor. Uni olib tashlab qayta urinib ko‘ring.");
+    }
     const size = new TextEncoder().encode(JSON.stringify(validation.files)).length;
     if (size > MAX_PROJECT_CHARS) return setStatus("Cloud saqlash limiti 280 KB.");
     setBusy("cloud");
@@ -504,6 +507,7 @@ export default function ProjectWorkbench({ id }) {
   const requestAI = async () => {
     if (!supabase || !session?.user) return setAuthMessage("AI kod taklifi uchun hisobga kiring.");
     if (!aiTask.trim()) return setStatus("AI uchun vazifani yozing.");
+    if (isSensitive(aiTask)) return setStatus("AI so‘rovi bloklandi: vazifa matnida maxfiy kalit yoki token belgisi bor.");
     if (Object.keys(workspace.files).some((path) => isSensitive(workspace.files[path]))) {
       return setStatus("Kodda maxfiy kalitga o‘xshash ma’lumot bor. Uni olib tashlang.");
     }
@@ -667,7 +671,11 @@ export default function ProjectWorkbench({ id }) {
       saveSnapshot("ZIP importdan oldingi lokal holat");
       setWorkspace((current) => ({ ...current, files: validation.files }));
       setActiveFile(Object.prototype.hasOwnProperty.call(validation.files, "index.html") ? "index.html" : "index.htm");
-      setStatus(Object.keys(validation.files).length + " ta matnli fayl import qilindi.");
+      const sensitiveCount = Object.values(validation.files).filter(isSensitive).length;
+      setStatus(
+        Object.keys(validation.files).length + " ta matnli fayl import qilindi." +
+        (sensitiveCount ? " Diqqat: " + sensitiveCount + " ta faylda maxfiy token belgisi topildi; Cloud Save va AI yuborish bloklanadi." : "")
+      );
     } catch (error) {
       setStatus(error.message || "ZIP import xatosi.");
     } finally {
