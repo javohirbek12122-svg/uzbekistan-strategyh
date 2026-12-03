@@ -757,3 +757,60 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .equation-node { animation: none !important; translate: none !important; }
 }
+
+
+.hero { isolation: isolate; }
+.hero-math-network {
+  position: absolute;
+  z-index: 1;
+  inset: 0 -5vw;
+  overflow: hidden;
+  pointer-events: none;
+  color: rgba(172, 212, 178, .32);
+  font: 9px var(--mono);
+  letter-spacing: .04em;
+}
+.network-formula {
+  position: absolute;
+  white-space: nowrap;
+  font-style: normal;
+  text-shadow: 0 0 18px rgba(106, 197, 174, .18);
+  animation: network-drift 12s ease-in-out infinite alternate;
+  transition: opacity .4s ease;
+}
+.hero:hover .network-formula { color: rgba(198, 238, 173, .52); }
+.formula-01 { left: 15%; top: 13%; animation-delay: -2s; }
+.formula-02 { right: 7%; top: 19%; animation-delay: -7s; }
+.formula-03 { left: 43%; top: 7%; animation-delay: -4s; }
+.formula-04 { left: 48%; top: 58%; animation-delay: -6s; }
+.formula-05 { right: 12%; bottom: 24%; animation-delay: -3s; }
+.formula-06 { left: 4%; bottom: 18%; animation-delay: -8s; }
+.formula-07 { right: 2%; top: 55%; animation-delay: -5s; }
+.formula-08 { left: 34%; bottom: 8%; animation-delay: -1s; }
+.formula-09 { left: 63%; top: 31%; animation-delay: -9s; }
+@keyframes network-drift {
+  from { transform: translate3d(-5px, 8px, 0) rotate(-1deg); opacity: .3; }
+  to { transform: translate3d(9px, -12px, 0) rotate(1deg); opacity: .76; }
+}
+.hero-art { z-index: 2; }
+.hero-foot { z-index: 3; }
+@media (max-width: 800px) {
+  .hero-math-network { inset-inline: -2vw; font-size: 8px; }
+  .formula-04, .formula-07, .formula-09 { display: none; }
+  .formula-01 { left: 2%; top: 10%; }
+  .formula-02 { right: 1%; top: 38%; }
+  .formula-03 { left: 60%; top: 12%; }
+  .formula-05 { right: 1%; bottom: 21%; }
+  .formula-06 { left: 1%; bottom: 14%; }
+  .formula-08 { left: 35%; bottom: 5%; }
+}
+@media (max-width: 560px) {
+  .hero-math-network { font-size: 7px; opacity: .74; }
+  .formula-02, .formula-05, .formula-08 { display: none; }
+  .formula-01 { left: 1%; top: 7%; }
+  .formula-03 { right: 1%; left: auto; top: 26%; }
+  .formula-06 { left: 2%; bottom: 12%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-formula { animation: none !important; }
+}
