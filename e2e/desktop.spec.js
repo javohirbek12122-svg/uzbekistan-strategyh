@@ -139,7 +139,7 @@ test("navigation flag opens random Uzbekistan facts with a verified external sou
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("#uz-fact-title")).not.toBeEmpty();
   const firstFact = await dialog.locator("#uz-fact-title").textContent();
-  const source = dialog.getByRole("link", { name: /UNESCO|Hukumat portali|Doimiy vakolatxonasi|Statistika qo‘mitasi/ });
+  const source = dialog.getByRole("link", { name: /UNESCO|Hukumat portali|Doimiy vakolatxonasi|statistika qo‘mitasi/i });
   await expect(source).toHaveAttribute("target", "_blank");
   await expect(source).toHaveAttribute("rel", /noopener/);
 
@@ -173,45 +173,75 @@ test("Earth Observatory toggles data layers, focuses cities and exposes coordina
 });
 
 
-test("Media, Articles and Library each contain 100 curated items with working filters", async ({ page }) => {
+test("Media, Articles and Library paginate 100 curated resources and preserve working filters", async ({ page }) => {
   await page.goto("/#media");
   await expect(page.locator('[data-space="media"]')).toBeVisible();
+  await expect(page).toHaveTitle(/TALQERIN Media/);
   await expect(page.locator("#media-title")).toContainText("Tasvir. Ovoz.");
-  await expect(page.locator(".space-media-card")).toHaveCount(100);
+  await expect(page.locator(".space-media-card")).toHaveCount(12);
+  await expect(page.locator(".space-results-count")).toContainText("12 / 100");
+
+  await page.getByRole("button", { name: /Yana 12 ta ko‘rsatish/ }).click();
+  await expect(page.locator(".space-media-card")).toHaveCount(24);
 
   await page.getByRole("button", { name: "Video", exact: true }).click();
-  await expect(page.locator(".space-media-card")).toHaveCount(40);
+  await expect(page.locator(".space-media-card")).toHaveCount(12);
+  await expect(page.locator(".space-results-count")).toContainText("12 / 40");
   await page.getByRole("button", { name: "Audio", exact: true }).click();
-  await expect(page.locator(".space-media-card")).toHaveCount(25);
+  await expect(page.locator(".space-media-card")).toHaveCount(12);
+  await expect(page.locator(".space-results-count")).toContainText("12 / 25");
   await page.getByRole("button", { name: "Vizual", exact: true }).click();
-  await expect(page.locator(".space-media-card")).toHaveCount(35);
+  await expect(page.locator(".space-media-card")).toHaveCount(12);
+  await expect(page.locator(".space-results-count")).toContainText("12 / 35");
   await page.getByRole("button", { name: "Barchasi", exact: true }).click();
 
   await page.locator('.nav-entry a[href="#articles"]').click();
   await expect(page).toHaveURL(/#articles$/);
+  await expect(page).toHaveTitle(/TALQERIN Maqolalar/);
   await expect(page.locator('[data-space="articles"]')).toBeVisible();
   await expect(page.locator("#articles-title")).toContainText("Mustaqil qarash");
-  await expect(page.locator(".space-article-card")).toHaveCount(100);
+  await expect(page.locator(".space-article-card")).toHaveCount(12);
+  await expect(page.locator(".space-results-count")).toContainText("12 / 100");
   await page.getByRole("button", { name: "Texnologiya", exact: true }).click();
-  await expect(page.locator(".space-article-card")).toHaveCount(30);
+  await expect(page.locator(".space-article-card")).toHaveCount(12);
+  await expect(page.locator(".space-results-count")).toContainText("12 / 30");
   await page.getByRole("button", { name: "Barchasi", exact: true }).click();
   await expect(page.locator(".space-article-card").first()).toContainText("TALQERIN / Tahliliy qayd");
   await expect(page.locator(".space-article-card").first().getByRole("link", { name: /Asl manbani o‘qish/ })).toHaveAttribute("target", "_blank");
 
   await page.locator('.nav-entry a[href="#library"]').click();
   await expect(page).toHaveURL(/#library$/);
+  await expect(page).toHaveTitle(/TALQERIN Kutubxona/);
   await expect(page.locator('[data-space="library"]')).toBeVisible();
   await expect(page.locator("#library-title")).toContainText("Tartibli fond");
-  await expect(page.locator(".space-library-card")).toHaveCount(100);
+  await expect(page.locator(".space-library-card")).toHaveCount(12);
   await page.getByRole("button", { name: "AI va ML", exact: true }).click();
   await expect(page.locator(".space-library-card")).toHaveCount(10);
   await page.getByRole("button", { name: "Barchasi", exact: true }).click();
-  await page.getByPlaceholder("Kitob, qo‘llanma yoki manbani qidiring...").fill("Supabase");
+  await page.getByPlaceholder("Kitob, qo‘llanma, nashriyot yoki mavzuni qidiring...").fill("Supabase");
   await expect(page.locator(".space-library-card")).toHaveCount(1);
   await expect(page.locator(".space-library-card").first()).toContainText("React");
-  await expect(page.locator(".space-library-card").first().getByRole("link", { name: /Asl resursni ochish/ })).toHaveAttribute("target", "_blank");
+  await expect(page.locator(".space-library-card").first().getByRole("link", { name: /asl resursni yangi oynada ochish/i })).toHaveAttribute("target", "_blank");
 });
 
+test("tablet header switches to the compact menu before navigation becomes crowded", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 960 });
+  await page.goto("/");
+  const menu = page.locator(".menu-toggle");
+  await expect(menu).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await page.locator('.main-nav a[href="#media"]').click();
+  await expect(page).toHaveURL(/#media$/);
+  await expect(page.locator('[data-space="media"]')).toBeVisible();
+  await expect(page).toHaveTitle(/TALQERIN Media/);
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
 
 test("ProofLab runs a reproducible two-group experiment and saves a local report", async ({ page }) => {
   await page.goto("/#prooflab");
