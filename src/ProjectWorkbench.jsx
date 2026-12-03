@@ -4,21 +4,24 @@ import { projects } from "./data/projects.js";
 import { supabase } from "./lib/supabase.js";
 import { importReaScriptExportZip, summarizeReaCapture } from "./reaEvidence.js";
 import { buildProposalDiff } from "./lib/proposalDiff.js";
+import {
+  WORKSPACE_LIMITS,
+  isSafeWorkspacePath,
+  validateWorkspaceFiles
+} from "./lib/workspaceValidation.js";
 import "./project-workbench.css";
 
-const MAX_FILES = 30;
-const MAX_FILE_CHARS = 14000;
-const MAX_PROJECT_CHARS = 280000;
-const ALLOWED_EXTENSIONS = new Set(["html","htm","css","js","mjs","cjs","jsx","ts","tsx","json","md","svg","xml","txt"]);
+const MAX_FILES = WORKSPACE_LIMITS.maxFiles;
+const MAX_FILE_CHARS = WORKSPACE_LIMITS.maxImportedFileBytes;
+const MAX_PROJECT_CHARS = WORKSPACE_LIMITS.maxProjectBytes;
+const MAX_LOCAL_CHARS = WORKSPACE_LIMITS.maxLocalProjectBytes;
+const safePath = isSafeWorkspacePath;
 
-function safePath(path) {
-  if (!path || path.length > 160 || path.startsWith("/") || path.includes(String.fromCharCode(92))) return false;
-  const parts = path.split("/");
-  if (parts.some((part) => !part || part === "." || part === ".." || part.startsWith("."))) return false;
-  if (parts.some((part) => ["node_modules", ".git", "dist", "build", "coverage"].includes(part.toLowerCase()))) return false;
-  const leaf = parts.at(-1).toLowerCase();
-  if (leaf === ".env" || leaf.startsWith(".env.") || leaf.endsWith(".env")) return false;
-  return ALLOWED_EXTENSIONS.has(leaf.includes(".") ? leaf.split(".").at(-1) : "");
+function validateLocalFiles(files) {
+  return validateWorkspaceFiles(files, {
+    maxFileBytes: MAX_LOCAL_CHARS,
+    maxProjectBytes: MAX_LOCAL_CHARS
+  });
 }
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -121,17 +124,45 @@ ${project.test || "Qabul mezonlarini belgilang."}
   };
 }
 function readLocalSnapshots(projectId) {
-  try { return JSON.parse(localStorage.getItem("talqerin-lab-history-v1:" + projectId) || "[]").slice(0, 5); }
-  catch { return []; }
+  try {
+    const serialized = localStorage.getItem("talqerin-lab-history-v1:" + projectId);
+    if (!serialized || new TextEncoder().encode(serialized).byteLength > 1_750_000) return [];
+    const parsed = JSON.parse(serialized);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.slice(0, 5).map((snapshot) => {
+      if (!snapshot || typeof snapshot.id !== "string" || typeof snapshot.createdAt !== "string" || !Number.isFinite(Date.parse(snapshot.createdAt))) return null;
+      const validation = validateLocalFiles(snapshot.files);
+      if (!validation.ok) return null;
+      return {
+        id: snapshot.id.slice(0, 120),
+        createdAt: snapshot.createdAt,
+        note: typeof snapshot.note === "string" ? snapshot.note.slice(0, 160) : "Local snapshot",
+        files: validation.files
+      };
+    }).filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 function readLocal(projectId, project) {
   try {
     const saved = localStorage.getItem(`talqerin-lab-v1:${projectId}`);
-    if (saved) {
+    if (saved && new TextEncoder().encode(saved).byteLength <= MAX_LOCAL_CHARS + 30_000) {
       const parsed = JSON.parse(saved);
-      if (parsed && parsed.files && typeof parsed.files === "object") return parsed;
+      const validation = validateLocalFiles(parsed?.files);
+      if (validation.ok) {
+        const activeFile = typeof parsed.activeFile === "string" &&
+          Object.prototype.hasOwnProperty.call(validation.files, parsed.activeFile)
+          ? parsed.activeFile
+          : (validation.files["index.html"] !== undefined ? "index.html" : "index.htm");
+        return {
+          files: validation.files,
+          activeFile,
+          title: typeof parsed.title === "string" ? parsed.title.slice(0, 180) : project.title
+        };
+      }
     }
-  } catch { /* ignore corrupt local workspace */ }
+  } catch { /* ignore corrupt or oversized local workspace */ }
   return { files: starterFiles(project), activeFile: "index.html", title: project.title };
 }
 function makePreview(files) {
@@ -245,11 +276,29 @@ export default function ProjectWorkbench({ id }) {
   }, [project]);
 
   const updateFile = useCallback((value) => {
+    if (typeof value !== "string") {
+      setStatus("Fayl mazmuni matn formatida bo‘lishi kerak.");
+      return;
+    }
+    const encoder = new TextEncoder();
+    const nextBytes = encoder.encode(value).byteLength;
+    const currentContent = workspace.files[activeFile] || "";
+    const currentBytes = encoder.encode(currentContent).byteLength;
+    if (nextBytes > MAX_FILE_CHARS && nextBytes > currentBytes) {
+      setStatus("Bitta fayl 14 KB limitidan oshmasligi kerak. Oldindan katta fayl bo‘lsa, uni kichraytirib tahrirlash mumkin.");
+      return;
+    }
+    const currentTotal = Object.values(workspace.files).reduce((sum, content) => sum + encoder.encode(String(content)).byteLength, 0);
+    const nextTotal = currentTotal - currentBytes + nextBytes;
+    if (nextTotal > MAX_PROJECT_CHARS && nextTotal > currentTotal) {
+      setStatus("Workspace jami 280 KB limitidan oshmasligi kerak.");
+      return;
+    }
     setWorkspace((current) => ({
       ...current,
       files: { ...current.files, [activeFile]: value }
     }));
-  }, [activeFile]);
+  }, [activeFile, workspace.files]);
 
   const addFile = () => {
     const input = window.prompt("Yangi fayl yo‘li (masalan: components/card.js):");
@@ -259,7 +308,7 @@ export default function ProjectWorkbench({ id }) {
       setStatus("Fayl yo‘li ruxsat etilmagan. Yashirin fayl, .env yoki ../ ishlatilmang.");
       return;
     }
-    if (workspace.files[path]) {
+    if (Object.prototype.hasOwnProperty.call(workspace.files, path)) {
       setActiveFile(path);
       return;
     }
@@ -272,8 +321,10 @@ export default function ProjectWorkbench({ id }) {
   };
 
   const removeFile = (path) => {
-    if (path === "index.html") {
-      setStatus("Asosiy index.html faylini o‘chirish mumkin emas.");
+    const hasHtml = Object.prototype.hasOwnProperty.call(workspace.files, "index.html");
+    const hasHtm = Object.prototype.hasOwnProperty.call(workspace.files, "index.htm");
+    if ((path === "index.html" && !hasHtm) || (path === "index.htm" && !hasHtml)) {
+      setStatus("Asosiy index.html yoki index.htm faylidan kamida bittasi saqlanishi kerak.");
       return;
     }
     if (!window.confirm(`${path} faylini o‘chirasizmi?`)) return;
@@ -315,8 +366,10 @@ export default function ProjectWorkbench({ id }) {
 
   const saveCloud = async () => {
     if (!supabase || !session?.user) return setAuthMessage("Avval email orqali kiring.");
-    const size = new TextEncoder().encode(JSON.stringify(workspace.files)).length;
-    if (size > 280000) return setStatus("Cloud saqlash limiti 280 KB.");
+    const validation = validateWorkspaceFiles(workspace.files);
+    if (!validation.ok) return setStatus("Cloud saqlash rad etildi: " + validation.error);
+    const size = new TextEncoder().encode(JSON.stringify(validation.files)).length;
+    if (size > MAX_PROJECT_CHARS) return setStatus("Cloud saqlash limiti 280 KB.");
     setBusy("cloud");
     setStatus("Cloud saqlanmoqda...");
     const existing = await supabase.from("talqerin_lab_workspaces")
@@ -366,10 +419,12 @@ export default function ProjectWorkbench({ id }) {
     setBusy("");
     if (error) return setStatus("Cloud workspace yuklanmadi: " + error.message);
     if (!data) return setStatus("Cloud’da bu loyiha uchun saqlangan workspace yo‘q.");
+    const validation = validateWorkspaceFiles(data.files);
+    if (!validation.ok) return setStatus("Cloud workspace xavfsiz emas yoki limitdan oshgan: " + validation.error);
     if (!window.confirm("Cloud’dagi revision " + data.revision + " lokal fayllarni almashtirsinmi?")) return;
     saveSnapshot("Cloud Load’dan oldingi lokal holat");
-    setWorkspace((current) => ({ ...current, files: data.files, cloudId: data.id, revision: data.revision }));
-    setActiveFile(Object.keys(data.files)[0] || "index.html");
+    setWorkspace((current) => ({ ...current, files: validation.files, cloudId: data.id, revision: data.revision }));
+    setActiveFile(Object.prototype.hasOwnProperty.call(validation.files, "index.html") ? "index.html" : "index.htm");
     setStatus("Cloud revision " + data.revision + " yuklandi.");
     loadCloudVersions(data.id);
   };
@@ -384,10 +439,12 @@ export default function ProjectWorkbench({ id }) {
   };
 
   const restoreCloudVersion = async (version) => {
+    const validation = validateWorkspaceFiles(version?.files);
+    if (!validation.ok) return setStatus("Cloud revision tiklanmadi: " + validation.error);
     if (!window.confirm("Revision " + version.revision + " ni qaytarasizmi? Joriy lokal fayllar almashtiriladi.")) return;
     saveSnapshot("Cloud revision tiklashdan oldingi holat");
-    setWorkspace((current) => ({ ...current, files: version.files }));
-    setActiveFile(Object.keys(version.files)[0] || "index.html");
+    setWorkspace((current) => ({ ...current, files: validation.files }));
+    setActiveFile(Object.prototype.hasOwnProperty.call(validation.files, "index.html") ? "index.html" : "index.htm");
     setStatus("Eski versiya yuklandi. Saqlash uchun Cloud Save bosing.");
   };
 
@@ -537,8 +594,9 @@ export default function ProjectWorkbench({ id }) {
       const { default: JSZip } = await import("jszip");
       const zip = await JSZip.loadAsync(file, { checkCRC32: false });
       const entries = Object.values(zip.files).filter((entry) => !entry.dir);
-      if (!entries.length || entries.length > MAX_FILES) throw new Error("ZIP ichida 1–30 ta fayl bo‘lishi kerak.");
+        if (!entries.length || entries.length > MAX_FILES) throw new Error("ZIP ichida 1–30 ta fayl bo‘lishi kerak.");
       const imported = {};
+      const normalizedPaths = new Set();
       let total = 0;
       for (const entry of entries) {
         if (entry.name === "TALQERIN-LAB-NOTICE.txt") continue;
@@ -547,16 +605,29 @@ export default function ProjectWorkbench({ id }) {
         if (typeof uncompressedSize !== "number" || uncompressedSize > MAX_FILE_CHARS) {
           throw new Error(entry.name + " faylining hajmi aniqlanmadi yoki 14 KB dan katta.");
         }
-        total += uncompressedSize;
+        const content = await entry.async("string");
+        const actualBytes = new TextEncoder().encode(content).byteLength;
+        if (actualBytes > MAX_FILE_CHARS) throw new Error(entry.name + " fayli siqishdan keyin 14 KB dan katta.");
+        total += actualBytes;
         if (total > MAX_PROJECT_CHARS) throw new Error("ZIP ichidagi matnli fayllar jami 280 KB dan oshdi.");
-        imported[entry.name] = await entry.async("string");
+        const normalizedPath = entry.name.normalize("NFC").toLocaleLowerCase("en-US");
+        if (normalizedPaths.has(normalizedPath)) throw new Error("ZIP ichida registri bilan farqlanadigan takroriy fayl yo‘li bor: " + entry.name);
+        normalizedPaths.add(normalizedPath);
+        imported[entry.name] = content;
       }
-      if (!imported["index.html"]) throw new Error("ZIP ichida index.html bo‘lishi kerak.");
-      if (!Object.keys(imported).length) throw new Error("Importga ruxsatli matnli fayl topilmadi.");
+      if (!Object.prototype.hasOwnProperty.call(imported, "index.html") &&
+          !Object.prototype.hasOwnProperty.call(imported, "index.htm")) {
+        throw new Error("ZIP ichida index.html yoki index.htm bo‘lishi kerak.");
+      }
+      const validation = validateWorkspaceFiles(imported, {
+        maxFileBytes: MAX_FILE_CHARS,
+        maxProjectBytes: MAX_PROJECT_CHARS
+      });
+      if (!validation.ok) throw new Error(validation.error);
       saveSnapshot("ZIP importdan oldingi lokal holat");
-      setWorkspace((current) => ({ ...current, files: imported }));
-      setActiveFile("index.html");
-      setStatus(Object.keys(imported).length + " ta matnli fayl import qilindi.");
+      setWorkspace((current) => ({ ...current, files: validation.files }));
+      setActiveFile(Object.prototype.hasOwnProperty.call(validation.files, "index.html") ? "index.html" : "index.htm");
+      setStatus(Object.keys(validation.files).length + " ta matnli fayl import qilindi.");
     } catch (error) {
       setStatus(error.message || "ZIP import xatosi.");
     } finally {
@@ -852,7 +923,7 @@ export default function ProjectWorkbench({ id }) {
                 <strong>Local snapshots</strong>
                 {localSnapshots.map((snapshot)=>(
                   <button type="button" key={snapshot.id} onClick={()=>{
-                    if(window.confirm("Local snapshot tiklansinmi?")){saveSnapshot("Local snapshot tiklashdan oldingi holat");setWorkspace((v)=>({...v,files:snapshot.files}));setActiveFile(Object.keys(snapshot.files)[0]||"index.html");}
+                    if(window.confirm("Local snapshot tiklansinmi?")){const validation=validateLocalFiles(snapshot.files);if(!validation.ok){setStatus("Local snapshot tiklanmadi: "+validation.error);return;}saveSnapshot("Local snapshot tiklashdan oldingi holat");setWorkspace((v)=>({...v,files:validation.files}));setActiveFile(Object.prototype.hasOwnProperty.call(validation.files,"index.html")?"index.html":"index.htm");}
                   }}>
                     <span>#{snapshot.id.slice(-6)} · {new Date(snapshot.createdAt).toLocaleString()}</span>
                     <small>{snapshot.note || "Local snapshot"}</small>
