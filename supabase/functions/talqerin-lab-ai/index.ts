@@ -81,8 +81,11 @@ Deno.serve(async(req:Request)=>{
  const files:{path:string;content:string}[]=[];const seenPaths=new Set<string>();let total=0;
  const encoder=new TextEncoder();
  for(const item of raw){
-  if(!item||typeof item!=="object")return json(400,{error:"Fayl formati noto‘g‘ri."});
-  const path=String((item as any).path||""),content=String((item as any).content||"");
+  if(!item||typeof item!=="object"||Array.isArray(item)
+    ||typeof (item as any).path!=="string"||typeof (item as any).content!=="string") {
+    return json(400,{error:"Fayl yo‘li va mazmuni matn bo‘lishi kerak."});
+  }
+  const path=(item as any).path as string,content=(item as any).content as string;
   if(!validPath(path))return json(400,{error:"Ruxsat etilmagan fayl yo‘li: "+path.slice(0,80)});
   const normalizedPath=path.normalize("NFC").toLocaleLowerCase("en-US");
   if(seenPaths.has(normalizedPath))return json(400,{error:"Fayl yo‘llari takrorlanmasligi kerak: "+path.slice(0,80)});
@@ -124,10 +127,14 @@ Deno.serve(async(req:Request)=>{
  if(!Array.isArray(result.files)||result.files.length<1||result.files.length>12)return json(502,{error:"AI fayl taklifi yaroqsiz."});
  const output:{path:string;content:string}[]=[];const seen=new Set<string>();let outSize=0;
  for(const file of result.files){
-  const path=String(file?.path||""),content=String(file?.content||"");
+  if(!file||typeof file!=="object"||Array.isArray(file)
+    ||typeof file.path!=="string"||typeof file.content!=="string") {
+    return json(502,{error:"AI noto‘g‘ri fayl formati qaytardi."});
+  }
+  const path=file.path,content=file.content;
   const normalizedPath=path.normalize("NFC").toLocaleLowerCase("en-US");
   const bytes=new TextEncoder().encode(content).byteLength;
-  if(!validPath(path)||path.startsWith("rea-evidence/")||seen.has(normalizedPath)||bytes>14000)return json(502,{error:"AI ruxsat etilmagan fayl taklif qildi."});
+  if(!validPath(path)||path.startsWith("rea-evidence/")||seen.has(normalizedPath)||bytes>14000||sensitive(content))return json(502,{error:"AI ruxsat etilmagan yoki maxfiy mazmunli fayl taklif qildi."});
   seen.add(normalizedPath);outSize+=bytes;if(outSize>70000)return json(502,{error:"AI taklifi hajmi me’yordan oshdi."});
   output.push({path,content});
  }
