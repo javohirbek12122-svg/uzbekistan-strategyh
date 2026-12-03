@@ -110,6 +110,7 @@ function createEarthTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
+  texture.offset.x = 0.25;
   texture.anisotropy = 8;
   texture.needsUpdate = true;
   return texture;
@@ -917,7 +918,7 @@ export default function HeroScene() {
   }, []);
 
   return (
-    <div className="hero-scene" ref={hostRef} aria-label="Interactive procedural GPU artwork" role="img">
+    <div className="hero-scene" ref={hostRef} aria-label="Yer sharining interaktiv 3D globusi, geografik koordinatalar va matematik vizualizatsiya" role="img">
       <span className="hero-poster-fallback" aria-hidden="true">
         <img
           src={`${import.meta.env.BASE_URL}talqerin-launch-poster.webp`}
