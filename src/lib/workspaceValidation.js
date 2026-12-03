@@ -37,6 +37,7 @@ export function isSafeWorkspacePath(path) {
   const extension = leaf.includes(".") ? leaf.split(".").at(-1) : "";
   const baseName = leaf.split(".")[0];
   if (WINDOWS_RESERVED_NAMES.test(baseName)) return false;
+  if (["__proto__", "prototype", "constructor"].includes(baseName)) return false;
   if (baseName === ".env" || leaf.startsWith(".env.") || leaf.endsWith(".env")) return false;
   return ALLOWED_EXTENSIONS.has(extension);
 }
@@ -76,7 +77,10 @@ export function validateWorkspaceFiles(value, {
 
     const bytes = encoder.encode(content).byteLength;
     if (bytes > maxFileBytes) {
-      return { ok: false, error: path + " fayli 14 KB limitidan oshdi." };
+      return {
+        ok: false,
+        error: path + " fayli " + Math.ceil(maxFileBytes / 1000) + " KB limitidan oshdi."
+      };
     }
     totalBytes += bytes;
     if (totalBytes > maxProjectBytes) {
