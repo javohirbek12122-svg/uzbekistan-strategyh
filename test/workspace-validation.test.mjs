@@ -49,16 +49,17 @@ test("rejects missing entry point and malformed file collections", () => {
 
 test("enforces the per-file and total UTF-8 byte limits", () => {
   const oversizedFile = validateWorkspaceFiles({
-    "index.html": "a".repeat(WORKSPACE_LIMITS.maxFileBytes + 1)
-  });
+    "index.html": "a".repeat(WORKSPACE_LIMITS.maxImportedFileBytes + 1)
+  }, { maxFileBytes: WORKSPACE_LIMITS.maxImportedFileBytes });
   assert.equal(oversizedFile.ok, false);
   assert.match(oversizedFile.error, /14 KB/);
 
-  const perFile = Math.floor(WORKSPACE_LIMITS.maxFileBytes * 0.9);
+  const perFile = 80_000;
   const oversizedProject = validateWorkspaceFiles({
     "index.html": "a".repeat(perFile),
     "large.css": "b".repeat(perFile),
-    "large.js": "c".repeat(perFile)
+    "large.js": "c".repeat(perFile),
+    "notes.txt": "d".repeat(perFile)
   });
   assert.equal(oversizedProject.ok, false);
   assert.match(oversizedProject.error, /280 KB/);
