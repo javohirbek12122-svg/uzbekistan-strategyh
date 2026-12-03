@@ -53,7 +53,7 @@ jobs:
 
       - name: Type-check Supabase Edge Functions
         run: |
-          deno check \
+          deno check --config supabase/functions/deno.json \
             supabase/functions/talqerin-contact/index.ts \
             supabase/functions/talqerin-lab-ai/index.ts \
             supabase/functions/talqerin-reference-inspect/index.ts
