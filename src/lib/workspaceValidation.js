@@ -5,8 +5,9 @@ const ALLOWED_EXTENSIONS = new Set([
 
 export const WORKSPACE_LIMITS = Object.freeze({
   maxFiles: 30,
-  maxFileBytes: 14_000,
-  maxProjectBytes: 280_000
+  maxImportedFileBytes: 14_000,
+  maxProjectBytes: 280_000,
+  maxLocalProjectBytes: 330_000
 });
 
 const WINDOWS_RESERVED_NAMES = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
@@ -40,13 +41,17 @@ export function isSafeWorkspacePath(path) {
   return ALLOWED_EXTENSIONS.has(extension);
 }
 
-export function validateWorkspaceFiles(value) {
+export function validateWorkspaceFiles(value, {
+  maxFileBytes = WORKSPACE_LIMITS.maxProjectBytes,
+  maxProjectBytes = WORKSPACE_LIMITS.maxProjectBytes,
+  maxFiles = WORKSPACE_LIMITS.maxFiles
+} = {}) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { ok: false, error: "Workspace fayllari obyekt formatida bo‘lishi kerak." };
   }
 
   const entries = Object.entries(value);
-  if (!entries.length || entries.length > WORKSPACE_LIMITS.maxFiles) {
+  if (!entries.length || entries.length > maxFiles) {
     return { ok: false, error: "Workspace 1–30 ta fayldan iborat bo‘lishi kerak." };
   }
 
@@ -70,12 +75,12 @@ export function validateWorkspaceFiles(value) {
     normalizedPaths.add(normalizedPath);
 
     const bytes = encoder.encode(content).byteLength;
-    if (bytes > WORKSPACE_LIMITS.maxFileBytes) {
+    if (bytes > maxFileBytes) {
       return { ok: false, error: path + " fayli 14 KB limitidan oshdi." };
     }
     totalBytes += bytes;
-    if (totalBytes > WORKSPACE_LIMITS.maxProjectBytes) {
-      return { ok: false, error: "Workspace fayllarining jami hajmi 280 KB dan oshdi." };
+    if (totalBytes > maxProjectBytes) {
+      return { ok: false, error: "Workspace fayllarining jami hajmi belgilangan limitdan oshdi." };
     }
     files[path] = content;
   }
