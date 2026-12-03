@@ -123,7 +123,7 @@ export default function PilotWorkspace() {
   };
 
   return (
-    <section className="pilot-workspace section-wrap" id="pilot-workspace" aria-labelledby="pilot-workspace-title" data-testid="pilot-workspace">
+    <section className="pilot-workspace section-wrap" aria-labelledby="pilot-workspace-title" data-testid="pilot-workspace">
       <div className="section-heading">
         <span className="eyebrow">06 / PILOT OPERATIONS</span>
         <span className="section-note">DISCOVER · TEST · DECIDE</span>
