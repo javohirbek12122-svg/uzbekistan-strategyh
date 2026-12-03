@@ -34,6 +34,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up Deno for Supabase Edge Functions
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - name: Set up Rust 1.100.1 and WebAssembly target
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -47,6 +52,16 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Install Supabase Edge Function type dependencies
+        run: deno install --config supabase/functions/deno.json
+
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check --config supabase/functions/deno.json \
+            supabase/functions/talqerin-contact/index.ts \
+            supabase/functions/talqerin-lab-ai/index.ts \
+            supabase/functions/talqerin-reference-inspect/index.ts
 
       - name: Type-check the compute engine
         run: npm run typecheck
