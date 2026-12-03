@@ -97,3 +97,9 @@
   .space-boundary-note, .space-library-trust { grid-template-columns:1fr; gap:9px; }
   .space-empty { padding:54px 0 58px; }
 }
+
+@media (min-width:801px) {
+  .site-header .main-nav { gap:clamp(8px,.95vw,14px); }
+  .site-header .main-nav a { font-size:9px; letter-spacing:.04em; }
+  .site-header .main-nav sup { display:none; }
+}
