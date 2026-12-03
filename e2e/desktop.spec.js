@@ -173,29 +173,43 @@ test("Earth Observatory toggles data layers, focuses cities and exposes coordina
 });
 
 
-test("Media, Articles and Library open as three independent public spaces", async ({ page }) => {
+test("Media, Articles and Library each contain 100 curated items with working filters", async ({ page }) => {
   await page.goto("/#media");
   await expect(page.locator('[data-space="media"]')).toBeVisible();
   await expect(page.locator("#media-title")).toContainText("Tasvir. Ovoz.");
-  await expect(page.locator('[data-space="media"] .space-empty')).toContainText("Hozircha nashr qilingan media mavjud emas");
+  await expect(page.locator(".space-media-card")).toHaveCount(100);
+
+  await page.getByRole("button", { name: "Video", exact: true }).click();
+  await expect(page.locator(".space-media-card")).toHaveCount(40);
+  await page.getByRole("button", { name: "Audio", exact: true }).click();
+  await expect(page.locator(".space-media-card")).toHaveCount(25);
+  await page.getByRole("button", { name: "Vizual", exact: true }).click();
+  await expect(page.locator(".space-media-card")).toHaveCount(35);
+  await page.getByRole("button", { name: "Barchasi", exact: true }).click();
 
   await page.locator('.nav-entry a[href="#articles"]').click();
   await expect(page).toHaveURL(/#articles$/);
   await expect(page.locator('[data-space="articles"]')).toBeVisible();
   await expect(page.locator("#articles-title")).toContainText("Mustaqil qarash");
-  await expect(page.locator('[data-space="articles"] .space-empty')).toContainText("Hozircha ommaga chiqarilgan maqola yo‘q");
+  await expect(page.locator(".space-article-card")).toHaveCount(100);
+  await page.getByRole("button", { name: "Texnologiya", exact: true }).click();
+  await expect(page.locator(".space-article-card")).toHaveCount(30);
+  await page.getByRole("button", { name: "Barchasi", exact: true }).click();
+  await expect(page.locator(".space-article-card").first()).toContainText("TALQERIN / Tahliliy qayd");
+  await expect(page.locator(".space-article-card").first().getByRole("link", { name: /Asl manbani o‘qish/ })).toHaveAttribute("target", "_blank");
 
   await page.locator('.nav-entry a[href="#library"]').click();
   await expect(page).toHaveURL(/#library$/);
   await expect(page.locator('[data-space="library"]')).toBeVisible();
   await expect(page.locator("#library-title")).toContainText("Tartibli fond");
-  await expect(page.locator(".space-library-card")).toHaveCount(5);
-  await expect(page.locator(".space-library-card").filter({ hasText: "Supabase" })).toHaveCount(1);
-
+  await expect(page.locator(".space-library-card")).toHaveCount(100);
+  await page.getByRole("button", { name: "AI va ML", exact: true }).click();
+  await expect(page.locator(".space-library-card")).toHaveCount(10);
+  await page.getByRole("button", { name: "Barchasi", exact: true }).click();
   await page.getByPlaceholder("Kitob, qo‘llanma yoki manbani qidiring...").fill("Supabase");
   await expect(page.locator(".space-library-card")).toHaveCount(1);
   await expect(page.locator(".space-library-card").first()).toContainText("React");
-  await expect(page.locator(".space-library-card").first().getByRole("link", { name: /Manbani ochish/ })).toHaveAttribute("target", "_blank");
+  await expect(page.locator(".space-library-card").first().getByRole("link", { name: /Asl resursni ochish/ })).toHaveAttribute("target", "_blank");
 });
 
 
