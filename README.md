@@ -33,6 +33,7 @@ Full positioning, audience, operating model and a 90-day execution roadmap are d
 - **FAQ** — native accessible disclosure elements.
 - **Contact workflow** — submits only to the existing Supabase table `public.nova_contact_messages`; this legacy database identifier is retained to preserve the live schema, while the public brand is TALQERIN.
 - **Independent editorial spaces** — three separate public routes for Media, Articles and Library, each with its own content registry, search, filters and publishing boundaries. The first Library collection links to official technical documentation; Media and Articles remain empty until reviewed material is ready.
+- **TALQERIN ProofLab V1** — browser-side experiment workspace for pre-writing a hypothesis and protocol, comparing two numeric groups, calculating descriptive statistics, an exact or seeded Monte Carlo permutation comparison, and a percentile-bootstrap interval. History stays in localStorage; JSON reports can be exported. The tool shows methodological limits and does not claim causal proof. See docs/PROOFLAB-V1.md.
 - **Editorial architecture** — separate content models and a documented path toward a role-protected publishing CMS without changing the existing contact-message schema. See docs/EDITORIAL-SPACES-ARCHITECTURE.md.
 - **Responsive experience** — keyboard navigation, reduced-motion support, mobile menu, reading progress and mobile-specific layout.
 
