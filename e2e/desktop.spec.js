@@ -171,3 +171,29 @@ test("Earth Observatory toggles data layers, focuses cities and exposes coordina
   await expect(scene.locator(".earth-panel-coordinate")).toContainText("Samarqand");
   await expect(scene.locator(".earth-map-link")).toHaveAttribute("href", /google\.com\/maps\?q=/);
 });
+
+
+test("Media, Articles and Library open as three independent public spaces", async ({ page }) => {
+  await page.goto("/#media");
+  await expect(page.locator('[data-space="media"]')).toBeVisible();
+  await expect(page.locator("#media-title")).toContainText("Tasvir. Ovoz.");
+  await expect(page.locator('[data-space="media"] .space-empty')).toContainText("Hozircha nashr qilingan media mavjud emas");
+
+  await page.locator('.nav-entry a[href="#articles"]').click();
+  await expect(page).toHaveURL(/#articles$/);
+  await expect(page.locator('[data-space="articles"]')).toBeVisible();
+  await expect(page.locator("#articles-title")).toContainText("Mustaqil qarash");
+  await expect(page.locator('[data-space="articles"] .space-empty')).toContainText("Hozircha ommaga chiqarilgan maqola yo‘q");
+
+  await page.locator('.nav-entry a[href="#library"]').click();
+  await expect(page).toHaveURL(/#library$/);
+  await expect(page.locator('[data-space="library"]')).toBeVisible();
+  await expect(page.locator("#library-title")).toContainText("Tartibli fond");
+  await expect(page.locator(".space-library-card")).toHaveCount(5);
+  await expect(page.locator(".space-library-card").filter({ hasText: "Supabase" })).toHaveCount(1);
+
+  await page.getByPlaceholder("Kitob, qo‘llanma yoki manbani qidiring...").fill("Supabase");
+  await expect(page.locator(".space-library-card")).toHaveCount(1);
+  await expect(page.locator(".space-library-card").first()).toContainText("React");
+  await expect(page.locator(".space-library-card").first().getByRole("link", { name: /Manbani ochish/ })).toHaveAttribute("target", "_blank");
+});
