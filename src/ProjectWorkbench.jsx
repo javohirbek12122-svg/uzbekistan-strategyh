@@ -763,8 +763,8 @@ export default function ProjectWorkbench({ id }) {
         <div className="workbench-status"><span className="workbench-live-dot" />{status}</div>
         <div className="workbench-toolbar-actions">
           <button type="button" className="workbench-button" onClick={() => saveSnapshot()}>Snapshot</button>
-          <button type="button" className="workbench-button" onClick={saveCloud} disabled={!session || busy==="cloud"}>Cloud Save</button>
-          <button type="button" className="workbench-button" onClick={loadCloud} disabled={!session || busy==="load"}>Cloud Load</button>
+          <button type="button" className="workbench-button" onClick={saveCloud} disabled={!session || Boolean(busy)}>Cloud Save</button>
+          <button type="button" className="workbench-button" onClick={loadCloud} disabled={!session || Boolean(busy)}>Cloud Load</button>
           <button type="button" className="workbench-button workbench-button-acid" onClick={runPreview}>Run Preview ↗</button>
         </div>
       </div>
@@ -773,13 +773,13 @@ export default function ProjectWorkbench({ id }) {
         {session ? (
           <>
             <span className="workbench-auth-state">Signed in: {session.user.email}</span>
-            <button type="button" onClick={signOut} disabled={busy==="signout"}>{busy==="signout" ? "Chiqilmoqda..." : "Sign out"}</button>
+            <button type="button" onClick={signOut} disabled={Boolean(busy)}>{busy==="signout" ? "Chiqilmoqda..." : "Sign out"}</button>
           </>
         ) : (
           <form className="workbench-auth-form" onSubmit={sendMagicLink}>
             <span>Cloud Save va AI uchun email orqali xavfsiz kirish:</span>
             <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="email@example.com" required />
-            <button type="submit" disabled={busy==="auth"}>{busy==="auth" ? "Yuborilmoqda..." : "Magic link yuborish"}</button>
+            <button type="submit" disabled={Boolean(busy)}>{busy==="auth" ? "Yuborilmoqda..." : "Magic link yuborish"}</button>
           </form>
         )}
         <span className="workbench-auth-message" role="status">{authMessage}</span>
@@ -800,7 +800,7 @@ export default function ProjectWorkbench({ id }) {
             <div className="workbench-file-footer">{Object.keys(workspace.files).length} / 30 files · {(totalSize/1024).toFixed(1)} KB</div>
           </section>
           <section className="workbench-panel">
-            <div className="workbench-panel-heading"><span>02 / REFERENCE</span><button type="button" onClick={inspectReference} disabled={!session||busy==="inspect"}>{busy==="inspect"?"Tahlil...":"Inspect site"}</button></div>
+            <div className="workbench-panel-heading"><span>02 / REFERENCE</span><button type="button" onClick={inspectReference} disabled={!session||Boolean(busy)}>{busy==="inspect"?"Tahlil...":"Inspect site"}</button></div>
             <div className="workbench-reference">
               <strong>{project.reference.name}</strong><small>{project.reference.domain}</small>
               <a href={project.reference.url} target="_blank" rel="noopener noreferrer">Reference’ni yangi oynada ochish ↗</a>
@@ -845,11 +845,11 @@ export default function ProjectWorkbench({ id }) {
                 </label>
                 <label className="workbench-rea-import-button workbench-rea-import-json">
                   {busy==="rea-json" ? "Evidence o‘qilmoqda..." : "REA Evidence JSON import"}
-                  <input type="file" accept=".json,application/json" onChange={importReaEvidenceJson} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
+                  <input type="file" accept=".json,application/json" onChange={importReaEvidenceJson} disabled={!rightsConfirmed||Boolean(busy)}/>
                 </label>
                 <label className="workbench-rea-import-button workbench-rea-import-zip">
                   {busy==="rea-zip" ? "Script export tekshirilmoqda..." : "REA script export ZIP import"}
-                  <input type="file" accept=".zip,application/zip" onChange={importReaScriptZipFile} disabled={!rightsConfirmed||busy==="rea-json"||busy==="rea-zip"}/>
+                  <input type="file" accept=".zip,application/zip" onChange={importReaScriptZipFile} disabled={!rightsConfirmed||Boolean(busy)}/>
                 </label>
                 <small>Evidence JSON’dan faqat title, URL (query/hash olib tashlanadi), sanalar, count va limitations summary saqlanadi. ZIP manbalari rea-evidence/ ichiga import qilinadi; Preview ularni ishga tushirmaydi. Source fayllarda embedded token, endpoint, shaxsiy yoki maxfiy ma’lumot bo‘lishi mumkin: cloud save yoki AI so‘rovidan oldin fayllarni ko‘zdan kechiring. Secret scan to‘liq DLP kafolati emas.</small>
                 {reaImportMessage && <p className="workbench-rea-import-status" role="status">{reaImportMessage}</p>}
@@ -892,7 +892,7 @@ export default function ProjectWorkbench({ id }) {
             <div className="workbench-panel-heading"><span>03 / AI REBUILD</span><span className="workbench-ai-mark">AI</span></div>
             <p className="workbench-hint">AI workspace kodi, reference metadata va import qilingan REA Evidence asosida mustaqil variant taklif qiladi. REA source fayllari tahlil konteksti, bajariladigan preview kodi emas.</p>
             <textarea value={aiTask} onChange={(event)=>setAiTask(event.target.value)} maxLength={2600} rows={4} placeholder="Masalan: Shu loyihani mobilga moslashtir, qidiruv va saqlash funksiyalarini qo‘sh..."/>
-            <button className="workbench-full-button" type="button" onClick={requestAI} disabled={!session||busy==="ai"}>{busy==="ai"?"AI ishlayapti...":"AI bilan kod taklifini yaratish"}</button>
+            <button className="workbench-full-button" type="button" onClick={requestAI} disabled={!session||Boolean(busy)}>{busy==="ai"?"AI ishlayapti...":"AI bilan kod taklifini yaratish"}</button>
             <small>AI limiti: 2 so‘rov / daqiqa / hisob. Yuborgan kodingiz Groq AI xizmatiga qayta ishlash uchun uzatiladi. Maxfiy kalit, email yoki shaxsiy ma’lumot yubormang.</small>
             {proposal && (
               <div className="workbench-proposal">
@@ -993,7 +993,7 @@ export default function ProjectWorkbench({ id }) {
             />
           </Suspense>
           <div className="workbench-editor-footer">
-            <label className="workbench-import-button">ZIP import<input type="file" accept=".zip,application/zip" onChange={importZip} disabled={!rightsConfirmed||busy==="import"}/></label>
+            <label className="workbench-import-button">ZIP import<input type="file" accept=".zip,application/zip" onChange={importZip} disabled={!rightsConfirmed||Boolean(busy)}/></label>
             <button type="button" onClick={exportZip}>ZIP eksport ↓</button>
           </div>
         </section>
