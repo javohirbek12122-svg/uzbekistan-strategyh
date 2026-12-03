@@ -60,3 +60,19 @@ test("production PWA worker is registered", async ({ page }) => {
   const registered = await page.evaluate(async () => Boolean(await navigator.serviceWorker.getRegistration()));
   expect(registered).toBe(true);
 });
+
+
+test("mobile hero exposes its Earth data HUD and remains horizontally contained", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const scene = page.locator(".hero-scene");
+  await expect(scene).toBeVisible();
+  await expect(scene.locator(".earth-hud-bottom")).toBeVisible();
+  await expect(scene).toHaveAttribute("data-earth-texture-status", /nasa-blue-marble|procedural-fallback/, { timeout: 20_000 });
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+});

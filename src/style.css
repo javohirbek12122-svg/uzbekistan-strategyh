@@ -814,3 +814,182 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .network-formula { animation: none !important; }
 }
+
+
+/* TALQERIN Earth Observatory / 2026 visual refinement */
+.site-header {
+  background: linear-gradient(180deg, rgba(9, 12, 9, .92), rgba(9, 12, 9, .7));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 rgba(220, 239, 199, .035);
+}
+.header-cta {
+  border-color: rgba(199, 231, 179, .22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.header-cta:hover {
+  box-shadow: 0 0 28px rgba(212,255,77,.13), inset 0 1px 0 rgba(255,255,255,.15);
+}
+.hero-art::before {
+  width: min(91%, 540px);
+  background: radial-gradient(circle, rgba(26, 106, 133, .11), transparent 61%);
+  border-color: rgba(108, 187, 217, .17);
+  box-shadow: 0 0 125px rgba(37, 130, 173, .12), inset 0 0 72px rgba(93, 171, 198, .07);
+}
+.hero-art::after {
+  width: 76%;
+  border-color: rgba(127, 194, 208, .16);
+  box-shadow: 0 0 40px rgba(79, 167, 208, .055);
+}
+.hero-scene {
+  cursor: grab;
+  touch-action: pan-y;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%, rgba(28, 103, 139, .09), transparent 58%);
+}
+.hero-scene.is-dragging { cursor: grabbing; }
+.hero-canvas { filter: drop-shadow(0 16px 32px rgba(0, 9, 18, .26)); }
+.earth-hud {
+  position: absolute;
+  z-index: 6;
+  inset: 22px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  font: 8px var(--mono);
+  letter-spacing: .1em;
+  color: rgba(207, 226, 220, .64);
+  text-shadow: 0 1px 12px rgba(0,0,0,.7);
+}
+.earth-hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.earth-hud-mark, .earth-hud-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid rgba(166, 207, 211, .14);
+  background: rgba(5, 14, 20, .34);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.earth-hud-mark i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b9ef70;
+  box-shadow: 0 0 10px rgba(185,239,112,.65);
+}
+.earth-hud-source { color: rgba(190, 220, 218, .7); text-align: right; }
+.earth-hud-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1px;
+}
+.earth-hud-bottom > div {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-left: 1px solid rgba(136, 203, 216, .55);
+  background: linear-gradient(90deg, rgba(5, 14, 20, .42), transparent);
+}
+.earth-hud-bottom span { color: rgba(165, 201, 202, .62); font-size: 7px; }
+.earth-hud-bottom strong { color: #e4f0e6; font-size: 9px; font-weight: 500; letter-spacing: .07em; }
+.earth-hud-bottom strong i { color: var(--acid); font-style: normal; padding: 0 3px; }
+.earth-hud-drag {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translate(-50%, 100%);
+  color: rgba(172, 201, 191, .52);
+  font-size: 7px;
+  letter-spacing: .16em;
+  white-space: nowrap;
+}
+.earth-hud-drag b { color: var(--acid); font-weight: 400; }
+.earth-css-fallback {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: min(68%, 340px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255,255,255,.14), transparent 43%),
+    linear-gradient(90deg, rgba(1,10,18,.86), transparent 46%, rgba(1,10,18,.46)),
+    url("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg") 0 50% / auto 100% repeat-x,
+    #0b2637;
+  box-shadow: inset -42px -7px 58px rgba(0,0,0,.62), inset 12px 4px 34px rgba(153,218,237,.11), 0 0 56px rgba(42,139,185,.28);
+  animation: earth-map-drift 50s linear infinite;
+}
+.earth-css-fallback::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(135, 199, 224, .45);
+  border-radius: inherit;
+  box-shadow: 0 0 32px rgba(78, 170, 214, .15);
+}
+.scene-webgl-unavailable .earth-css-fallback { opacity: 1; }
+@keyframes earth-map-drift {
+  from { background-position: 0 50%; }
+  to { background-position: -100% 50%; }
+}
+.scene-webgl-unavailable .earth-hud-source { color: #e7d19a; }
+.hero-math-network { mix-blend-mode: screen; }
+.network-formula { text-shadow: 0 0 22px rgba(91, 186, 213, .23); }
+.project-card {
+  transform: translateZ(0);
+  transition: transform .5s cubic-bezier(.2,.7,.2,1), border-color .35s ease, box-shadow .35s ease;
+}
+.project-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(212,255,77,.28);
+  box-shadow: 0 18px 52px rgba(0,0,0,.2);
+}
+.service-row > summary:focus-visible, .project-open:focus-visible, .header-cta:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 4px;
+}
+.playground-grid {
+  border-color: rgba(169, 206, 174, .18);
+  background: linear-gradient(135deg, rgba(22, 45, 36, .12), transparent 44%);
+  box-shadow: 0 24px 80px rgba(0,0,0,.12);
+}
+@media (max-width: 800px) {
+  .earth-hud { inset: 12px 8px 12px; }
+  .earth-hud-source { max-width: 58%; overflow-wrap: anywhere; font-size: 6px; }
+  .earth-hud-bottom > div { padding: 8px; }
+  .earth-hud-bottom span { font-size: 6px; }
+  .earth-hud-bottom strong { font-size: 8px; }
+  .earth-hud-drag { bottom: 0; }
+  .earth-css-fallback { width: min(76%, 310px); }
+}
+@media (max-width: 560px) {
+  .hero-scene { height: 390px; }
+  .earth-hud-top { align-items: flex-start; }
+  .earth-hud-mark, .earth-hud-source { padding: 6px; font-size: 6px; }
+  .earth-hud-bottom { gap: 5px; }
+  .earth-hud-bottom > div { padding: 6px; }
+  .earth-hud-bottom span { font-size: 5px; letter-spacing: .06em; }
+  .earth-hud-bottom strong { font-size: 7px; }
+  .earth-hud-drag { display: none; }
+  .hero-art::after { width: 78%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .earth-css-fallback { animation: none; }
+  .project-card { transition: none; }
+  .project-card:hover { transform: none; }
+}

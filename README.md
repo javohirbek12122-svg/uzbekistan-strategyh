@@ -28,7 +28,11 @@ TALQERIN is a modular adaptive digital platform presented through a focused publ
 
 ## Graphics strategy
 
-The hero uses TSL node materials for the WebGPU/WGSL path and preserves a WebGL 2 route. Its particle field uses deterministic Fibonacci-lattice sampling with bounded radial jitter. Rust/WASM computes the production field in a dedicated Worker; a typed TypeScript implementation produces the same seeded field when the Worker or WASM module is unavailable. Results are transferred as a typed array, and backend, compute duration and point count are exposed as runtime diagnostics on the scene element.
+The hero is an interactive Three.js Earth observatory. Its globe loads NASA's Blue Marble: Next Generation January 2004 global base map (5,400 × 2,700, 8 km/pixel) as the true-colour Earth surface, with a procedural fallback for offline/CORS failure. The NASA composite is historical satellite imagery, not live weather or a real-time satellite feed. A deterministic multi-octave cloud shell, directional solar lighting, a subtle atmospheric shell, geographic graticule and Tashkent-centred orientation add depth without implying live geophysical data. Drag the globe with a mouse or touch to rotate it. The CSS recovery state also retains a rotating Earth map when GPU rendering is unavailable.
+
+NASA source and credits: https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/ . Blue Marble: Next Generation is credited to NASA's Earth Observatory / Goddard Space Flight Center and the contributing satellite, land and ocean data teams.
+
+The TSL node-material atmosphere keeps the WebGPU/WGSL path and a WebGL 2 route. Its particle field uses deterministic Fibonacci-lattice sampling with bounded radial jitter. Rust/WASM computes the production field in a dedicated Worker; a typed TypeScript implementation produces the same seeded field when the Worker or WASM module is unavailable. Results are transferred as a typed array, and backend, compute duration and point count are exposed as runtime diagnostics on the scene element.
 
 The scene is lazy-loaded and adapts pixel ratio, geometry and particles based on memory, CPU, data saver, viewport and reduced-motion preferences. Rendering pauses when the scene is not visible or the page is hidden.
 
