@@ -99,3 +99,20 @@ export function validateWorkspaceFiles(value, {
 
   return { ok: true, files, totalBytes };
 }
+
+const SECRET_PATTERNS = [
+  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/i,
+  /\\b(?:sb_secret_|gsk_|sk-)[A-Za-z0-9_-]{10,}/i,
+  /\\bgh[pousr]_[A-Za-z0-9]{20,}/i,
+  /\\bgithub_pat_[A-Za-z0-9_]{20,}/i,
+  /\\bxox[baprs]-[A-Za-z0-9-]{10,}/i,
+  /\\bAKIA[0-9A-Z]{16}\\b/,
+  /\\bAIza[0-9A-Za-z_-]{25,}/,
+  /\\bBearer\\s+[A-Za-z0-9._~+/-]{24,}/i,
+  /\\bservice_role\\b/i
+];
+
+export function containsSensitiveMaterial(value) {
+  if (typeof value !== "string") return false;
+  return SECRET_PATTERNS.some((pattern) => pattern.test(value));
+}
