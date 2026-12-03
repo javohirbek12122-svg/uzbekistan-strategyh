@@ -84,7 +84,10 @@ export function validateWorkspaceFiles(value, {
     }
     totalBytes += bytes;
     if (totalBytes > maxProjectBytes) {
-      return { ok: false, error: "Workspace fayllarining jami hajmi belgilangan limitdan oshdi." };
+      return {
+        ok: false,
+        error: "Workspace fayllarining jami hajmi " + Math.ceil(maxProjectBytes / 1000) + " KB limitidan oshdi."
+      };
     }
     files[path] = content;
   }
