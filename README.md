@@ -17,13 +17,14 @@ The project is an independent implementation: it studies interaction patterns an
 - **Commercial path:** discovery and product definition → paid or sponsored pilot → verified case study → repeatable product or ongoing support. Pricing, timing and delivery are agreed per project; no guaranteed result is implied.
 - **Proof standard:** distinguish concept, prototype, pilot and production. Publish metrics only when the measurement method, period and source are clear.
 
-Full positioning, audience, operating model and a 90-day execution roadmap are documented in docs/TALQERIN-STRATEGY.md.
+Full positioning, audience, operating model and a 90-day execution roadmap are documented in docs/TALQERIN-STRATEGY.md. The pilot discovery method is in docs/PILOT-PLAYBOOK.md.
 
 ## Product experience
 
 - **Clear studio positioning** — a single mission supported by Studio, Lab and Products pillars, plus a transparent pilot-led collaboration model.
 - **Generative hero** — Three.js WebGPURenderer + TSL material, WebGL fallback, adaptive detail and CSS recovery.
 - **Interactive portfolio** — category filters and accessible case-study dialogs. Entries are clearly presented as TALQERIN Lab concept studies, not client claims; future client work requires permission and evidence.
+- **Pilot Operations Workspace** — a browser-only pilot charter builder with a 7-point readiness gate, neutral interview questions, decision rules and Markdown export; it sends no entered content to the server.
 - **TALQERIN Lab** — a 50-item practical/startup exercise catalogue based on the Yoshlar-Ishi source. External websites are learning references only and do not imply a formal partnership or endorsement.
 - **Service system** — expandable service descriptions and deliverable building blocks.
 - **Creative playground** — users can change shape, colour palette and visual density in a local interactive study.
