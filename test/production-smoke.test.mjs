@@ -129,3 +129,16 @@ test("NASA GIBS Earth Observatory controls and source acknowledgement are presen
   assert.match(helper, /MODIS_Terra_CorrectedReflectance_TrueColor/);
   assert.match(docs, /NASA's Global Imagery Browse Services/);
 });
+
+
+test("editorial and research routes are lazy-loaded and progressively rendered", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const editorial = await readFile(new URL("../src/IndependentSpaces.jsx", import.meta.url), "utf8");
+  assert.match(app, /const MediaPage = lazy\(\(\) => import\("\.\/IndependentSpaces\.jsx"\)/);
+  assert.match(app, /const ArticlesPage = lazy\(\(\) => import\("\.\/IndependentSpaces\.jsx"\)/);
+  assert.match(app, /const LibraryPage = lazy\(\(\) => import\("\.\/IndependentSpaces\.jsx"\)/);
+  assert.match(app, /const ProofLabPage = lazy\(\(\) => import\("\.\/ProofLabPage\.jsx"\)/);
+  assert.match(editorial, /const PAGE_SIZE = 12/);
+  assert.match(editorial, /function LoadMore/);
+  assert.match(editorial, /CATALOG RECORDS/);
+});
