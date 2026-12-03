@@ -655,7 +655,7 @@ export default function ProjectWorkbench({ id }) {
       const { default: JSZip } = await import("jszip");
       const zip = await JSZip.loadAsync(file, { checkCRC32: false });
       const entries = Object.values(zip.files).filter((entry) => !entry.dir);
-        if (!entries.length || entries.length > MAX_FILES) throw new Error("ZIP ichida 1–30 ta fayl bo‘lishi kerak.");
+      if (!entries.length || entries.length > MAX_FILES) throw new Error("ZIP ichida 1–30 ta fayl bo‘lishi kerak.");
       const imported = {};
       const normalizedPaths = new Set();
       let total = 0;
