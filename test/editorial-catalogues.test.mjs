@@ -12,7 +12,8 @@ function assertUniqueIds(items, label) {
 function assertExternalSources(items, label) {
   for (const item of items) {
     assert.ok(item.title && item.title.trim().length > 3, label + ": title required");
-    assert.ok(item.summary?.trim().length > 20, label + ": useful summary required for " + item.id);
+    const description = item.summary || item.description;
+    assert.ok(description?.trim().length > 20, label + ": useful description required for " + item.id);
     assert.ok(item.url?.startsWith("https://"), label + ": HTTPS source required for " + item.id);
   }
 }
