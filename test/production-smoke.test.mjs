@@ -142,3 +142,19 @@ test("editorial and research routes are lazy-loaded and progressively rendered",
   assert.match(editorial, /function LoadMore/);
   assert.match(editorial, /CATALOG RECORDS/);
 });
+
+
+test("project library and pilot workspace are lazy and deferred below the fold", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const library = await readFile(new URL("../src/ProjectLibrary.jsx", import.meta.url), "utf8");
+  assert.ok(app.includes('const ProjectLibrary = lazy(() => import("./ProjectLibrary.jsx"))'));
+  assert.ok(app.includes('const PilotWorkspace = lazy(() => import("./PilotWorkspace.jsx"))'));
+  assert.ok(app.includes("function DeferredSection"));
+  assert.ok(app.includes('rootMargin: "1100px 0px"'));
+  assert.ok(app.includes('anchorId="projects"'));
+  assert.ok(app.includes('anchorId="pilot-workspace"'));
+  assert.ok(app.includes('<div id={anchorId} ref={hostRef}'));
+  assert.ok(library.includes("const PAGE_SIZE = 12"));
+  assert.ok(library.includes("visibleProjects = filtered.slice"));
+  assert.ok(library.includes("projects-load-more"));
+});

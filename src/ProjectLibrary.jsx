@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { projects, projectCategories } from "./data/projects.js";
 import "./project-library.css";
 
+const PAGE_SIZE = 12;
 const projectKindLabel = (project) => project.startup ? "STARTAP G‘OYASI" : "AMALIY TOPSHIRIQ";
 const initials = (name = "") => name.trim().slice(0, 2).toUpperCase();
 
@@ -28,6 +29,7 @@ export default function ProjectLibrary() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
   const [category, setCategory] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -41,9 +43,24 @@ export default function ProjectLibrary() {
       return kindMatches && categoryMatches && searchMatches;
     });
   }, [query, kind, category]);
+  const visibleProjects = filtered.slice(0, visibleCount);
+  const remainingCount = Math.max(0, filtered.length - visibleProjects.length);
+
+  const updateQuery = (event) => {
+    setQuery(event.target.value);
+    setVisibleCount(PAGE_SIZE);
+  };
+  const updateCategory = (event) => {
+    setCategory(event.target.value);
+    setVisibleCount(PAGE_SIZE);
+  };
+  const updateKind = (value) => {
+    setKind(value);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   return (
-    <section className="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
+    <section className="projects-section section-wrap" aria-labelledby="projects-title">
       <div className="section-heading">
         <span className="eyebrow">07 / TALQERIN LAB · PRACTICE INDEX</span>
         <span className="section-note">PRACTICE · BUILD · LEARN</span>
@@ -64,29 +81,29 @@ export default function ProjectLibrary() {
         <label className="projects-search">
           <span className="sr-only">Loyiha yoki sayt nomini qidirish</span>
           <span aria-hidden="true">⌕</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Loyiha, yo‘nalish yoki saytni qidiring..." />
+          <input value={query} onChange={updateQuery} placeholder="Loyiha, yo‘nalish yoki saytni qidiring..." />
         </label>
         <label className="projects-category">
           <span className="sr-only">Yo‘nalish bo‘yicha saralash</span>
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+          <select value={category} onChange={updateCategory}>
             <option value="all">Barcha yo‘nalishlar</option>
             {projectCategories.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <div className="project-kind-filter" role="group" aria-label="Loyiha turini tanlash">
-          <button type="button" className={kind === "all" ? "is-active" : ""} onClick={() => setKind("all")}>Hammasi</button>
-          <button type="button" className={kind === "practical" ? "is-active" : ""} onClick={() => setKind("practical")}>Amaliy</button>
-          <button type="button" className={kind === "startup" ? "is-active" : ""} onClick={() => setKind("startup")}>Startap</button>
+          <button type="button" className={kind === "all" ? "is-active" : ""} aria-pressed={kind === "all"} onClick={() => updateKind("all")}>Hammasi</button>
+          <button type="button" className={kind === "practical" ? "is-active" : ""} aria-pressed={kind === "practical"} onClick={() => updateKind("practical")}>Amaliy</button>
+          <button type="button" className={kind === "startup" ? "is-active" : ""} aria-pressed={kind === "startup"} onClick={() => updateKind("startup")}>Startap</button>
         </div>
       </div>
 
       <div className="projects-results" aria-live="polite">
-        <span>{String(filtered.length).padStart(2, "0")} / 50 PROJECTS</span>
-        <span>12 STARTAP · 38 AMALIY</span>
+        <span>{String(visibleProjects.length).padStart(2, "0")} / {String(filtered.length).padStart(2, "0")} KO‘RSATILMOQDA</span>
+        <span>{String(filtered.length).padStart(2, "0")} / 50 LOYIHA · 12 STARTAP · 38 AMALIY</span>
       </div>
 
-      <div className="project-card-grid">
-        {filtered.map((project) => (
+      <div className="project-card-grid" id="project-card-grid">
+        {visibleProjects.map((project) => (
           <a className="project-card" href={`#projects/${project.id}`} key={project.id} aria-label={`Loyiha ${project.id}: ${project.title}`}>
             <div className="project-card-top">
               <span className="project-number">PROJECT {project.id}</span>
@@ -108,11 +125,19 @@ export default function ProjectLibrary() {
           </a>
         ))}
       </div>
+      {remainingCount > 0 && (
+        <div className="projects-load-more">
+          <span>{visibleProjects.length} / {filtered.length} ta loyiha ko‘rsatildi</span>
+          <button type="button" aria-controls="project-card-grid" onClick={() => setVisibleCount((count) => Math.min(count + PAGE_SIZE, filtered.length))}>
+            Yana {Math.min(PAGE_SIZE, remainingCount)} ta ko‘rsatish
+          </button>
+        </div>
+      )}
       {filtered.length === 0 && (
         <div className="projects-empty">
           <strong>Natija topilmadi.</strong>
           <span>Qidiruv so‘zini yoki filtrlarni o‘zgartiring.</span>
-          <button type="button" onClick={() => { setQuery(""); setKind("all"); setCategory("all"); }}>Filtrlarni tozalash</button>
+          <button type="button" onClick={() => { setQuery(""); setKind("all"); setCategory("all"); setVisibleCount(PAGE_SIZE); }}>Filtrlarni tozalash</button>
         </div>
       )}
       <p className="projects-footnote">Tashqi saytlar mustaqil manbalardir. TALQERIN ular bilan hamkorlik yoki integratsiyani da’vo qilmaydi; mavjudlik, narx va foydalanish shartlari o‘zgarishi mumkin.</p>

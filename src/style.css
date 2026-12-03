@@ -1667,3 +1667,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-weight:500;
 }
 .route-loading p { color:var(--muted); font-size:13px; line-height:1.7; }
+
+
+/* Below-the-fold modules are mounted close to the viewport */
+.deferred-section { position: relative; }
+.deferred-section-placeholder {
+  min-height: inherit;
+  background: linear-gradient(90deg, transparent, rgba(212,255,77,.025), transparent);
+  border-block: 1px solid rgba(231,239,215,.035);
+}
+.deferred-section-loading {
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  color: #829078;
+  font: 9px var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
