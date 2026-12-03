@@ -51,6 +51,9 @@ jobs:
       - name: Type-check the compute engine
         run: npm run typecheck
 
+      - name: Install Supabase Edge Function type dependencies
+        run: deno install --config supabase/functions/deno.json
+
       - name: Type-check Supabase Edge Functions
         run: |
           deno check --config supabase/functions/deno.json \

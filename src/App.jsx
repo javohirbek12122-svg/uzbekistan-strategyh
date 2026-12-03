@@ -10,6 +10,7 @@ const LibraryPage = lazy(() => import("./IndependentSpaces.jsx").then((module) =
 const ProofLabPage = lazy(() => import("./ProofLabPage.jsx"));
 
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
+const TechnologyObservatory = lazy(() => import("./TechnologyObservatory.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
@@ -806,6 +807,8 @@ export default function App() {
         </section>
 
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
+
+        <DeferredSection component={TechnologyObservatory} anchorId="technology-observatory" label="Technology Observatory" minHeight={1060} />
 
         <section className="intro section-wrap" id="studio">
           <SectionHeading index="01" title="Missiyamiz" note="REAL MUAMMOLAR / FOYDALI TEXNOLOGIYA" />
