@@ -614,18 +614,33 @@ export default function ProjectWorkbench({ id }) {
   };
 
   const exportZip = async () => {
-    const { default: JSZip } = await import("jszip");
-    const zip = new JSZip();
-    Object.entries(workspace.files).forEach(([path, content]) => zip.file(path, content));
-    zip.file("TALQERIN-LAB-NOTICE.txt", "This is your independent workspace export. Preserve and follow any third-party license/NOTICE files you imported. Do not assume that external reference websites' code or assets are included or licensed for reuse.\n");
-    const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `talqerin-project-${id}.zip`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-    setStatus("ZIP eksport tayyor.");
+    let objectUrl = "";
+    try {
+      const { default: JSZip } = await import("jszip");
+      const zip = new JSZip();
+      Object.entries(workspace.files).forEach(([path, content]) => zip.file(path, content));
+      zip.file(
+        "TALQERIN-LAB-NOTICE.txt",
+        "This is your independent workspace export. Preserve and follow any third-party license/NOTICE files you imported. Do not assume that external reference websites' code or assets are included or licensed for reuse.\n"
+      );
+      const blob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 }
+      });
+      objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = "talqerin-project-" + id + ".zip";
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      objectUrl = "";
+      setStatus("ZIP eksport tayyor.");
+    } catch (error) {
+      setStatus("ZIP eksport bajarilmadi: " + (error?.message || "Noma’lum xato."));
+    } finally {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
   };
 
   const importZip = async (event) => {
