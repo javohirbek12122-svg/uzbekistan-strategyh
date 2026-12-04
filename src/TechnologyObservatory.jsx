@@ -13,7 +13,7 @@ const views = [
   { id: "cross", label: "Qatlam kesimi", marker: "03" }
 ];
 
-function ChipScene({ stageIndex, viewMode }) {
+function ChipScene({ stageIndex, viewMode, paused }) {
   const hostRef = useRef(null);
   const sceneApiRef = useRef(null);
   const viewModeRef = useRef(viewMode);
@@ -307,7 +307,7 @@ function ChipScene({ stageIndex, viewMode }) {
       };
       const animate = () => {
         frameId = 0;
-        if (!active || !inView || document.hidden) return;
+        if (!active || !inView || document.hidden || sceneApiRef.current?.paused) return;
         if (reducedMotion || sceneApiRef.current?.viewMode === "cross") {
           renderer.render(scene, camera);
           return;
@@ -319,7 +319,7 @@ function ChipScene({ stageIndex, viewMode }) {
       };
       const updateAnimation = () => {
         const shouldAnimate = active && inView && !document.hidden &&
-          !reducedMotion && sceneApiRef.current?.viewMode !== "cross";
+          !sceneApiRef.current?.paused && !reducedMotion && sceneApiRef.current?.viewMode !== "cross";
         host.dataset.animationState = shouldAnimate ? "running" : "paused";
         if (shouldAnimate) {
           if (!frameId) frameId = window.requestAnimationFrame(animate);
@@ -411,7 +411,8 @@ function ChipScene({ stageIndex, viewMode }) {
         onDocumentVisibilityChange,
         updateAnimation,
         host,
-        viewMode: viewModeRef.current
+        viewMode: viewModeRef.current,
+        paused
       };
       updateAnimation();
     } catch (error) {
@@ -446,6 +447,13 @@ function ChipScene({ stageIndex, viewMode }) {
       sceneApiRef.current = null;
     };
   }, [failed]);
+
+  useEffect(() => {
+    const api = sceneApiRef.current;
+    if (!api) return;
+    api.paused = paused;
+    api.updateAnimation();
+  }, [paused]);
 
   useEffect(() => {
     const api = sceneApiRef.current;
@@ -569,7 +577,7 @@ export default function TechnologyObservatory() {
             <span>LIVE SCHEMATIC / SILICON WAFER / 3D MODEL</span>
             <span className="chip-live-indicator">MODEL ACTIVE</span>
           </div>
-          <ChipScene stageIndex={stageIndex} viewMode={viewMode} />
+          <ChipScene stageIndex={stageIndex} viewMode={viewMode} paused={dialogOpen} />
           <div className="chip-visual-footer">
             <span>SEMICONDUCTOR / EDUCATIONAL MODEL</span>
             <span>{activeStage.number} — {activeStage.phase}</span>
