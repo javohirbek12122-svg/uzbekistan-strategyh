@@ -1,4 +1,4 @@
-const CACHE_NAME = "talqerin-static-v13";
+const CACHE_NAME = "talqerin-static-v14";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,
@@ -44,16 +44,26 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       const shellUrl = new URL("./", SCOPE_URL).href;
+      const partnerDeskPath = new URL("partner-desk/", SCOPE_URL).pathname;
+      const isPartnerDesk = requestUrl.pathname.startsWith(partnerDeskPath);
+      const cacheKey = isPartnerDesk ? request : shellUrl;
       try {
         const response = await fetch(request);
         if (response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put(shellUrl, response.clone());
+          await cache.put(cacheKey, response.clone());
         }
         return response;
       } catch {
-        const cached = await caches.match(shellUrl);
-        return cached || new Response(
+        const cached = await caches.match(cacheKey);
+        if (cached) return cached;
+        if (isPartnerDesk) {
+          return new Response("Partner Desk is offline. Reconnect and try again.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+        }
+        return new Response(
           "TALQERIN is offline. Reconnect to the internet and try again.",
           { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
         );
