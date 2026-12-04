@@ -249,10 +249,10 @@ function createEarthMarkers() {
     { lat: 35.68, lon: 139.69 },
     { lat: -33.87, lon: 151.21 }
   ];
-  const dotMaterial = new THREE.MeshBasicMaterial({ color: 0xd9ff83 });
+  const dotMaterial = new THREE.MeshBasicMaterial({ color: 0xbdeeff });
   const primaryMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const haloMaterial = new THREE.MeshBasicMaterial({
-    color: 0xcaff6b,
+    color: 0x9ee5ff,
     transparent: true,
     opacity: 0.7,
     blending: THREE.AdditiveBlending
@@ -684,9 +684,9 @@ export default function HeroScene() {
     );
 
     const ringSpecs = [
-      { radius: 1.47, tube: 0.008, color: 0xd4ff4d, opacity: 0.72, rotation: [0.85, 0.2, 0.25] },
+      { radius: 1.47, tube: 0.008, color: 0xb9eaff, opacity: 0.72, rotation: [0.85, 0.2, 0.25] },
       { radius: 1.65, tube: 0.005, color: 0xe7f1d2, opacity: 0.25, rotation: [1.18, -0.48, 0.78] },
-      { radius: 1.82, tube: 0.004, color: 0xd4ff4d, opacity: 0.22, rotation: [0.22, 1.15, -0.38] }
+      { radius: 1.82, tube: 0.004, color: 0xb9eaff, opacity: 0.22, rotation: [0.22, 1.15, -0.38] }
     ];
 
     const rings = ringSpecs.map((spec) => {
@@ -737,7 +737,7 @@ export default function HeroScene() {
       new THREE.BufferAttribute(particlePositions, 3)
     );
     const particleMaterial = new THREE.PointsMaterial({
-      color: 0xd9f7a0,
+      color: 0xa4e6ff,
       size: 0.012,
       sizeAttenuation: true,
       transparent: true,
@@ -772,7 +772,7 @@ export default function HeroScene() {
     const mathGeometry = new THREE.BufferGeometry();
     mathGeometry.setAttribute("position", new THREE.BufferAttribute(mathPositions, 3));
     const mathMaterial = new THREE.PointsMaterial({
-      color: 0xb8df72,
+      color: 0x89d5f4,
       size: lowPower ? 0.012 : 0.015,
       sizeAttenuation: true,
       transparent: true,
@@ -817,7 +817,7 @@ export default function HeroScene() {
 
     equationLines.add(createEquationLine(
       (t) => [1.72 * Math.sin(3 * t), 1.12 * Math.sin(2 * t + 0.42)],
-      0xd4ff4d,
+      0xb9eaff,
       0.16
     ));
     equationLines.add(createEquationLine(
@@ -825,7 +825,7 @@ export default function HeroScene() {
         const radius = 1.34 * Math.cos(2.5 * t);
         return [radius * Math.cos(2 * t), radius * Math.sin(2 * t)];
       },
-      0xc9e9a0,
+      0xb0e6f7,
       0.11
     ));
     equationLines.add(createEquationLine(
@@ -833,7 +833,7 @@ export default function HeroScene() {
         0.94 * Math.sin(5 * t) + 0.27 * Math.sin(7 * t),
         0.94 * Math.cos(5 * t) - 0.27 * Math.cos(7 * t)
       ],
-      0x83b64c,
+      0x69bfe9,
       0.14
     ));
     equationLines.renderOrder = 0;
@@ -874,7 +874,7 @@ export default function HeroScene() {
     const posterBorder = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(0.682, 0.852, 0.05)),
       new THREE.LineBasicMaterial({
-        color: 0xd4ff4d,
+        color: 0xb9eaff,
         transparent: true,
         opacity: 0.58
       })
