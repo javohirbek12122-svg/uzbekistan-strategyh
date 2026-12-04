@@ -641,3 +641,185 @@ html[data-season="winter"] .earth-city-list button:focus-visible {
     transition: none;
   }
 }
+
+
+/* Winter surface pass: forms, workspace cards, results and independent pages. */
+html[data-season="winter"] .project-reference-panel,
+html[data-season="winter"] .prooflab-card,
+html[data-season="winter"] .prooflab-protocol-card,
+html[data-season="winter"] .prooflab-observation-card,
+html[data-season="winter"] .prooflab-result-panel,
+html[data-season="winter"] .space-manifest-card,
+html[data-season="winter"] .space-media-card,
+html[data-season="winter"] .space-article-card,
+html[data-season="winter"] .space-library-card,
+html[data-season="winter"] .project-card,
+html[data-season="winter"] .brief-result,
+html[data-season="winter"] .result-actions,
+html[data-season="winter"] .control-panel {
+  color: #eaf6ff;
+  border-color: rgba(177, 222, 247, .2);
+  background: linear-gradient(145deg, rgba(17, 43, 64, .78), rgba(8, 27, 43, .82));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 12px 34px rgba(0, 8, 18, .18);
+}
+
+html[data-season="winter"] .project-card:hover,
+html[data-season="winter"] .space-manifest-card:hover,
+html[data-season="winter"] .space-media-card:hover,
+html[data-season="winter"] .space-article-card:hover,
+html[data-season="winter"] .space-library-card:hover {
+  border-color: rgba(190, 235, 255, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 16px 42px rgba(0, 10, 22, .28), 0 0 24px rgba(104, 190, 230, .08);
+}
+
+html[data-season="winter"] .project-card p,
+html[data-season="winter"] .prooflab-card-description,
+html[data-season="winter"] .prooflab-result-context,
+html[data-season="winter"] .space-card-meta,
+html[data-season="winter"] .project-card-reference,
+html[data-season="winter"] .project-card-bottom,
+html[data-season="winter"] .prooflab-input-limit {
+  color: #abc2d2;
+}
+
+html[data-season="winter"] .prooflab-form,
+html[data-season="winter"] .contact-form,
+html[data-season="winter"] .brief-step {
+  color: #eaf6ff;
+}
+
+html[data-season="winter"] input,
+html[data-season="winter"] textarea,
+html[data-season="winter"] select,
+html[data-season="winter"] .portfolio-search input,
+html[data-season="winter"] .projects-search input,
+html[data-season="winter"] .space-search input,
+html[data-season="winter"] .prooflab-form input,
+html[data-season="winter"] .prooflab-form textarea,
+html[data-season="winter"] .prooflab-form select,
+html[data-season="winter"] .contact-form input,
+html[data-season="winter"] .contact-form textarea,
+html[data-season="winter"] .contact-form select {
+  color: #f0f9ff;
+  border-color: rgba(180, 225, 248, .28);
+  background: rgba(4, 19, 32, .68);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, .18);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html[data-season="winter"] input:focus,
+html[data-season="winter"] textarea:focus,
+html[data-season="winter"] select:focus {
+  outline: 2px solid rgba(173, 229, 255, .78);
+  outline-offset: 2px;
+  border-color: rgba(196, 238, 255, .72);
+  box-shadow: 0 0 0 4px rgba(127, 205, 244, .1), inset 0 1px 4px rgba(0, 0, 0, .18);
+}
+
+html[data-season="winter"] option {
+  color: #eaf6ff;
+  background: #0b2032;
+}
+
+html[data-season="winter"] .choice-button,
+html[data-season="winter"] .filter-button,
+html[data-season="winter"] .project-kind-filter button,
+html[data-season="winter"] .space-filters button,
+html[data-season="winter"] .space-reset-button,
+html[data-season="winter"] .prooflab-run-button,
+html[data-season="winter"] .form-submit {
+  color: #e7f7ff;
+  border-color: rgba(184, 229, 250, .34);
+  background: linear-gradient(140deg, rgba(176, 226, 250, .13), rgba(76, 139, 178, .09));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 6px 18px rgba(0, 8, 18, .18);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+}
+
+html[data-season="winter"] .choice-button:hover,
+html[data-season="winter"] .choice-button.is-selected,
+html[data-season="winter"] .project-kind-filter button[aria-pressed="true"],
+html[data-season="winter"] .space-filters button[aria-pressed="true"],
+html[data-season="winter"] .prooflab-run-button:hover,
+html[data-season="winter"] .form-submit:hover {
+  color: #061522;
+  border-color: #d5f3ff;
+  background: linear-gradient(140deg, #d7f4ff, #9edcf5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 8px 24px rgba(90, 180, 224, .16);
+}
+
+html[data-season="winter"] .prooflab-result-heading,
+html[data-season="winter"] .prooflab-card-title,
+html[data-season="winter"] .project-card-top,
+html[data-season="winter"] .project-card-bottom,
+html[data-season="winter"] .space-library-card-top,
+html[data-season="winter"] .result-top {
+  border-color: rgba(177, 222, 247, .17);
+}
+
+html[data-season="winter"] .prooflab-result-tag,
+html[data-season="winter"] .prooflab-input-limit,
+html[data-season="winter"] .space-results-count,
+html[data-season="winter"] .space-card-meta,
+html[data-season="winter"] .results-count {
+  color: #9eb9ca;
+}
+
+html[data-season="winter"] .form-status,
+html[data-season="winter"] .brief-result,
+html[data-season="winter"] .prooflab-result-panel {
+  border-color: rgba(176, 226, 250, .24);
+}
+
+html[data-season="winter"] .form-privacy,
+html[data-season="winter"] .form-status,
+html[data-season="winter"] .prooflab-result-context {
+  color: #a9c1d1;
+}
+
+html[data-season="winter"] .project-dialog[open] {
+  border-color: rgba(186, 230, 250, .28);
+  background: rgba(7, 24, 39, .96);
+  color: #eff8ff;
+}
+
+html[data-season="winter"] .uz-fact-dialog {
+  color: #edf8ff;
+  border-color: rgba(185, 229, 250, .28);
+  background: rgba(8, 27, 43, .96);
+  box-shadow: 0 24px 70px rgba(0, 5, 14, .52);
+}
+
+html[data-season="winter"] .project-dialog a,
+html[data-season="winter"] .prooflab-result-panel a,
+html[data-season="winter"] .space-article-card a,
+html[data-season="winter"] .space-library-card a {
+  color: #c3efff;
+}
+
+html[data-season="winter"] .menu-toggle {
+  color: #eaf7ff;
+  border-color: rgba(183, 226, 248, .28);
+  background: rgba(139, 202, 235, .1);
+}
+
+html[data-season="winter"] .menu-toggle[aria-expanded="true"] {
+  border-color: rgba(211, 243, 255, .72);
+  background: rgba(158, 220, 248, .2);
+}
+
+@media (max-width: 560px) {
+  html[data-season="winter"] .project-dialog,
+  html[data-season="winter"] .uz-fact-dialog {
+    max-width: calc(100vw - 24px);
+    max-height: min(88dvh, 760px);
+    overflow: auto;
+  }
+
+  html[data-season="winter"] .prooflab-run-button,
+  html[data-season="winter"] .form-submit,
+  html[data-season="winter"] .space-reset-button {
+    min-height: 46px;
+  }
+}
