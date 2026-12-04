@@ -18,7 +18,7 @@ The project is an independent implementation: it studies interaction patterns an
 - **Proof standard:** distinguish concept, prototype, pilot and production. Publish metrics only when the measurement method, period and source are clear.
 
 Full positioning, audience, operating model and a 90-day execution roadmap are documented in docs/TALQERIN-STRATEGY.md. The pilot discovery method is in docs/PILOT-PLAYBOOK.md.
-The next major platform architecture is documented in docs/NEXT-MAJOR-UPDATE-READINESS.md. Its first recommended implementation is Project Graph + Team Access; no production schema or deployment is changed by the plan.
+The next major platform architecture is documented in docs/NEXT-MAJOR-UPDATE-READINESS.md. Its first recommended implementation is Project Graph + Team Access; no production schema or deployment is changed by the plan. The shared database inventory, migration-ownership blocker and solo-first Project Graph model are documented in docs/DATABASE-OWNERSHIP-AND-PROJECT-GRAPH.md.
 
 ## Product experience
 
