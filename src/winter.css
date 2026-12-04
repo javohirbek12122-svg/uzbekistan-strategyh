@@ -1,0 +1,590 @@
+/* TALQERIN Winter 2026 — an accessible, performance-light seasonal layer.
+   Applied after the core stylesheet so the existing layout and interactions remain intact. */
+
+html[data-season="winter"] {
+  color-scheme: dark;
+  --bg: #071522;
+  --panel: #0b2032;
+  --panel-2: #112b40;
+  --text: #eff8ff;
+  --muted: #a8bdcd;
+  --line: rgba(183, 222, 244, .17);
+  --acid: #a9e6ff;
+  background: #071522;
+  accent-color: #a9e6ff;
+}
+
+html[data-season="winter"],
+html[data-season="winter"] body,
+html[data-season="winter"] #root {
+  background-color: #071522;
+  color: var(--text);
+}
+
+html[data-season="winter"] body {
+  background-image:
+    radial-gradient(ellipse at 82% 10%, rgba(73, 151, 195, .14), transparent 36%),
+    radial-gradient(ellipse at 8% 42%, rgba(83, 132, 174, .11), transparent 34%),
+    linear-gradient(180deg, #071522 0%, #081a2a 55%, #071522 100%);
+  background-attachment: fixed;
+}
+
+html[data-season="winter"] #root {
+  min-height: 100vh;
+}
+
+html[data-season="winter"] ::selection {
+  color: #061522;
+  background: #c5efff;
+}
+
+html[data-season="winter"] .app-shell {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 75% 17%, rgba(116, 194, 231, .075), transparent 31%),
+    radial-gradient(ellipse at 14% 58%, rgba(96, 151, 194, .055), transparent 34%);
+}
+
+/* Snow is a quiet atmospheric layer, not a blocking interaction layer. */
+html[data-season="winter"] body::before {
+  content: "";
+  position: fixed;
+  z-index: 4;
+  inset: -8vh 0 0;
+  pointer-events: none;
+  opacity: .42;
+  background-image:
+    radial-gradient(1.5px 1.5px at 7% 13%, rgba(226, 246, 255, .82) 98%, transparent 100%),
+    radial-gradient(1px 1px at 21% 42%, rgba(201, 232, 250, .72) 98%, transparent 100%),
+    radial-gradient(2px 2px at 36% 20%, rgba(230, 247, 255, .68) 98%, transparent 100%),
+    radial-gradient(1px 1px at 54% 67%, rgba(190, 226, 247, .75) 98%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 31%, rgba(228, 246, 255, .68) 98%, transparent 100%),
+    radial-gradient(1px 1px at 91% 54%, rgba(194, 229, 249, .75) 98%, transparent 100%);
+  background-size: 420px 420px, 570px 570px, 680px 680px, 520px 520px, 760px 760px, 610px 610px;
+  animation: talqerin-snow-drift 38s linear infinite;
+}
+
+@keyframes talqerin-snow-drift {
+  from { background-position: 0 -40px, 0 -90px, 0 -160px, 0 -30px, 0 -110px, 0 -70px; }
+  to { background-position: 28px 420px, -22px 480px, 18px 520px, -14px 490px, 32px 650px, -18px 540px; }
+}
+
+html[data-season="winter"] .reading-progress {
+  background: linear-gradient(90deg, #80d9ff, #d6f5ff 55%, #83c8f0);
+  box-shadow: 0 0 18px rgba(135, 218, 255, .45);
+}
+
+html[data-season="winter"] .skip-link {
+  color: #061522;
+  background: #c5efff;
+  box-shadow: 0 8px 28px rgba(116, 196, 233, .22);
+}
+
+html[data-season="winter"] .site-header {
+  border-bottom-color: rgba(182, 223, 247, .2);
+}
+
+html[data-season="winter"] .wordmark {
+  text-shadow: 0 0 26px rgba(135, 211, 247, .16);
+}
+
+html[data-season="winter"] .main-nav a {
+  color: #d4e8f5;
+}
+
+html[data-season="winter"] .main-nav a:hover,
+html[data-season="winter"] .site-footer a:hover {
+  color: #d5f4ff;
+  text-shadow: 0 0 18px rgba(150, 221, 255, .4);
+}
+
+html[data-season="winter"] .main-nav sup {
+  color: #9bdfff;
+}
+
+html[data-season="winter"] .hero-grid {
+  opacity: .45;
+  background-image:
+    linear-gradient(to right, transparent calc(25% - .5px), rgba(180, 221, 245, .19) 25%, transparent calc(25% + .5px)),
+    linear-gradient(to bottom, transparent calc(50% - .5px), rgba(180, 221, 245, .09) 50%, transparent calc(50% + .5px));
+}
+
+html[data-season="winter"] .hero-kicker,
+html[data-season="winter"] .art-label {
+  color: #b4ccdc;
+}
+
+html[data-season="winter"] .status-dot {
+  background: #b9edff;
+  box-shadow: 0 0 15px rgba(141, 218, 255, .82);
+}
+
+html[data-season="winter"] .hero-description {
+  color: #c0d0dc;
+}
+
+html[data-season="winter"] .hero-art::before {
+  border-color: rgba(165, 224, 255, .2);
+  box-shadow: 0 0 110px rgba(105, 184, 225, .13), inset 0 0 76px rgba(126, 193, 231, .08);
+}
+
+html[data-season="winter"] .hero-art::after {
+  border-color: rgba(168, 220, 247, .22);
+}
+
+html[data-season="winter"] .hero-poster-fallback {
+  border-color: rgba(184, 232, 255, .62);
+  box-shadow: 0 18px 48px rgba(0, 8, 18, .58), 0 0 26px rgba(121, 201, 241, .16);
+}
+
+html[data-season="winter"] .hero-math-fallback i {
+  color: rgba(187, 234, 255, .68);
+  text-shadow: 0 0 18px rgba(131, 206, 245, .48);
+}
+
+html[data-season="winter"] .scene-loading {
+  background: radial-gradient(circle at 50% 50%, rgba(147, 218, 249, .12), transparent 58%);
+}
+
+html[data-season="winter"] .scene-webgl-unavailable {
+  background:
+    radial-gradient(circle at 52% 46%, rgba(155, 224, 255, .2), transparent 22%),
+    radial-gradient(circle at 50% 50%, rgba(90, 167, 211, .13), transparent 62%);
+}
+
+html[data-season="winter"] .scene-webgl-unavailable::after {
+  border-color: rgba(160, 223, 255, .65);
+  box-shadow: 0 0 90px rgba(121, 207, 248, .16), inset 0 0 60px rgba(121, 207, 248, .1);
+}
+
+html[data-season="winter"] .hero-foot {
+  color: #91aabb;
+}
+
+html[data-season="winter"] .hero-foot a {
+  color: #c1efff;
+}
+
+/* Frosted-glass navigation and calls to action. */
+html[data-season="winter"] .header-cta {
+  position: relative;
+  overflow: hidden;
+  color: #e8f8ff;
+  border-color: rgba(188, 229, 249, .48);
+  background: linear-gradient(135deg, rgba(191, 233, 252, .15), rgba(88, 151, 191, .08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 28px rgba(0, 12, 24, .24);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
+}
+
+html[data-season="winter"] .header-cta::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px auto;
+  height: 48%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .17), transparent);
+  pointer-events: none;
+}
+
+html[data-season="winter"] .header-cta:hover {
+  color: #f6fcff;
+  border-color: rgba(215, 244, 255, .82);
+  background: linear-gradient(135deg, rgba(190, 235, 255, .25), rgba(98, 171, 211, .16));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 34px rgba(47, 135, 183, .18);
+}
+
+html[data-season="winter"] .button-acid {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 52px;
+  color: #effaff;
+  border: 1px solid rgba(202, 239, 255, .66);
+  background: linear-gradient(135deg, rgba(197, 237, 255, .25), rgba(99, 168, 207, .13) 58%, rgba(161, 220, 246, .18));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    inset 0 -1px 0 rgba(119, 199, 236, .18),
+    0 9px 26px rgba(0, 12, 24, .25),
+    0 0 26px rgba(115, 203, 246, .1);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  text-shadow: 0 1px 10px rgba(0, 21, 36, .35);
+}
+
+html[data-season="winter"] .button-acid::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  border-radius: inherit;
+  background:
+    linear-gradient(116deg, rgba(255, 255, 255, .22), transparent 34% 68%, rgba(216, 245, 255, .1)),
+    linear-gradient(180deg, rgba(234, 249, 255, .18), transparent 56%);
+  pointer-events: none;
+}
+
+html[data-season="winter"] .button-acid::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  opacity: .48;
+  background:
+    radial-gradient(circle at 14% 24%, rgba(255, 255, 255, .68) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 83% 71%, rgba(207, 242, 255, .72) 0 1px, transparent 2px),
+    linear-gradient(112deg, transparent 0 45%, rgba(255, 255, 255, .08) 46%, transparent 48%);
+  pointer-events: none;
+}
+
+html[data-season="winter"] .button-acid:hover {
+  color: #ffffff;
+  border-color: rgba(226, 247, 255, .9);
+  background: linear-gradient(135deg, rgba(198, 239, 255, .34), rgba(102, 183, 223, .22) 58%, rgba(185, 233, 252, .28));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .42),
+    0 12px 34px rgba(40, 132, 181, .22),
+    0 0 34px rgba(127, 218, 255, .2);
+  transform: translateY(-3px);
+}
+
+html[data-season="winter"] .button-acid:active {
+  transform: translateY(0) scale(.985);
+}
+
+html[data-season="winter"] .button-acid:focus-visible,
+html[data-season="winter"] .header-cta:focus-visible,
+html[data-season="winter"] .hero-actions .text-link:focus-visible {
+  outline: 2px solid #d4f4ff;
+  outline-offset: 4px;
+}
+
+html[data-season="winter"] .button:disabled {
+  opacity: .5;
+  filter: saturate(.55);
+}
+
+html[data-season="winter"] .hero-actions {
+  gap: 13px;
+  flex-wrap: wrap;
+}
+
+html[data-season="winter"] .hero-actions .text-link {
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1px solid rgba(181, 221, 244, .3);
+  border-radius: 999px;
+  color: #e0f2fb;
+  background: linear-gradient(135deg, rgba(178, 225, 248, .12), rgba(71, 128, 166, .06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 6px 20px rgba(0, 12, 24, .2);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  backdrop-filter: blur(12px) saturate(125%);
+}
+
+html[data-season="winter"] .hero-actions .text-link span {
+  color: #bcecff;
+}
+
+/* Cool the supporting surfaces without changing layout or interaction states. */
+html[data-season="winter"] .ticker {
+  background: linear-gradient(90deg, #0b2032, #102a3e 50%, #0b2032);
+  border-color: rgba(184, 225, 247, .17);
+}
+
+html[data-season="winter"] .ticker-track span {
+  color: #e0eff8;
+}
+
+html[data-season="winter"] .ticker-track i {
+  color: #b6eaff;
+}
+
+html[data-season="winter"] .section-heading {
+  border-bottom-color: rgba(182, 222, 244, .2);
+}
+
+html[data-season="winter"] .eyebrow,
+html[data-season="winter"] .section-note {
+  color: #a8c2d3;
+}
+
+html[data-season="winter"] .eyebrow-acid {
+  color: #c4efff;
+}
+
+html[data-season="winter"] .intro-copy p,
+html[data-season="winter"] .work-heading > p,
+html[data-season="winter"] .services-intro > p,
+html[data-season="winter"] .process-heading > p,
+html[data-season="winter"] .playground-heading > p,
+html[data-season="winter"] .brief-intro > p,
+html[data-season="winter"] .faq-heading > p,
+html[data-season="winter"] .contact-copy > p {
+  color: #b5cad9;
+}
+
+html[data-season="winter"] .under-link {
+  color: #c7efff;
+  border-bottom-color: rgba(174, 226, 250, .5);
+}
+
+html[data-season="winter"] .principle-grid,
+html[data-season="winter"] .principle-grid > div,
+html[data-season="winter"] .service-list,
+html[data-season="winter"] .service-row {
+  border-color: rgba(182, 222, 244, .16);
+}
+
+html[data-season="winter"] .principle-grid span,
+html[data-season="winter"] .service-number {
+  color: #b9eaff;
+}
+
+html[data-season="winter"] .principle-grid p,
+html[data-season="winter"] .service-main small,
+html[data-season="winter"] .service-tag,
+html[data-season="winter"] .service-detail > span {
+  color: #9fb6c7;
+}
+
+html[data-season="winter"] .service-detail > div span {
+  color: #d6eaf5;
+  border-color: rgba(176, 221, 245, .24);
+  background: rgba(169, 220, 247, .055);
+}
+
+html[data-season="winter"] .service-arrow {
+  border-color: rgba(176, 221, 245, .38);
+  color: #c3efff;
+}
+
+html[data-season="winter"] .service-row[open] .service-arrow {
+  color: #071522;
+  background: #b9eaff;
+}
+
+html[data-season="winter"] .filter-button {
+  color: #afc2d0;
+}
+
+html[data-season="winter"] .filter-button:hover,
+html[data-season="winter"] .filter-button.is-active {
+  color: #e5f7ff;
+  border-color: rgba(184, 233, 255, .55);
+  background: rgba(147, 209, 241, .11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+html[data-season="winter"] .results-count {
+  color: #9ab5c8;
+}
+
+html[data-season="winter"] .project-lime {
+  --project-bg: #9ed9ee;
+  --project-ink: #0c2738;
+  color: #0c2738;
+  background: radial-gradient(circle at 50% 44%, #e7faff 0, #a9e2f2 48%, #5d9fb9 100%);
+}
+
+html[data-season="winter"] .project-violet {
+  --project-bg: #a9bfe8;
+  --project-ink: #111f37;
+  color: #111f37;
+  background: radial-gradient(circle at 50% 45%, #edf2ff 0, #a8c2ec 48%, #617da9 100%);
+}
+
+html[data-season="winter"] .project-orange {
+  --project-bg: #b7d2e5;
+  --project-ink: #102838;
+  color: #102838;
+  background: radial-gradient(circle at 50% 45%, #f1f8ff 0, #b2d4e8 48%, #64899f 100%);
+}
+
+html[data-season="winter"] .project-blue {
+  --project-bg: #91d8e4;
+  --project-ink: #102a35;
+  color: #102a35;
+  background: radial-gradient(circle at 50% 45%, #e6ffff 0, #9edbe5 48%, #4e929d 100%);
+}
+
+html[data-season="winter"] .project-techline,
+html[data-season="winter"] .project-type,
+html[data-season="winter"] .project-stage,
+html[data-season="winter"] .project-year {
+  color: #b4c9d8;
+}
+
+html[data-season="winter"] .project-dialog,
+html[data-season="winter"] .earth-observatory-panel,
+html[data-season="winter"] .playground-stage,
+html[data-season="winter"] .playground-controls,
+html[data-season="winter"] .brief-card,
+html[data-season="winter"] .contact-form {
+  color: #eaf6ff;
+  border-color: rgba(178, 222, 246, .2);
+  background: rgba(9, 28, 44, .82);
+  box-shadow: 0 20px 65px rgba(0, 8, 18, .32), inset 0 1px 0 rgba(255, 255, 255, .06);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+
+html[data-season="winter"] .project-dialog::backdrop {
+  background: rgba(1, 10, 19, .78);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+html[data-season="winter"] .earth-observatory-panel {
+  background: linear-gradient(145deg, rgba(8, 26, 42, .88), rgba(14, 43, 63, .72));
+  border-color: rgba(169, 224, 250, .3);
+}
+
+html[data-season="winter"] .earth-panel-head,
+html[data-season="winter"] .earth-panel-group,
+html[data-season="winter"] .earth-panel-coordinate,
+html[data-season="winter"] .earth-panel-attribution {
+  border-color: rgba(176, 222, 246, .17);
+}
+
+html[data-season="winter"] .earth-panel-label,
+html[data-season="winter"] .earth-panel-attribution,
+html[data-season="winter"] .earth-hud,
+html[data-season="winter"] .earth-hud-source {
+  color: #a9c3d4;
+}
+
+html[data-season="winter"] .earth-panel-mode,
+html[data-season="winter"] .earth-rotate-toggle,
+html[data-season="winter"] .earth-layer-chips button,
+html[data-season="winter"] .earth-city-list button {
+  color: #e1f2fb;
+  border-color: rgba(180, 225, 248, .28);
+  background: rgba(144, 207, 238, .08);
+}
+
+html[data-season="winter"] .earth-layer-chips button[aria-pressed="true"],
+html[data-season="winter"] .earth-city-list button[aria-pressed="true"] {
+  color: #071522;
+  border-color: #b9eaff;
+  background: #b9eaff;
+}
+
+html[data-season="winter"] .earth-map-link,
+html[data-season="winter"] .earth-panel-attribution a {
+  color: #c4efff;
+}
+
+html[data-season="winter"] .project-evidence,
+html[data-season="winter"] .dialog-stack,
+html[data-season="winter"] .dialog-top {
+  border-color: rgba(176, 222, 246, .18);
+}
+
+html[data-season="winter"] .project-evidence p,
+html[data-season="winter"] .dialog-copy p,
+html[data-season="winter"] .dialog-copy li,
+html[data-season="winter"] .dialog-stack p,
+html[data-season="winter"] .dialog-stack small {
+  color: #b7cbd9;
+}
+
+html[data-season="winter"] .control-panel,
+html[data-season="winter"] .brief-step,
+html[data-season="winter"] .faq-item,
+html[data-season="winter"] .evidence-card,
+html[data-season="winter"] .strategy-pillar {
+  border-color: rgba(177, 222, 247, .18);
+  background-color: rgba(150, 207, 239, .035);
+}
+
+html[data-season="winter"] .icon-button,
+html[data-season="winter"] .reset-button {
+  color: #dcf3ff;
+  border-color: rgba(179, 224, 247, .36);
+  background: rgba(153, 212, 244, .08);
+}
+
+html[data-season="winter"] .icon-button:hover,
+html[data-season="winter"] .reset-button:hover {
+  color: #061522;
+  border-color: #c3efff;
+  background: #c3efff;
+}
+
+html[data-season="winter"] .portfolio-search input,
+html[data-season="winter"] .portfolio-sort select,
+html[data-season="winter"] input,
+html[data-season="winter"] textarea,
+html[data-season="winter"] select {
+  color: #eaf7ff;
+  border-color: rgba(176, 222, 246, .25);
+}
+
+html[data-season="winter"] input::placeholder,
+html[data-season="winter"] textarea::placeholder {
+  color: #91aabd;
+}
+
+html[data-season="winter"] .site-footer {
+  border-color: rgba(177, 221, 244, .18);
+  color: #a9c0d0;
+}
+
+html[data-season="winter"] .nav-scrim {
+  background: rgba(0, 9, 18, .68);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Ensure the glass controls stay readable and comfortably tappable on phones. */
+@media (max-width: 800px) {
+  html[data-season="winter"] .hero-actions {
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  html[data-season="winter"] .hero-actions .button-acid,
+  html[data-season="winter"] .hero-actions .text-link {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 560px) {
+  html[data-season="winter"] body::before {
+    opacity: .27;
+  }
+
+  html[data-season="winter"] .hero-actions {
+    margin-left: 0;
+    gap: 9px;
+  }
+
+  html[data-season="winter"] .hero-actions .button-acid {
+    width: 100%;
+    max-width: 360px;
+    justify-content: space-between;
+    padding-inline: 16px;
+    font-size: 9px;
+    letter-spacing: .045em;
+  }
+
+  html[data-season="winter"] .hero-actions .text-link {
+    justify-content: center;
+    width: max-content;
+    max-width: 100%;
+    padding-inline: 15px;
+    font-size: 9px;
+  }
+
+  html[data-season="winter"] .header-cta {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="winter"] body::before {
+    animation: none;
+  }
+}
