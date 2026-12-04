@@ -16,10 +16,12 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: https://javohirbek12122-svg.github.io/uzbekistan-strategyh/
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       VITE_SUPABASE_URL: https://nnodsqnqsqrmzcycrmpr.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_5mpySLijuYl4HS5RMx14Wg_FfV_9ggN
@@ -31,6 +33,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Set up Deno for Supabase Edge Functions
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
 
       - name: Set up Rust 1.100.1 and WebAssembly target
         uses: dtolnay/rust-toolchain@stable
@@ -44,7 +51,17 @@ jobs:
           workspaces: engine/talqerin-core -> engine/talqerin-core/target
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Supabase Edge Function type dependencies
+        run: deno install --config supabase/functions/deno.json
+
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check --config supabase/functions/deno.json \
+            supabase/functions/talqerin-contact/index.ts \
+            supabase/functions/talqerin-lab-ai/index.ts \
+            supabase/functions/talqerin-reference-inspect/index.ts
 
       - name: Type-check the compute engine
         run: npm run typecheck
@@ -55,11 +72,20 @@ jobs:
       - name: Build Rust/WASM compute core
         run: npm run engine:build
 
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+      - name: Audit all dependencies
+        run: npm audit --audit-level=high
 
       - name: Build website
         run: npm run build
+
+      - name: Run production smoke tests before deployment
+        run: npm test
+
+      - name: Install Chromium for release browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run desktop and mobile release browser tests
+        run: npm run test:e2e
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4

@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mediaItems } from "../src/data/editorial-media.js";
+import { projects } from "../src/data/projects.js";
+
+function assertSafeHttpsUrl(value, label) {
+  let parsed;
+  try { parsed = new URL(value); }
+  catch { assert.fail(label + ": URL must be absolute and parseable"); }
+  assert.equal(parsed.protocol, "https:", label + ": HTTPS is required");
+  assert.ok(parsed.hostname.includes("."), label + ": hostname is required");
+  assert.equal(parsed.username, "", label + ": URL credentials are not allowed");
+  assert.equal(parsed.password, "", label + ": URL credentials are not allowed");
+}
 import { articles } from "../src/data/editorial-articles.js";
 import { libraryCategories, libraryItems } from "../src/data/editorial-library.js";
 
@@ -15,6 +26,7 @@ function assertExternalSources(items, label) {
     const description = item.summary || item.description;
     assert.ok(description?.trim().length > 20, label + ": useful description required for " + item.id);
     assert.ok(item.url?.startsWith("https://"), label + ": HTTPS source required for " + item.id);
+    assertSafeHttpsUrl(item.url, label + " " + item.id);
   }
 }
 
@@ -63,4 +75,20 @@ test("editorial catalogues remain three distinct content models", () => {
   assert.ok(!("publisher" in mediaItems[0]) || mediaItems[0].series);
   assert.ok(articles.every((item) => item.contentType === "Original qisqa tahliliy qayd"));
   assert.ok(libraryItems.every((item) => item.provenance === "Asl nashriyot yoki loyiha sahifasi"));
+});
+
+test("TALQERIN Lab keeps all 50 original project briefs linked to safe external references", () => {
+  assert.equal(projects.length, 50);
+  assertUniqueIds(projects, "Projects");
+  assert.equal(projects.filter((project) => project.startup).length, 12);
+  assert.equal(projects.filter((project) => !project.startup).length, 38);
+  for (const project of projects) {
+    assert.ok(project.title?.trim().length > 3, "Project title required for " + project.id);
+    assert.ok(project.goal?.trim().length > 20, "Project brief required for " + project.id);
+    assert.ok(Array.isArray(project.steps) && project.steps.length >= 3, "Actionable steps required for " + project.id);
+    assert.ok(project.test?.trim().length > 10, "Acceptance test required for " + project.id);
+    assert.ok(project.reference?.name, "Reference name required for " + project.id);
+    assert.ok(project.reference?.summary?.trim().length > 20, "Reference summary required for " + project.id);
+    assertSafeHttpsUrl(project.reference.url, "Project " + project.id + " reference");
+  }
 });

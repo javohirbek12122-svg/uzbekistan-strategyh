@@ -65,7 +65,7 @@ test("production PWA worker is registered and its manifest matches TALQERIN", as
 
   const workerResponse = await page.request.get(new URL("sw.js", page.url()).href);
   expect(workerResponse.ok()).toBe(true);
-  expect(await workerResponse.text()).toMatch(/talqerin-static-v[0-9]+/);
+  expect(await workerResponse.text()).toContain('talqerin-static-v14');
 
   await page.waitForFunction(async () => {
     if (!("serviceWorker" in navigator)) return false;

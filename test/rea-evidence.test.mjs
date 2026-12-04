@@ -111,6 +111,10 @@ test("validates script paths against traversal, hidden and encoded segments", ()
   assert.equal(safeReaRelativePath("C:/outside.js"), false);
   assert.equal(safeReaRelativePath("example.com/node_modules/app.js"), false);
   assert.equal(safeReaRelativePath("example.com/app.exe"), false);
+  assert.equal(safeReaRelativePath("example.com/bad:name.js"), false);
+  assert.equal(safeReaRelativePath("example.com/CON.txt"), false);
+  assert.equal(safeReaRelativePath("example.com/__proto__.js"), false);
+  assert.equal(safeReaRelativePath("example.com/%2e%2e/escape.js"), false);
 });
 
 test("normalizes a REA script export manifest and leaves unsafe paths unavailable", () => {
@@ -181,4 +185,22 @@ test("rejects REA ZIP when the manifest path contains traversal", async () => {
   }));
   const blob = new Blob([await zip.generateAsync({ type: "uint8array" })]);
   await assert.rejects(importReaScriptExportZip(blob, { "index.html": "<p>ok</p>" }), /Import qilish mumkin bo‘lgan/);
+});
+
+test("rejects case-colliding ZIP archive paths before importing scripts", async () => {
+  const zip = new JSZip();
+  const manifest = {
+    scripts: [
+      { relative_path: "example.test/app.js", url: "https://example.test/app.js" },
+      { relative_path: "example.test/APP.JS", url: "https://example.test/APP.JS" }
+    ]
+  };
+  zip.file("manifest.json", JSON.stringify(manifest));
+  zip.file("files/example.test/app.js", "const value = 1;");
+  zip.file("files/example.test/APP.JS", "const value = 2;");
+  const blob = new Blob([await zip.generateAsync({ type: "uint8array" })]);
+  await assert.rejects(
+    importReaScriptExportZip(blob, { "index.html": "<p>ok</p>" }),
+    /takroriy yoki registri bilan farqlanadigan/
+  );
 });

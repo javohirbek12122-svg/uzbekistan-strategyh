@@ -27,6 +27,35 @@ function clean(value: string, max = 320): string {
   return value.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
+
+async function readRequestBody(request: Request, maxBytes: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      if (total + value.byteLength > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
 function attrs(tag: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const match of tag.matchAll(/([a-zA-Z:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
@@ -122,8 +151,19 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(supabaseUrl, key, { auth: { autoRefreshToken: false, persistSession: false } });
   const auth = await admin.auth.getUser(token);
   if (auth.error || !auth.data.user) return json(401, { error: "Sessiya haqiqiy emas. Qayta kiring." });
+  const declaredLength = Number(req.headers.get("content-length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > 2000) {
+    return json(413, { error: "Reference so‘rovi hajmi me’yordan oshdi." });
+  }
+  const rawBody = await readRequestBody(req, 2000);
+  if (rawBody === null) return json(413, { error: "Reference so‘rovi hajmi me’yordan oshdi." });
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json(400, { error: "JSON ma’lumot kutilgan." }); }
+  try {
+    body = JSON.parse(rawBody);
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid body");
+  } catch {
+    return json(400, { error: "JSON ma’lumot kutilgan." });
+  }
   const projectId = String(body.projectId || "");
   const reference = REFERENCES[projectId];
   if (!/^\d{3}$/.test(projectId) || !reference) return json(400, { error: "Loyiha raqami topilmadi." });
