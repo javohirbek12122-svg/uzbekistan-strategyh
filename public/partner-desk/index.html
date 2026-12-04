@@ -245,7 +245,7 @@ function runExport(){
  const scope=$('exportScope').value,format=$('exportFormat').value,data=exportTables(scope);
  if(format==='pdf'){printReport(scope,data);return}
  let ext=format,mime='text/plain;charset=utf-8',body='';
- if(format==='json'){mime='application/json;charset=utf-8';body=JSON.stringify(snapshot(),null,2)}
+ if(format==='json'){mime='application/json;charset=utf-8';const exportObj=scope==='all'?snapshot():{app:'Ustoz AI Partner Desk',schemaVersion:1,exportedAt:new Date().toISOString(),scope:scope,data:exportTables(scope)};body=JSON.stringify(exportObj,null,2)}
  else if(format==='csv'){mime='text/csv;charset=utf-8';body=csvContent(scope,data)}
  else if(format==='xls'){mime='application/vnd.ms-excel;charset=utf-8';body=excelContent(scope,data)}
  else if(format==='doc'){ext='doc';mime='application/msword;charset=utf-8';body=htmlReport(scope,data)}
