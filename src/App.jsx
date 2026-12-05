@@ -15,10 +15,62 @@ const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
 const projects = [
-  { id: "orbit", number: "01", title: "Orbit", type: "Generative identity", category: "spatial", tag: "3D / IDENTITY", year: "2026", tone: "project-lime", visual: "orbit", summary: "Brend identifikatsiyasini statik logotipdan tirik vizual tizimga aylantirish tajribasi.", details: ["Procedural 3D shakllar", "Moslashuvchan vizual til", "Motion-first identifikatsiya"], stack: ["THREE.JS", "WEBGPU", "TSL", "RUST / WASM"], output: "Generativ vizual identifikatsiya prototipi", role: "TALQERIN LAB · CONCEPT STUDY" },
-  { id: "forma", number: "02", title: "Forma", type: "Spatial commerce", category: "web", tag: "WEB / EXPERIENCE", year: "2026", tone: "project-violet", visual: "form", summary: "Mahsulotni katalog elementi emas, raqamli makonning markaziy qahramoni sifatida ko‘rsatadigan interfeys.", details: ["Spatial product layout", "Interaktiv ma’lumot qatlamlari", "Mobile-first navigatsiya"], stack: ["REACT", "THREE.JS", "GSAP", "RESPONSIVE UX"], output: "Spatial commerce interfeys prototipi", role: "TALQERIN LAB · CONCEPT STUDY" },
-  { id: "flux", number: "03", title: "Flux", type: "Motion language", category: "motion", tag: "MOTION / SYSTEMS", year: "2026", tone: "project-orange", visual: "flux", summary: "Scroll, tezlik va foydalanuvchi harakatiga javob beradigan motion tizimi bo‘yicha izlanish.", details: ["Velocity-driven motion", "Modular transitionlar", "Reduced-motion fallback"], stack: ["GSAP", "OBSERVER", "WEBGL", "MOTION SYSTEMS"], output: "Tezlikka moslashuvchi motion prototipi", role: "TALQERIN LAB · MOTION STUDY" },
-  { id: "signal", number: "04", title: "Signal", type: "Editorial digital", category: "web", tag: "EDITORIAL / WEB", year: "2026", tone: "project-blue", visual: "signal", summary: "Murakkab ma’lumotni aniq ierarxiya va tipografiya yordamida o‘qiladigan raqamli hikoyaga aylantirish.", details: ["Editorial grid", "Kontent ierarxiyasi", "Accessible reading flow"], stack: ["REACT", "CONTENT DESIGN", "ACCESSIBILITY", "DATA VISUALS"], output: "Ma’lumotga yo‘naltirilgan editorial interfeys", role: "TALQERIN LAB · CONCEPT STUDY" }
+  {
+    id: "parkent-emarket", number: "01", title: "Parkent E‑Market",
+    type: "Hududiy marketplace", category: "own", tag: "OWN PROJECT / MARKETPLACE",
+    year: "2026", tone: "project-lime", visual: "commerce",
+    summary: "Parkent hududi uchun qishloq xo‘jaligi mahsulotlarini daladan xaridorgacha bog‘lashga mo‘ljallangan marketplace. Katalog, savat, buyurtma va yetkazib berish jarayonlari yagona platformada loyihalangan.",
+    details: ["Mahsulot katalogi va sotuvchi boshqaruvi", "Savat, checkout va buyurtma oqimi", "Parkent yetkazib berish zonalari", "Payme, Click va naqd to‘lov oqimlari"],
+    stack: ["NEXT.JS 15", "SUPABASE", "POSTGRES", "PAYME / CLICK"],
+    output: "Parkent uchun hududiy e-commerce platformasi.",
+    role: "TALQERIN / OWN PROJECT",
+    maturityLabel: "SOURCE REPOSITORY / DEVELOPMENT",
+    maturityNote: "Bu karta loyiha kod bazasiga olib boradi. Ommaviy production domeni ushbu tekshiruvda tasdiqlanmadi.",
+    url: "https://github.com/javohirbek12122-svg/uzbekistan-strategyhu",
+    urlLabel: "KOD BAZASINI OCHISH"
+  },
+  {
+    id: "yoshlar-ishi", number: "02", title: "Yoshlar-Ishi",
+    type: "Yoshlar imkoniyatlari platformasi", category: "own", tag: "OWN PROJECT / CIVIC TECH",
+    year: "2026", tone: "project-blue", visual: "civic",
+    summary: "Yoshlar uchun davlat imkoniyatlari va jamoat xizmatlarini topish, talablarni tushunish, hujjatga tayyorlanish va keyingi qadamlarni kuzatishga yordam beradigan mustaqil o‘zbek tilidagi platforma.",
+    details: ["Imkoniyat va xizmatlarni qidirish", "Ishtirok shartlari va hujjat cheklistlari", "Ariza loyihasi va shaxsiy progress tarixi", "Startap yo‘li va jamoa hamkorligi modullari"],
+    stack: ["HTML / CSS / JS", "SUPABASE", "VERCEL", "EDGE FUNCTIONS"],
+    output: "Imkoniyatni topishdan natijani qayd etishgacha bo‘lgan mustaqil navigatsiya platformasi.",
+    role: "TALQERIN / OWN PROJECT",
+    maturityLabel: "SOURCE REPOSITORY / DEVELOPMENT",
+    maturityNote: "Bu karta loyiha kod bazasiga olib boradi. Platforma davlat organi emas va rasmiy arizani avtomatik topshirishni va’da qilmaydi.",
+    url: "https://github.com/javohirbek12122-svg/yoshlar-ishi",
+    urlLabel: "KOD BAZASINI OCHISH"
+  },
+  {
+    id: "github", number: "03", title: "GitHub",
+    type: "Dasturiy hamkorlik platformasi", category: "global", tag: "GLOBAL REFERENCE / SOFTWARE",
+    year: "GLOBAL", tone: "project-violet", visual: "github",
+    summary: "Dasturchilar va jamoalar kodni saqlash, versiyalarni boshqarish, o‘zgarishlarni ko‘rib chiqish va ochiq loyihalarda hamkorlik qilish uchun foydalanadigan global platforma.",
+    details: ["Git repository va versiya nazorati", "Pull request va code review", "Issues, Projects va jamoa hamkorligi", "Ochiq kodli loyihalar ekotizimi"],
+    stack: ["GIT", "REPOSITORIES", "CODE REVIEW", "OPEN SOURCE"],
+    output: "Global dasturiy hamkorlik va kod ekotizimiga misol.",
+    role: "GLOBAL REFERENCE / NOT A TALQERIN PROJECT",
+    maturityLabel: "EXTERNAL GLOBAL PLATFORM",
+    maturityNote: "GitHub mustaqil tashqi platforma. Bu TALQERIN tomonidan yaratilgan yoki unga tegishli loyiha emas.",
+    url: "https://github.com/",
+    urlLabel: "GITHUB PLATFORMASINI OCHISH"
+  },
+  {
+    id: "notion", number: "04", title: "Notion",
+    type: "Bilim va ish maydoni", category: "global", tag: "GLOBAL REFERENCE / WORKSPACE",
+    year: "GLOBAL", tone: "project-orange", visual: "notion",
+    summary: "Hujjatlar, bilim bazalari, jamoa wiki sahifalari va loyiha vazifalarini bitta ish maydonida tartibga solishga mo‘ljallangan global platforma.",
+    details: ["Hujjatlar va bilim bazasi", "Jamoa wiki va ichki qo‘llanmalar", "Ma’lumotlar bazasi ko‘rinishlari", "Loyiha va vazifa boshqaruvi"],
+    stack: ["DOCS", "WIKI", "DATABASES", "WORKSPACE"],
+    output: "Bilim va jamoa ish maydonini birlashtiruvchi global platformaga misol.",
+    role: "GLOBAL REFERENCE / NOT A TALQERIN PROJECT",
+    maturityLabel: "EXTERNAL GLOBAL PLATFORM",
+    maturityNote: "Notion mustaqil tashqi platforma. Bu TALQERIN tomonidan yaratilgan yoki unga tegishli loyiha emas.",
+    url: "https://www.notion.so/",
+    urlLabel: "NOTION PLATFORMASINI OCHISH"
+  }
 ];
 
 const services = [
@@ -137,7 +189,7 @@ function ProjectVisual({ project }) {
       </div>
       <span className="visual-index">N°{project.number}</span>
       <span className="visual-open"><Arrow diagonal /></span>
-      <span className="visual-coordinate">TALQERIN / {project.category.toUpperCase()}</span>
+      <span className="visual-coordinate">{project.category === "own" ? "TALQERIN / OWN PROJECT" : "GLOBAL / REFERENCE"}</span>
     </div>
   );
 }
@@ -168,17 +220,17 @@ function Portfolio() {
   }, [activeProject]);
 
   return (
-    <section className="work section-wrap" id="work">
-      <SectionHeading index="04" title="Ishlarimiz" note="KONSEPTLAR / TASDIQLANGAN NATIJALAR" />
+    <section className="work section-wrap" id="work" data-enter="rise">
+      <SectionHeading index="04" title="G‘oyadan amaliyotga" note="TALQERIN LOYIHALARI / GLOBAL PLATFORMALAR" />
       <div className="work-heading reveal">
-        <div><span className="eyebrow eyebrow-acid">HAR BIR ISHNING HOLATI OCHIQ</span><h2>G‘oyadan<br /><em>amaliyotga.</em></h2></div>
-        <p>Portfolio’da konsept tadqiqotlar va keyinchalik ruxsat bilan e’lon qilinadigan amaliy case study’lar ajratiladi. Har bir ish muammo, yondashuv va tekshiriladigan natija bilan tushuntiriladi.</p>
+        <div><span className="eyebrow eyebrow-acid">2 TA O‘Z LOYIHAMIZ + 2 TA GLOBAL REFERENCE</span><h2>G‘oyadan<br /><em>amaliyotga.</em></h2></div>
+        <p>Parkent E‑Market va Yoshlar-Ishi — o‘zimizning loyihalarimiz. GitHub va Notion esa tajriba va mahsulot tuzilishini o‘rganish uchun tanlangan mustaqil global platformalardir.</p>
       </div>
       <div className="portfolio-toolbar reveal">
         <div className="filter-list" role="group" aria-label="Loyihalarni tur bo‘yicha filtrlash">
-          {[[ "all", "Hammasi" ], [ "web", "Web" ], [ "spatial", "3D / Identity" ], [ "motion", "Motion" ]].map(([value, label]) => <button type="button" key={value} className={filter === value ? "filter-button is-active" : "filter-button"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+          {[[ "all", "Barchasi" ], [ "own", "Bizning loyihalar" ], [ "global", "Global platformalar" ]].map(([value, label]) => <button type="button" key={value} className={filter === value ? "filter-button is-active" : "filter-button"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
         </div>
-        <span className="results-count" aria-live="polite">{String(filteredProjects.length).padStart(2, "0")} / 04 STUDIES</span>
+        <span className="results-count" aria-live="polite">{String(filteredProjects.length).padStart(2, "0")} / 04 PLATFORMS</span>
       </div>
       <div className="portfolio-tools reveal">
         <label className="portfolio-search" htmlFor="portfolio-search">
@@ -196,14 +248,14 @@ function Portfolio() {
       {filteredProjects.length ? (
         <div className="project-grid" aria-live="polite">
           {filteredProjects.map((project) => (
-            <article className="project-card reveal is-visible" key={project.id}>
+            <article className="project-card reveal" key={project.id} data-project-id={project.id} data-project-category={project.category} data-card-enter={String((Number(project.number) - 1) % 4)}>
               <button className="project-open" type="button" onClick={() => setActiveProject(project)} aria-label={project.title + " loyihasi tafsilotlari"}>
                 <ProjectVisual project={project} />
                 <span className="project-meta">
                   <span><span className="eyebrow">{project.tag}</span><strong>{project.title}</strong><span className="project-type">{project.type}</span></span>
                   <span className="project-year">{project.year}<Arrow diagonal /></span>
                 </span>
-                <span className="project-stage" data-testid="project-stage">CONCEPT STUDY / NOT CLIENT WORK</span>
+                <span className="project-stage" data-testid="project-stage">{project.maturityLabel}</span>
                 <span className="project-techline">{project.stack.slice(0, 3).join(" · ")}</span>
               </button>
             </article>
@@ -226,13 +278,13 @@ function Portfolio() {
               <div><p>{activeProject.summary}</p><ul>{activeProject.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div>
             </div>
             <div className="dialog-stack">
-              <span className="eyebrow">TECHNOLOGY / CONCEPT OUTPUT</span>
+              <span className="eyebrow">TECHNOLOGY / PLATFORM TYPE</span>
               <div>{activeProject.stack.map((item) => <span key={item}>{item}</span>)}</div>
               <p>{activeProject.output}</p>
-              <div className="project-evidence"><span className="eyebrow">MATURITY STATUS</span><strong>CONCEPT STUDY</strong><p>Bu ish g‘oya va texnologik yondashuvni ko‘rsatadi. U foydalanuvchilar bilan o‘tkazilgan pilot yoki buyurtmachi loyihasi sifatida taqdim etilmaydi.</p></div>
+              <div className="project-evidence"><span className="eyebrow">PROJECT STATUS</span><strong>{activeProject.maturityLabel}</strong><p>{activeProject.maturityNote}</p></div>
               <small>Haqiqiy pilot va production case study faqat ruxsat, sinov va tekshiriladigan dalillar mavjud bo‘lganda e’lon qilinadi.</small>
             </div>
-            <a className="button button-acid" href="#brief" onClick={() => setActiveProject(null)}>Shunga o‘xshash g‘oya yaratish <Arrow /></a>
+            <div className="project-dialog-actions"><a className="button button-acid" href={activeProject.url} target="_blank" rel="noopener noreferrer">{activeProject.urlLabel} <Arrow diagonal /></a><a className="text-link" href="#brief" onClick={() => setActiveProject(null)}>O‘xshash loyiha briefi <span>↗</span></a></div>
           </div>
         )}
       </dialog>
@@ -250,7 +302,7 @@ function EvidenceFramework() {
   ];
 
   return (
-    <section className="evidence-section section-wrap" id="evidence" aria-labelledby="evidence-title">
+    <section className="evidence-section section-wrap" id="evidence" aria-labelledby="evidence-title" data-enter="slide-left">
       <div className="section-heading reveal"><span className="eyebrow">05 / DALIL STANDARTI</span><span className="section-note">DALILSIZ DA’VO YO‘Q</span></div>
       <div className="evidence-heading reveal">
         <div><span className="eyebrow eyebrow-acid">LOYIHA BOSQICHLARI OCHIQ KO‘RSATILADI</span><h2 id="evidence-title">G‘oyadan<br /><em>dalilgacha.</em></h2></div>
@@ -266,7 +318,7 @@ function EvidenceFramework() {
         ))}
       </ol>
       <div className="evidence-current reveal" data-testid="current-evidence-status">
-        <div><span className="eyebrow">CURRENT PUBLIC PORTFOLIO</span><strong>4 concept studies</strong><p>Hozir ochiq portfolioda to‘rtta konsept tadqiqoti bor. Tasdiqlangan hamkorlik piloti bo‘yicha case study hozircha e’lon qilinmagan.</p></div>
+        <div><span className="eyebrow">CURRENT PUBLIC PORTFOLIO</span><strong>2 own projects + 2 global references</strong><p>Parkent E‑Market va Yoshlar-Ishi — TALQERIN bilan bog‘liq o‘z loyihalarimiz. GitHub va Notion esa tashqi global namunalardir; ular TALQERIN mahsuloti emas.</p></div>
         <a className="button button-acid" href="#brief">Discovery / Pilot Sprint <Arrow /></a>
       </div>
     </section>
@@ -280,7 +332,7 @@ function Playground() {
   const colors = { acid: { name: "Acid", value: "#d4ff4d" }, violet: { name: "Ultraviolet", value: "#b9a3ff" }, coral: { name: "Signal coral", value: "#ff826d" } };
   const activeColor = colors[palette].value;
   return (
-    <section className="playground section-wrap" id="lab">
+    <section className="playground section-wrap" id="lab" data-enter="zoom">
       <SectionHeading index="09" title="Open laboratory" note="INTERACTION / TEST / LEARN" />
       <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, TALQERIN vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
       <div className="playground-grid">
@@ -392,7 +444,7 @@ function BriefBuilder({ onApplyBrief }) {
   }
 
   return (
-    <section className="brief-section section-wrap" id="brief">
+    <section className="brief-section section-wrap" id="brief" data-enter="mask">
       <SectionHeading index="10" title="Project brief" note="FROM IDEA TO CLEAR DIRECTION" />
       <div className="brief-grid">
         <div className="brief-intro reveal"><span className="eyebrow eyebrow-acid">START WITH THE WHY</span><h2>Good ideas<br />need a <em>framework.</em></h2><p>To‘rt kichik qadamda loyiha yo‘nalishini belgilang. Yakunda tayyor brief’ni aloqa formasiga olib o‘tamiz.</p><div className="brief-side-note"><span className="brief-side-symbol">✳</span><span>01 — 04<br />GUIDED PROJECT SETUP</span></div></div>
@@ -420,7 +472,7 @@ function BriefBuilder({ onApplyBrief }) {
 
 function Process() {
   return (
-    <section className="process-section section-wrap" id="process">
+    <section className="process-section section-wrap" id="process" data-enter="slide-right">
       <SectionHeading index="08" title="Qanday ishlaymiz?" note="AVVAL SINOV / KEYIN KENGAYTIRISH" />
       <div className="process-heading reveal"><h2>Aniq qadamlar.<br /><em>Asosli natijalar.</em></h2><p>Avval muammoni va foydalanuvchini tushunamiz, keyin kichik prototipni sinaymiz. Faqat dalil bilan o‘zini oqlagan yechimni kengaytiramiz.</p></div>
       <div className="process-grid">{processSteps.map((item) => <article className="process-card reveal" key={item.no}><div className="process-card-top"><span>{item.no}</span><span>{item.time}</span></div><div className="process-shape" aria-hidden="true"><i /><i /><i /></div><h3>{item.title}</h3><p>{item.copy}</p><span className="process-line" /></article>)}</div>
@@ -430,7 +482,7 @@ function Process() {
 
 function Faq() {
   return (
-    <section className="faq-section section-wrap" id="faq">
+    <section className="faq-section section-wrap" id="faq" data-enter="tilt">
       <SectionHeading index="12" title="Questions" note="GOOD QUESTIONS, CLEAR ANSWERS" />
       <div className="faq-grid"><div className="faq-heading reveal"><span className="eyebrow eyebrow-acid">THE SHORT VERSION</span><h2>Curiosity<br />is <em>welcome.</em></h2><p>Loyiha haqida qaror qilishdan oldin savollaringiz bo‘lishi tabiiy.</p></div><div className="faq-list reveal">{faqs.map((item, index) => <details className="faq-item" key={item.q} open={index === 0}><summary><span className="faq-number">0{index + 1}</span><span>{item.q}</span><i aria-hidden="true">+</i></summary><p>{item.a}</p></details>)}</div></div>
     </section>
@@ -607,11 +659,14 @@ export default function App() {
     if (!root) return undefined;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let revealObserver;
+    let sectionEnterObserver;
     let mutationObserver;
 
     const revealElements = root.querySelectorAll(".reveal:not(.is-visible)");
+    const sectionEnterElements = root.querySelectorAll("[data-enter]:not(.is-entered)");
     if (reducedMotion || !("IntersectionObserver" in window)) {
       revealElements.forEach((element) => element.classList.add("is-visible"));
+      sectionEnterElements.forEach((element) => element.classList.add("is-entered"));
     } else {
       revealObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -621,8 +676,20 @@ export default function App() {
           }
         });
       }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+      sectionEnterObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-entered");
+            sectionEnterObserver.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
       revealElements.forEach((element) => revealObserver.observe(element));
-      mutationObserver = new MutationObserver(() => root.querySelectorAll(".reveal:not(.is-visible)").forEach((element) => revealObserver.observe(element)));
+      sectionEnterElements.forEach((element) => sectionEnterObserver.observe(element));
+      mutationObserver = new MutationObserver(() => {
+        root.querySelectorAll(".reveal:not(.is-visible)").forEach((element) => revealObserver.observe(element));
+        root.querySelectorAll("[data-enter]:not(.is-entered)").forEach((element) => sectionEnterObserver.observe(element));
+      });
       mutationObserver.observe(root, { childList: true, subtree: true });
     }
 
@@ -675,6 +742,7 @@ export default function App() {
       window.removeEventListener("resize", updateProgress);
       if (frame) window.cancelAnimationFrame(frame);
       revealObserver?.disconnect();
+      sectionEnterObserver?.disconnect();
       mutationObserver?.disconnect();
       scrollObserver?.kill();
       motionContext?.revert();
@@ -769,7 +837,7 @@ export default function App() {
         </Suspense>
       ) : (
       <main id="main-content" tabIndex="-1">
-        <section className="hero section-wrap" id="top">
+        <section className="hero section-wrap" id="top" data-enter="hero">
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-math-network" aria-hidden="true">
             <i className="network-formula formula-01">φ(n) = n · 137.5°</i>
@@ -802,13 +870,13 @@ export default function App() {
 
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
 
-        <section className="intro section-wrap" id="studio">
+        <section className="intro section-wrap" id="studio" data-enter="soft-rise">
           <SectionHeading index="01" title="Missiyamiz" note="REAL MUAMMOLAR / FOYDALI TEXNOLOGIYA" />
           <div className="intro-grid"><h2 className="intro-title reveal">Real muammolar.<br /><em>Ishlaydigan yechimlar.</em></h2><div className="intro-copy reveal"><p>TALQERIN — mustaqil raqamli innovatsiya studiyasi. Biz avval muammoni va undan foydalanadigan insonlarni tushunamiz; keyin yechimni prototipda sinab, foydasi tasdiqlangan qismini mahsulotga aylantiramiz.</p><a className="under-link" href="#strategy">TALQERIN modelini ko‘rish <Arrow /></a></div></div>
           <div className="principle-grid reveal"><div><span>01</span><strong>Problem before pixels</strong><p>Avval foydalanuvchi muammosi, keyin interfeys.</p></div><div><span>02</span><strong>Evidence over claims</strong><p>Har bir da’vo tekshiriladigan natijaga tayanadi.</p></div><div><span>03</span><strong>Useful by design</strong><p>Tezlik, qulaylik va foydalanish qiymati birga.</p></div></div>
         </section>
 
-        <section className="strategy-section section-wrap" id="strategy" aria-labelledby="strategy-title">
+        <section className="strategy-section section-wrap" id="strategy" aria-labelledby="strategy-title" data-enter="flip-up">
           <div className="section-heading reveal"><span className="eyebrow">02 / THE TALQERIN MODEL</span><span className="section-note">ONE MISSION / THREE ENGINES</span></div>
           <div className="strategy-heading reveal"><div><span className="eyebrow eyebrow-acid">STUDIO × LAB × PRODUCTS</span><h2 id="strategy-title">Bir maqsad.<br /><em>Uch yo‘nalish.</em></h2></div><p>Bu uch yo‘nalish bitta vazifaga xizmat qiladi: Studio real muammoni yechadi, Lab yangi usullarni tekshiradi, Products esa qayta foydalanish mumkin bo‘lgan raqamli vositalarni rivojlantiradi.</p></div>
           <div className="strategy-pillar-grid">
@@ -822,7 +890,7 @@ export default function App() {
           <div className="strategy-focus reveal"><span className="eyebrow">CURRENT FOCUS / PILOT-LED</span><p>Avval aniq muammo va kichik pilot. Keyin foydalanuvchi sinovi, tasdiqlangan natija va shundan so‘ng kengaytirish.</p></div>
         </section>
 
-        <section className="services section-wrap" id="services">
+        <section className="services section-wrap" id="services" data-enter="slide-left-soft">
           <SectionHeading index="03" title="Xizmatlarimiz" note="ANIQ IMKONIYATLAR / OCHIQ CHEGARALAR" />
           <div className="services-intro reveal"><h2>Strategy meets<br /><em>engineering.</em></h2><p>Har bir xizmat discovery’dan prototip va sifat tekshiruvigacha aniq ko‘lam bilan bajariladi.</p></div>
           <div className="service-list">{services.map((item) => <details className="service-row reveal" key={item.number}><summary><span className="service-number">{item.number}</span><span className="service-main"><strong>{item.title}</strong><small>{item.copy}</small></span><span className="service-tag">{item.tag}</span><span className="service-arrow">+</span></summary><div className="service-detail"><span className="eyebrow">POSSIBLE BUILDING BLOCKS</span><div>{item.includes.map((part) => <span key={part}>{part}</span>)}</div></div></details>)}</div>
@@ -836,11 +904,11 @@ export default function App() {
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
-        <section className="manifesto section-wrap"><div className="manifesto-top reveal"><span className="eyebrow">11 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
+        <section className="manifesto section-wrap" data-enter="fade-focus"><div className="manifesto-top reveal"><span className="eyebrow">11 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
 
         <Faq />
 
-        <section className="contact section-wrap" id="contact">
+        <section className="contact section-wrap" id="contact" data-enter="rise-wide">
           <SectionHeading index="13" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
           <div className="contact-grid">
             <div className="contact-copy reveal"><span className="eyebrow eyebrow-acid">YOUR NEXT MOVE STARTS HERE</span><h2>Let's make<br /><em>something</em><br />matter.</h2><p>Brief tayyormi yoki hali g‘oya shakllanmadimi — suhbatni boshlash uchun aynan to‘g‘ri joydasiz.</p><a href="#top" className="under-link">Yuqoriga qaytish ↑</a></div>
