@@ -104,6 +104,8 @@ jobs:
           if (!wasmResponse.ok) throw new Error(`Rust/WASM engine returned HTTP ${wasmResponse.status}`);
           const studioCardResponse = await fetch(new URL("talqerin-studio-card.svg", base));
           if (!studioCardResponse.ok) throw new Error(`TALQERIN 3D studio card returned HTTP ${studioCardResponse.status}`);
+          const commandRoomResponse = await fetch(new URL("command-center-room.svg", base));
+          if (!commandRoomResponse.ok) throw new Error(`TALQERIN Command Center room scene returned HTTP ${commandRoomResponse.status}`);
 
           const wasmBytes = await wasmResponse.arrayBuffer();
           const { instance } = await WebAssembly.instantiate(wasmBytes, {});

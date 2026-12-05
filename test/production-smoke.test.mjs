@@ -193,3 +193,20 @@ test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA 
   assert.ok(worker.includes("talqerin-studio-card.svg"));
   assert.match(worker, /talqerin-static-v17/);
 });
+
+
+test("TALQERIN Command Center route, local task console and room asset are included", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const component = await readFile(new URL("../src/CommandCenter.jsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/command-center.css", import.meta.url), "utf8");
+  const worker = await readDist("sw.js");
+  assert.ok(app.includes('const CommandCenterPage = lazy(() => import("./CommandCenter.jsx"))'));
+  assert.ok(app.includes('"command-center"'));
+  assert.ok(component.includes("talqerin-command-center-tasks-v1"));
+  assert.ok(component.includes("SpeechRecognition"));
+  assert.ok(styles.includes(".cc-orb-core"));
+  assert.ok(styles.includes("@media (max-width: 800px)"));
+  await access(new URL("command-center-room.svg", distUrl));
+  assert.match(worker, /talqerin-static-v18/);
+  assert.ok(worker.includes("command-center-room.svg"));
+});

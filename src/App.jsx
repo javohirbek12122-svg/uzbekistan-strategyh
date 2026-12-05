@@ -8,6 +8,7 @@ const MediaPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => 
 const ArticlesPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.ArticlesPage })));
 const LibraryPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.LibraryPage })));
 const ProofLabPage = lazy(() => import("./ProofLabPage.jsx"));
+const CommandCenterPage = lazy(() => import("./CommandCenter.jsx"));
 
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
@@ -84,6 +85,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const homeBase = import.meta.env.BASE_URL;
   const links = [
+    { href: "#command-center", label: "Boshqaruv", route: "command-center", featured: true },
     { href: "#strategy", label: "Model" },
     { href: "#services", label: "Xizmatlar" },
     { href: "#work", label: "Portfolio" },
@@ -109,7 +111,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
           {links.map((item, index) => {
             const href = item.route ? item.href : standalonePage ? `${homeBase}${item.href}` : item.href;
             return (
-              <span className="nav-entry" key={item.href}>
+              <span className={item.featured ? "nav-entry nav-entry-featured" : "nav-entry"} key={item.href}>
                 <a href={href} aria-current={item.route && independentRoute === item.route ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}<sup>0{index + 1}</sup></a>
               </span>
             );
@@ -447,7 +449,7 @@ function readWorkbenchRoute() {
 
 function readIndependentRoute() {
   const route = window.location.hash.slice(1);
-  return ["media", "articles", "library", "prooflab"].includes(route) ? route : null;
+  return ["media", "articles", "library", "prooflab", "command-center"].includes(route) ? route : null;
 }
 
 const HOME_META = {
@@ -456,6 +458,10 @@ const HOME_META = {
 };
 
 const INDEPENDENT_META = {
+  "command-center": {
+    title: "TALQERIN Command Center — Boshqaruv markazi",
+    description: "TALQERIN Studio, Lab va Products modullarini bir joydan ochish, vazifalarni tartibga solish va ish jarayonini boshqarish markazi."
+  },
   media: {
     title: "TALQERIN Media — Video, audio va vizual manbalar",
     description: "TALQERIN Media: video, podkast va interaktiv vizual manbalarning mustaqil katalogi."
@@ -757,6 +763,10 @@ export default function App() {
         <Suspense fallback={<RouteLoading label="ProofLab" />}>
           <ProofLabPage />
         </Suspense>
+      ) : independentRoute === "command-center" ? (
+        <Suspense fallback={<RouteLoading label="Command Center" />}>
+          <CommandCenterPage />
+        </Suspense>
       ) : (
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top">
@@ -846,7 +856,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#command-center`}>COMMAND CENTER</a><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>
