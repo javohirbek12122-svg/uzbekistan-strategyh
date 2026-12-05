@@ -40,3 +40,12 @@ The corresponding migration files are stored in \`supabase/migrations/\`:
 - \`20261205132004_talqerin_home_ai_user_messages.sql\`
 - \`20261205132506_talqerin_home_ai_gemini_vault_cleanup.sql\`
 - \`20261205132510_talqerin_home_ai_conversation_activity_timestamp.sql\`
+
+
+## Generative visual layer
+
+- \`src/LivingTreeSection.jsx\` builds a deterministic fractal-inspired tree using Three.js instanced branch and leaf meshes. A new seed creates a different branching structure.
+- Interaction: drag to rotate, wheel to zoom, select a branch, change growth percentage, switch wind presets, and regenerate the tree.
+- Rendering is viewport-aware and pauses when the section is offscreen or the browser tab is hidden. Device pixel ratio is capped. Reduced-motion preferences disable continuous motion.
+- If WebGL is unavailable, a vector fallback remains visible.
+- The lower \`LivingAtlas\` section presents four original inline SVG illustrations. Selecting a tab updates the detailed explanation: discovery/signal, system/roots, prototype/engineering, and evidence/impact.
