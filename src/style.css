@@ -1685,3 +1685,133 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   letter-spacing: .1em;
   text-transform: uppercase;
 }
+
+/* Distinct, one-shot entrances for the twelve main studio sections. */
+[data-enter] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transform-origin: center center;
+}
+[data-enter].is-entered {
+  animation-duration: .72s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2,.72,.18,1);
+}
+[data-enter="rise"].is-entered { animation-name: talqerin-enter-rise; }
+[data-enter="slide-left"].is-entered { animation-name: talqerin-enter-left; }
+[data-enter="zoom"].is-entered { animation-name: talqerin-enter-zoom; }
+[data-enter="mask"].is-entered { animation-name: talqerin-enter-mask; }
+[data-enter="slide-right"].is-entered { animation-name: talqerin-enter-right; }
+[data-enter="tilt"].is-entered { animation-name: talqerin-enter-tilt; }
+[data-enter="hero"].is-entered { animation-name: talqerin-enter-hero; animation-duration: .9s; }
+[data-enter="soft-rise"].is-entered { animation-name: talqerin-enter-soft; }
+[data-enter="flip-up"].is-entered { animation-name: talqerin-enter-flip; }
+[data-enter="slide-left-soft"].is-entered { animation-name: talqerin-enter-soft-left; }
+[data-enter="fade-focus"].is-entered { animation-name: talqerin-enter-focus; }
+[data-enter="rise-wide"].is-entered { animation-name: talqerin-enter-wide; }
+
+@keyframes talqerin-enter-rise { from { opacity: 0; transform: translate3d(0,28px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+@keyframes talqerin-enter-left { from { opacity: 0; transform: translate3d(-34px,0,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+@keyframes talqerin-enter-right { from { opacity: 0; transform: translate3d(34px,0,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+@keyframes talqerin-enter-zoom { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+@keyframes talqerin-enter-mask { from { opacity: 0; transform: translate3d(0,22px,0) scaleY(.97); clip-path: inset(10% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0); } }
+@keyframes talqerin-enter-tilt { from { opacity: 0; transform: perspective(900px) rotateX(4deg) translateY(18px); } to { opacity: 1; transform: perspective(900px) rotateX(0) translateY(0); } }
+@keyframes talqerin-enter-hero { from { opacity: 0; transform: scale(.985) translateY(15px); filter: saturate(.72); } to { opacity: 1; transform: scale(1) translateY(0); filter: saturate(1); } }
+@keyframes talqerin-enter-soft { from { opacity: 0; transform: translate3d(0,18px,0) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes talqerin-enter-flip { from { opacity: 0; transform: perspective(1000px) rotateX(5deg) translateY(18px); } to { opacity: 1; transform: perspective(1000px) rotateX(0) translateY(0); } }
+@keyframes talqerin-enter-soft-left { from { opacity: 0; transform: translate3d(-22px,10px,0) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes talqerin-enter-focus { from { opacity: 0; transform: scale(.975); filter: blur(5px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes talqerin-enter-wide { from { opacity: 0; transform: translate3d(0,24px,0) scaleX(.98); } to { opacity: 1; transform: none; } }
+
+.editorial-route-main,
+.project-page,
+.workbench-page,
+.prooflab-page,
+.command-route-main {
+  animation: talqerin-route-open .62s cubic-bezier(.2,.72,.18,1) both;
+}
+@keyframes talqerin-route-open {
+  from { opacity: 0; transform: translateY(12px) scale(.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.project-dialog[open] .dialog-inner {
+  animation: talqerin-dialog-open .36s cubic-bezier(.2,.75,.2,1) both;
+}
+@keyframes talqerin-dialog-open {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Four small card entrances are reused; no per-card JS animation loop. */
+.project-card[data-card-enter="0"].is-visible { animation: talqerin-card-rise .62s cubic-bezier(.2,.7,.2,1) both; }
+.project-card[data-card-enter="1"].is-visible { animation: talqerin-card-zoom .62s cubic-bezier(.2,.7,.2,1) both; animation-delay: .05s; }
+.project-card[data-card-enter="2"].is-visible { animation: talqerin-card-left .62s cubic-bezier(.2,.7,.2,1) both; animation-delay: .1s; }
+.project-card[data-card-enter="3"].is-visible { animation: talqerin-card-right .62s cubic-bezier(.2,.7,.2,1) both; animation-delay: .15s; }
+@keyframes talqerin-card-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes talqerin-card-zoom { from { opacity: 0; transform: scale(.93); } to { opacity: 1; transform: scale(1); } }
+@keyframes talqerin-card-left { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes talqerin-card-right { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+
+.art-commerce i:nth-child(1) { inset: 18% 17% 30%; border: 1px solid var(--project-ink); border-radius: 10px 10px 24px 24px; transform: perspective(180px) rotateX(-8deg); }
+.art-commerce i:nth-child(2) { inset: 34% 29% 18%; border: 1px solid var(--project-ink); border-radius: 8px; transform: skewY(-8deg); }
+.art-commerce i:nth-child(3) { width: 42%; height: 1px; left: 29%; top: 50%; background: var(--project-ink); }
+.art-commerce i:nth-child(4) { width: 12px; height: 12px; left: 35%; top: 38%; border: 1px solid var(--project-ink); border-radius: 50%; }
+.art-commerce i:nth-child(5) { width: 12px; height: 12px; right: 35%; top: 38%; border: 1px solid var(--project-ink); border-radius: 50%; }
+.art-commerce b { width: 16%; height: 16%; left: 42%; top: 62%; border: 1px solid var(--project-ink); border-radius: 50%; }
+.art-civic i:nth-child(1) { inset: 15% 21%; border: 1px solid var(--project-ink); border-radius: 4px; }
+.art-civic i:nth-child(2) { inset: 25% 31%; border: 1px solid var(--project-ink); border-radius: 4px; }
+.art-civic i:nth-child(3) { inset: 35% 41%; border: 1px solid var(--project-ink); border-radius: 4px; }
+.art-civic i:nth-child(4) { width: 1px; height: 50%; left: 50%; top: 25%; background: var(--project-ink); }
+.art-civic i:nth-child(5) { width: 38%; height: 1px; left: 31%; top: 50%; background: var(--project-ink); }
+.art-civic b { width: 10%; aspect-ratio: 1; left: 45%; top: 45%; border-radius: 50%; background: var(--project-ink); }
+.art-github i:nth-child(1) { width: 50%; aspect-ratio: 1; left: 25%; top: 24%; border: 1px solid var(--project-ink); border-radius: 50%; }
+.art-github i:nth-child(2) { width: 1px; height: 28%; left: 50%; top: 20%; background: var(--project-ink); }
+.art-github i:nth-child(3) { width: 30%; height: 1px; left: 22%; top: 50%; background: var(--project-ink); transform: rotate(-28deg); }
+.art-github i:nth-child(4) { width: 30%; height: 1px; right: 22%; top: 50%; background: var(--project-ink); transform: rotate(28deg); }
+.art-github i:nth-child(5) { width: 12%; height: 12%; left: 44%; top: 44%; border-radius: 50%; background: var(--project-ink); }
+.art-github b { width: 9px; height: 9px; left: 22%; top: 60%; border-radius: 50%; background: var(--project-ink); box-shadow: 140px 0 0 var(--project-ink); }
+.art-notion i:nth-child(1) { inset: 10% 27%; border: 1px solid var(--project-ink); border-radius: 5px; background: rgba(255,255,255,.12); }
+.art-notion i:nth-child(2) { width: 34%; height: 1px; left: 34%; top: 35%; background: var(--project-ink); }
+.art-notion i:nth-child(3) { width: 34%; height: 1px; left: 34%; top: 45%; background: var(--project-ink); }
+.art-notion i:nth-child(4) { width: 27%; height: 1px; left: 34%; top: 55%; background: var(--project-ink); }
+.art-notion i:nth-child(5) { width: 12%; height: 12%; left: 34%; top: 68%; border: 1px solid var(--project-ink); border-radius: 2px; }
+.project-dialog-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.project-card[data-project-category="global"] .project-stage { color: #a9e6ff; border-color: rgba(169,230,255,.38); }
+.project-card[data-project-category="own"] .project-stage { color: #d4ff9d; border-color: rgba(161,222,175,.34); }
+
+.earth-panel-country {
+  display: block;
+  margin-top: 4px;
+  color: #c9eaff;
+  font: 8px var(--mono);
+  letter-spacing: .06em;
+}
+.earth-map-link {
+  border-color: rgba(184, 229, 250, .42);
+  color: #e8f8ff;
+  background: rgba(146, 208, 239, .1);
+  border-radius: 999px;
+  padding: 6px 10px;
+}
+.earth-map-link:hover {
+  border-color: rgba(229, 249, 255, .9);
+  color: #061522;
+  background: #c4ecff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enter],
+  .editorial-route-main,
+  .project-page,
+  .workbench-page,
+  .prooflab-page,
+  .command-route-main,
+  .project-dialog[open] .dialog-inner,
+  .project-card[data-card-enter].is-visible {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+}

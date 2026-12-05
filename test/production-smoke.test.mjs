@@ -177,7 +177,7 @@ test("winter control system covers specialist workspaces and catalogue routes", 
   assert.match(winter, /prefers-reduced-motion: reduce/);
 
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(worker, /talqerin-static-v19/);
+  assert.match(worker, /talqerin-static-v20/);
 });
 
 
@@ -191,7 +191,7 @@ test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA 
   assert.match(card, /STUDIO/);
   assert.match(card, /PRODUCTS/);
   assert.ok(worker.includes("talqerin-studio-card.svg"));
-  assert.match(worker, /talqerin-static-v19/);
+  assert.match(worker, /talqerin-static-v20/);
 });
 
 
@@ -207,7 +207,7 @@ test("TALQERIN Command Center route, local task console and room asset are inclu
   assert.ok(styles.includes(".cc-orb-core"));
   assert.ok(styles.includes("@media (max-width: 700px)"));
   await access(new URL("command-center-room.svg", distUrl));
-  assert.match(worker, /talqerin-static-v19/);
+  assert.match(worker, /talqerin-static-v20/);
   assert.ok(worker.includes("command-center-room.svg"));
 });
 
@@ -226,4 +226,43 @@ test("Command Center has ten working module destinations and a photographic room
   assert.match(winter, /TALQERIN Winter 2026 — one action language for the full site/);
   assert.ok(winter.includes(".brief-choice"));
   assert.ok(winter.includes(".filter-button"));
+});
+
+
+test("world-country boundaries are emitted for lazy globe country selection", async () => {
+  const geo = JSON.parse(await readDist("geodata/world-countries-110m.json"));
+  assert.ok(Array.isArray(geo.features));
+  assert.ok(geo.features.length >= 150);
+  assert.ok(geo.features.some((feature) => feature.properties?.iso2 === "UZ"));
+  const worker = await readDist("sw.js");
+  assert.ok(worker.includes("world-countries-110m.json"));
+});
+
+test("portfolio includes two own projects and two independent global references", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  for (const marker of [
+    'id: "parkent-emarket"',
+    'id: "yoshlar-ishi"',
+    'id: "github"',
+    'id: "notion"',
+    'category: "own"',
+    'category: "global"',
+    'GLOBAL REFERENCE / NOT A TALQERIN PROJECT',
+    'data-enter="rise"',
+    'data-enter="slide-left"',
+    'data-enter="zoom"',
+    'data-enter="mask"',
+    'data-enter="fade-focus"'
+  ]) assert.ok(app.includes(marker), "Missing portfolio or section motion marker: " + marker);
+});
+
+test("globe routes clicks to Google Maps and resolves country names", async () => {
+  const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
+  const countryModule = await readFile(new URL("../src/lib/countryAtPoint.js", import.meta.url), "utf8");
+  const mapsModule = await readFile(new URL("../src/lib/googleMaps.js", import.meta.url), "utf8");
+  assert.ok(hero.includes("findCountryAtPoint"));
+  assert.ok(hero.includes("buildGoogleMapsDirectionsUrl"));
+  assert.ok(hero.includes('window.open(buildGoogleMapsDirectionsUrl(lat, lon), "_blank"'));
+  assert.ok(countryModule.includes("world-countries-110m.json"));
+  assert.ok(mapsModule.includes("/maps/dir/"));
 });

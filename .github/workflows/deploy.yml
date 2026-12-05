@@ -106,6 +106,10 @@ jobs:
           if (!studioCardResponse.ok) throw new Error(`TALQERIN 3D studio card returned HTTP ${studioCardResponse.status}`);
           const commandRoomResponse = await fetch(new URL("command-center-room.svg", base));
           if (!commandRoomResponse.ok) throw new Error(`TALQERIN Command Center room scene returned HTTP ${commandRoomResponse.status}`);
+          const countryDataResponse = await fetch(new URL("geodata/world-countries-110m.json", base));
+          if (!countryDataResponse.ok) throw new Error(`World country boundaries returned HTTP ${countryDataResponse.status}`);
+          const countryData = await countryDataResponse.json();
+          if (!Array.isArray(countryData.features) || countryData.features.length < 150) throw new Error("World country boundary set is incomplete");
 
           const wasmBytes = await wasmResponse.arrayBuffer();
           const { instance } = await WebAssembly.instantiate(wasmBytes, {});

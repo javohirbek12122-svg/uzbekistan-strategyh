@@ -1,4 +1,4 @@
-const CACHE_NAME = "talqerin-static-v19";
+const CACHE_NAME = "talqerin-static-v20";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,
@@ -78,7 +78,8 @@ self.addEventListener("fetch", (event) => {
       requestUrl.pathname.endsWith("/icon.svg") ||
       requestUrl.pathname.endsWith("/talqerin_core.wasm") ||
       requestUrl.pathname.endsWith("/talqerin-studio-card.svg") ||
-      requestUrl.pathname.endsWith("/command-center-room.svg")) {
+      requestUrl.pathname.endsWith("/command-center-room.svg") ||
+      requestUrl.pathname.endsWith("/world-countries-110m.json")) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;

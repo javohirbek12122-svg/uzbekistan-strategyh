@@ -34,3 +34,8 @@ Sources include:
 - UN Permanent Mission: https://www.un.int/uzbekistan/uzbekistan/country-facts
 - National Statistics Committee: https://stat.uz/img/news/demografiya-press-reliz-en_p24116.pdf
 - UNESCO World Heritage Convention: https://whc.unesco.org/en/statesparties/UZ/
+
+
+## Click-to-country routing
+
+The existing Three.js sphere raycast resolves clicked coordinates against Natural Earth 110m country polygons. The simplified 177-country GeoJSON is fetched on the first globe interaction, not during initial page load, then cached same-origin. The same click opens Google Maps directions to the exact selected coordinate in a new tab; the existing Earth HUD includes a fallback route link. A small point/ring highlights the selection on the globe. No extra controls are placed beside the Earth.
