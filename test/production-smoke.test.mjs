@@ -191,7 +191,7 @@ test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA 
   assert.match(card, /STUDIO/);
   assert.match(card, /PRODUCTS/);
   assert.ok(worker.includes("talqerin-studio-card.svg"));
-  assert.match(worker, /talqerin-static-v18/);
+  assert.match(worker, /talqerin-static-v19/);
 });
 
 
@@ -207,7 +207,7 @@ test("TALQERIN Command Center route, local task console and room asset are inclu
   assert.ok(styles.includes(".cc-orb-core"));
   assert.ok(styles.includes("@media (max-width: 700px)"));
   await access(new URL("command-center-room.svg", distUrl));
-  assert.match(worker, /talqerin-static-v18/);
+  assert.match(worker, /talqerin-static-v19/);
   assert.ok(worker.includes("command-center-room.svg"));
 });
 
