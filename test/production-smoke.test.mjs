@@ -158,3 +158,24 @@ test("project library and pilot workspace are lazy and deferred below the fold",
   assert.ok(library.includes("visibleProjects = filtered.slice"));
   assert.ok(library.includes("projects-load-more"));
 });
+
+ 
+test("winter control system covers specialist workspaces and catalogue routes", async () => {
+  const winter = await readFile(new URL("../src/winter.css", import.meta.url), "utf8");
+  for (const selector of [
+    'html[data-season="winter"] .workbench-page',
+    'html[data-season="winter"] .workbench-button-acid',
+    'html[data-season="winter"] .pilot-workspace',
+    'html[data-season="winter"] .editorial-page',
+    'html[data-season="winter"] .projects-section',
+    'html[data-season="winter"] .prooflab-page',
+    'html[data-season="winter"] .brief-choice'
+  ]) {
+    assert.ok(winter.includes(selector), "Missing winter theme coverage: " + selector);
+  }
+  assert.match(winter, /backdrop-filter: blur\(12px\)/);
+  assert.match(winter, /prefers-reduced-motion: reduce/);
+
+  const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.match(worker, /talqerin-static-v16/);
+});

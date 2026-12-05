@@ -823,3 +823,603 @@ html[data-season="winter"] .menu-toggle[aria-expanded="true"] {
     min-height: 46px;
   }
 }
+
+
+/* -------------------------------------------------------------------------
+   TALQERIN Winter Control System — specialist workspaces and route controls
+   Keep research tools, project editors and catalogues visually consistent
+   with the main winter interface without styling user-authored previews.
+   ------------------------------------------------------------------------- */
+
+html[data-season="winter"] .workbench-page {
+  --acid: #b9eaff;
+  --line: rgba(183, 222, 244, .18);
+  --text: #eff8ff;
+  color: #eaf6ff;
+}
+
+html[data-season="winter"] .workbench-project-badge,
+html[data-season="winter"] .workbench-panel,
+html[data-season="winter"] .workbench-editor-panel,
+html[data-season="winter"] .workbench-preview-panel,
+html[data-season="winter"] .workbench-bottom,
+html[data-season="winter"] .workbench-evidence,
+html[data-season="winter"] .workbench-proposal,
+html[data-season="winter"] .workbench-rea-import,
+html[data-season="winter"] .workbench-rea-note,
+html[data-season="winter"] .workbench-rea-summary {
+  color: #eaf6ff;
+  border-color: rgba(179, 225, 248, .2);
+  background: linear-gradient(145deg, rgba(16, 45, 67, .82), rgba(7, 25, 41, .88));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 12px 34px rgba(0, 8, 18, .2);
+}
+
+html[data-season="winter"] .workbench-project-badge {
+  border-color: rgba(185, 234, 255, .38);
+  background: linear-gradient(135deg, rgba(147, 214, 245, .13), rgba(11, 37, 57, .8));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 10, 22, .22);
+}
+
+html[data-season="winter"] .workbench-back,
+html[data-season="winter"] .workbench-status,
+html[data-season="winter"] .workbench-live-dot,
+html[data-season="winter"] .workbench-panel-heading button,
+html[data-season="winter"] .workbench-editor-heading button,
+html[data-season="winter"] .workbench-preview-heading button,
+html[data-season="winter"] .workbench-reference a,
+html[data-season="winter"] .workbench-chip-list span,
+html[data-season="winter"] .workbench-ai-mark,
+html[data-season="winter"] .workbench-loading,
+html[data-season="winter"] .workbench-editor-loading,
+html[data-season="winter"] .workbench-bottom a {
+  color: #b9eaff;
+}
+
+html[data-season="winter"] .workbench-live-dot {
+  background: #b9eaff;
+  box-shadow: 0 0 13px rgba(145, 218, 255, .7);
+}
+
+html[data-season="winter"] .workbench-button,
+html[data-season="winter"] .workbench-toolbar button,
+html[data-season="winter"] .workbench-auth-row > button,
+html[data-season="winter"] .workbench-auth-form button,
+html[data-season="winter"] .workbench-import-button,
+html[data-season="winter"] .workbench-editor-footer > button,
+html[data-season="winter"] .workbench-reference-toggle,
+html[data-season="winter"] .workbench-rea-import-button,
+html[data-season="winter"] .workbench-file-remove,
+html[data-season="winter"] .workbench-history button,
+html[data-season="winter"] .workbench-muted-button,
+html[data-season="winter"] .workbench-panel-heading button,
+html[data-season="winter"] .workbench-editor-heading button,
+html[data-season="winter"] .workbench-preview-heading button {
+  border-color: rgba(186, 230, 250, .34);
+  color: #e4f5ff;
+  background: linear-gradient(145deg, rgba(188, 231, 252, .13), rgba(74, 139, 178, .07));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 5px 18px rgba(0, 9, 19, .16);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+  transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+html[data-season="winter"] .workbench-button:hover,
+html[data-season="winter"] .workbench-toolbar button:hover:not(:disabled),
+html[data-season="winter"] .workbench-auth-row > button:hover:not(:disabled),
+html[data-season="winter"] .workbench-auth-form button:hover:not(:disabled),
+html[data-season="winter"] .workbench-import-button:hover,
+html[data-season="winter"] .workbench-editor-footer > button:hover:not(:disabled),
+html[data-season="winter"] .workbench-reference-toggle:hover,
+html[data-season="winter"] .workbench-rea-import-button:hover,
+html[data-season="winter"] .workbench-file-remove:hover,
+html[data-season="winter"] .workbench-history button:hover,
+html[data-season="winter"] .workbench-muted-button:hover:not(:disabled) {
+  border-color: rgba(218, 245, 255, .76);
+  color: #f5fcff;
+  background: linear-gradient(145deg, rgba(190, 235, 255, .24), rgba(83, 157, 199, .15));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 24px rgba(52, 142, 189, .15);
+  transform: translateY(-1px);
+}
+
+html[data-season="winter"] .workbench-button-acid,
+html[data-season="winter"] .workbench-full-button {
+  border: 1px solid rgba(218, 246, 255, .88);
+  color: #071522;
+  background: linear-gradient(135deg, #d9f5ff, #a8def6 58%, #8ec7e8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 8px 24px rgba(83, 178, 225, .17);
+  text-shadow: none;
+}
+
+html[data-season="winter"] .workbench-button-acid:hover,
+html[data-season="winter"] .workbench-full-button:hover:not(:disabled) {
+  border-color: #f1fbff;
+  color: #061522;
+  background: linear-gradient(135deg, #edfaff, #bdeaff);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(92, 188, 235, .23);
+}
+
+html[data-season="winter"] .workbench-button:disabled,
+html[data-season="winter"] .workbench-toolbar button:disabled,
+html[data-season="winter"] .workbench-full-button:disabled,
+html[data-season="winter"] .workbench-muted-button:disabled,
+html[data-season="winter"] .workbench-rea-import-button:has(input:disabled) {
+  opacity: .45;
+  filter: saturate(.6);
+  cursor: not-allowed;
+  transform: none;
+}
+
+html[data-season="winter"] .workbench-file > button:first-child {
+  color: #c2d8e6;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-align: left;
+}
+
+html[data-season="winter"] .workbench-file > button:first-child:hover,
+html[data-season="winter"] .workbench-file.is-active > button:first-child {
+  color: #d9f5ff;
+  border-color: rgba(177, 228, 252, .2);
+  background: rgba(145, 207, 240, .1);
+}
+
+html[data-season="winter"] .workbench-file > button:first-child span,
+html[data-season="winter"] .workbench-file-remove {
+  color: #98c5dd;
+}
+
+html[data-season="winter"] .workbench-panel-heading,
+html[data-season="winter"] .workbench-editor-heading,
+html[data-season="winter"] .workbench-preview-heading,
+html[data-season="winter"] .workbench-editor-footer,
+html[data-season="winter"] .workbench-preview-notes {
+  border-color: rgba(178, 223, 246, .17);
+}
+
+html[data-season="winter"] .workbench-panel-heading,
+html[data-season="winter"] .workbench-editor-heading,
+html[data-season="winter"] .workbench-preview-heading {
+  color: #bdd6e5;
+  background: rgba(11, 34, 52, .9);
+}
+
+html[data-season="winter"] .workbench-reference strong,
+html[data-season="winter"] .workbench-evidence > strong,
+html[data-season="winter"] .workbench-rea-summary > strong,
+html[data-season="winter"] .workbench-proposal > strong {
+  color: #e8f7ff;
+}
+
+html[data-season="winter"] .workbench-reference small,
+html[data-season="winter"] .workbench-reference p,
+html[data-season="winter"] .workbench-hint,
+html[data-season="winter"] .workbench-evidence > p,
+html[data-season="winter"] .workbench-evidence li,
+html[data-season="winter"] .workbench-bottom p,
+html[data-season="winter"] .workbench-preview-notes p,
+html[data-season="winter"] .workbench-rea-note p,
+html[data-season="winter"] .workbench-rea-summary > small,
+html[data-season="winter"] .workbench-rea-summary details li,
+html[data-season="winter"] .workbench-rea-import > small,
+html[data-season="winter"] .workbench-history button small,
+html[data-season="winter"] .workbench-diff-note {
+  color: #a8c1d1;
+}
+
+html[data-season="winter"] .workbench-chip-list span,
+html[data-season="winter"] .workbench-proposal-stats span {
+  border-color: rgba(179, 227, 250, .3);
+  background: rgba(150, 215, 246, .07);
+}
+
+html[data-season="winter"] .workbench-reference-toggle,
+html[data-season="winter"] .workbench-rea-import-button {
+  min-height: 40px;
+}
+
+html[data-season="winter"] .workbench-auth-form input,
+html[data-season="winter"] .workbench-panel > textarea,
+html[data-season="winter"] .workbench-proposal select {
+  color: #eff8ff;
+  border-color: rgba(180, 225, 248, .28);
+  background: rgba(4, 19, 32, .78);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, .2);
+}
+
+html[data-season="winter"] .workbench-auth-form input::placeholder,
+html[data-season="winter"] .workbench-panel > textarea::placeholder {
+  color: #8faabc;
+}
+
+html[data-season="winter"] .workbench-proposal pre,
+html[data-season="winter"] .workbench-rea-quickstart pre,
+html[data-season="winter"] .workbench-diff {
+  color: #d2eafa;
+  border-color: rgba(179, 225, 248, .2);
+  background: #061725;
+}
+
+html[data-season="winter"] .workbench-diff-line code {
+  color: #c5dbea;
+}
+
+html[data-season="winter"] .workbench-diff-line.is-add {
+  background: rgba(102, 185, 145, .1);
+}
+
+html[data-season="winter"] .workbench-diff-line.is-remove {
+  background: rgba(214, 112, 112, .1);
+}
+
+html[data-season="winter"] .workbench-diff-line.is-add > b,
+html[data-season="winter"] .workbench-diff-line.is-add code {
+  color: #a7e5c4;
+}
+
+html[data-season="winter"] .workbench-diff-line.is-remove > b,
+html[data-season="winter"] .workbench-diff-line.is-remove code {
+  color: #f0b9b9;
+}
+
+html[data-season="winter"] .workbench-file-footer,
+html[data-season="winter"] .workbench-preview-empty,
+html[data-season="winter"] .workbench-editor-heading > div {
+  color: #95afc0;
+}
+
+html[data-season="winter"] .workbench-error,
+html[data-season="winter"] .workbench-warning {
+  color: #ffd3a4 !important;
+}
+
+html[data-season="winter"] .workbench-rea-import-status,
+html[data-season="winter"] .workbench-auth-state {
+  color: #b9eaff;
+}
+
+html[data-season="winter"] .workbench-page :focus-visible {
+  outline: 2px solid #c9efff;
+  outline-offset: 3px;
+}
+
+html[data-season="winter"] .pilot-workspace {
+  --acid: #b9eaff;
+  --line: rgba(183, 222, 244, .18);
+}
+
+html[data-season="winter"] .pilot-canvas,
+html[data-season="winter"] .pilot-readiness,
+html[data-season="winter"] .pilot-interview,
+html[data-season="winter"] .pilot-decision {
+  border-color: rgba(178, 223, 246, .2);
+  background: linear-gradient(145deg, rgba(14, 42, 63, .82), rgba(7, 25, 41, .88));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 13px 34px rgba(0, 8, 18, .18);
+}
+
+html[data-season="winter"] .pilot-field input,
+html[data-season="winter"] .pilot-field textarea,
+html[data-season="winter"] .pilot-field select {
+  color: #eff8ff;
+  border-color: rgba(180, 225, 248, .27);
+  background: rgba(4, 19, 32, .76);
+}
+
+html[data-season="winter"] .pilot-field input:focus,
+html[data-season="winter"] .pilot-field textarea:focus,
+html[data-season="winter"] .pilot-field select:focus {
+  outline-color: rgba(173, 229, 255, .8);
+  border-color: rgba(196, 238, 255, .75);
+}
+
+html[data-season="winter"] .pilot-field input::placeholder,
+html[data-season="winter"] .pilot-field textarea::placeholder {
+  color: #8faabc;
+}
+
+html[data-season="winter"] .pilot-consent {
+  border-color: rgba(177, 225, 249, .25);
+  background: rgba(145, 209, 241, .07);
+}
+
+html[data-season="winter"] .pilot-secondary-action,
+html[data-season="winter"] .pilot-reset {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(181, 225, 247, .28);
+  border-radius: 999px;
+  color: #d8effb;
+  background: rgba(151, 210, 240, .075);
+}
+
+html[data-season="winter"] .pilot-reset {
+  color: #a8c0cf;
+}
+
+html[data-season="winter"] .pilot-secondary-action:hover,
+html[data-season="winter"] .pilot-reset:hover {
+  border-color: rgba(217, 245, 255, .75);
+  background: rgba(151, 216, 248, .15);
+  color: #f1fbff;
+}
+
+html[data-season="winter"] .editorial-page {
+  --space-accent: #b9eaff;
+}
+
+html[data-season="winter"] .space-search input {
+  color: #eff8ff;
+  border-color: rgba(180, 225, 248, .28);
+  background: rgba(4, 19, 32, .72);
+}
+
+html[data-season="winter"] .space-search input::placeholder {
+  color: #8faabc;
+}
+
+html[data-season="winter"] .space-filters button,
+html[data-season="winter"] .space-load-more button,
+html[data-season="winter"] .space-reset-button {
+  min-height: 42px;
+  border-color: rgba(184, 229, 250, .32);
+  color: #d7ecf8;
+  background: linear-gradient(145deg, rgba(176, 226, 250, .1), rgba(76, 139, 178, .06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+
+html[data-season="winter"] .space-filters button:hover,
+html[data-season="winter"] .space-filters button.is-active,
+html[data-season="winter"] .space-load-more button:hover,
+html[data-season="winter"] .space-reset-button:hover {
+  border-color: rgba(211, 243, 255, .75);
+  color: #effaff;
+  background: rgba(144, 207, 238, .17);
+}
+
+html[data-season="winter"] .space-filters button[aria-pressed="true"] {
+  color: #071522;
+  border-color: #c8efff;
+  background: linear-gradient(145deg, #d9f5ff, #a6def5);
+}
+
+html[data-season="winter"] .space-load-more > span {
+  color: #a6bfd0;
+}
+
+html[data-season="winter"] .space-empty {
+  border-color: rgba(177, 222, 247, .2);
+  background: rgba(11, 34, 52, .45);
+}
+
+html[data-season="winter"] .projects-section,
+html[data-season="winter"] .project-page {
+  --acid: #b9eaff;
+  --line: rgba(183, 222, 244, .18);
+}
+
+html[data-season="winter"] .projects-search,
+html[data-season="winter"] .projects-category {
+  border-color: rgba(180, 225, 248, .25);
+  background: rgba(8, 28, 45, .78);
+}
+
+html[data-season="winter"] .projects-search input,
+html[data-season="winter"] .projects-category select {
+  color: #eff8ff;
+}
+
+html[data-season="winter"] .projects-search input::placeholder {
+  color: #8faabc;
+}
+
+html[data-season="winter"] .project-kind-filter button,
+html[data-season="winter"] .projects-empty button,
+html[data-season="winter"] .projects-load-more button {
+  border-color: rgba(184, 229, 250, .32);
+  color: #d7ecf8;
+  background: rgba(145, 209, 241, .07);
+}
+
+html[data-season="winter"] .project-kind-filter button:hover,
+html[data-season="winter"] .project-kind-filter button.is-active,
+html[data-season="winter"] .projects-empty button:hover,
+html[data-season="winter"] .projects-load-more button:hover {
+  border-color: rgba(215, 245, 255, .8);
+  color: #f2fbff;
+  background: rgba(145, 209, 241, .16);
+}
+
+html[data-season="winter"] .project-reference-panel,
+html[data-season="winter"] .project-test-block,
+html[data-season="winter"] .project-startup-grid > div,
+html[data-season="winter"] .projects-trust-note {
+  border-color: rgba(178, 223, 246, .2);
+  background: linear-gradient(145deg, rgba(16, 45, 67, .72), rgba(7, 25, 41, .82));
+}
+
+html[data-season="winter"] .project-reference-link,
+html[data-season="winter"] .project-workbench-cta {
+  border: 1px solid rgba(204, 239, 255, .65);
+  color: #effaff;
+  background: linear-gradient(135deg, rgba(197, 237, 255, .24), rgba(99, 168, 207, .13) 58%, rgba(161, 220, 246, .18));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 7px 22px rgba(0, 12, 24, .18);
+  -webkit-backdrop-filter: blur(13px) saturate(140%);
+  backdrop-filter: blur(13px) saturate(140%);
+}
+
+html[data-season="winter"] .project-reference-link:hover,
+html[data-season="winter"] .project-workbench-cta:hover {
+  border-color: rgba(230, 249, 255, .9);
+  background: linear-gradient(135deg, rgba(202, 241, 255, .34), rgba(103, 180, 220, .23));
+}
+
+html[data-season="winter"] .project-back-link,
+html[data-season="winter"] .project-reference-kind,
+html[data-season="winter"] .project-pagination a:hover span {
+  color: #b9eaff;
+}
+
+html[data-season="winter"] .project-step-list li,
+html[data-season="winter"] .project-reference-rule {
+  border-color: rgba(178, 223, 246, .18);
+}
+
+html[data-season="winter"] .prooflab-page {
+  --proof-accent: #a9e6ff;
+  --proof-line: rgba(180, 225, 246, .19);
+}
+
+html[data-season="winter"] .prooflab-card,
+html[data-season="winter"] .prooflab-result-panel,
+html[data-season="winter"] .prooflab-history,
+html[data-season="winter"] .prooflab-data-rule,
+html[data-season="winter"] .prooflab-message {
+  border-color: rgba(180, 225, 246, .22);
+  background: linear-gradient(145deg, rgba(16, 45, 67, .68), rgba(7, 25, 41, .78));
+}
+
+html[data-season="winter"] .prooflab-section-intro button,
+html[data-season="winter"] .prooflab-history-heading button,
+html[data-season="winter"] .prooflab-action-row button,
+html[data-season="winter"] .prooflab-history-item button {
+  min-height: 40px;
+  border-color: rgba(184, 229, 250, .32);
+  color: #d9effb;
+  background: rgba(145, 209, 241, .075);
+}
+
+html[data-season="winter"] .prooflab-section-intro button:hover,
+html[data-season="winter"] .prooflab-history-heading button:hover,
+html[data-season="winter"] .prooflab-action-row button:hover,
+html[data-season="winter"] .prooflab-history-item button:hover {
+  border-color: rgba(215, 245, 255, .8);
+  color: #f2fbff;
+  background: rgba(145, 209, 241, .17);
+}
+
+html[data-season="winter"] .prooflab-field input,
+html[data-season="winter"] .prooflab-field textarea,
+html[data-season="winter"] .prooflab-field select {
+  color: #eff8ff;
+  border-color: rgba(180, 225, 248, .28);
+  background: rgba(4, 19, 32, .76);
+}
+
+html[data-season="winter"] .prooflab-field input::placeholder,
+html[data-season="winter"] .prooflab-field textarea::placeholder {
+  color: #8faabc;
+}
+
+html[data-season="winter"] .prooflab-run-button {
+  color: #071522;
+  background: linear-gradient(135deg, #d9f5ff, #a6def5 60%, #8dc6e7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 9px 26px rgba(89, 183, 229, .16);
+}
+
+html[data-season="winter"] .prooflab-run-button:hover {
+  filter: brightness(1.06);
+}
+
+html[data-season="winter"] .uz-fact-category,
+html[data-season="winter"] .uz-fact-kicker i {
+  color: #b9eaff;
+}
+
+html[data-season="winter"] .uz-fact-kicker i {
+  background: #b9eaff;
+  box-shadow: 0 0 12px rgba(145, 218, 255, .72);
+}
+
+html[data-season="winter"] .uz-fact-source {
+  border-color: rgba(153, 208, 235, .2);
+  border-left-color: rgba(169, 230, 255, .8);
+  background: rgba(145, 209, 241, .055);
+}
+
+html[data-season="winter"] .uz-fact-source a {
+  color: #c4efff;
+}
+
+html[data-season="winter"] .uz-fact-internal,
+html[data-season="winter"] .uz-fact-next {
+  border-color: rgba(184, 229, 250, .34);
+  color: #e4f5ff;
+  background: linear-gradient(145deg, rgba(188, 231, 252, .13), rgba(74, 139, 178, .07));
+}
+
+html[data-season="winter"] .uz-fact-next:hover,
+html[data-season="winter"] .uz-fact-internal:hover {
+  border-color: rgba(218, 245, 255, .8);
+  background: rgba(151, 216, 248, .16);
+}
+
+html[data-season="winter"] .brief-choice {
+  border-color: rgba(184, 229, 250, .26);
+  color: #c8dbe7;
+  background: rgba(145, 209, 241, .045);
+}
+
+html[data-season="winter"] .brief-choice:hover,
+html[data-season="winter"] .brief-choice.is-selected,
+html[data-season="winter"] .choice-button.is-active,
+html[data-season="winter"] .choice-button:hover {
+  border-color: rgba(211, 243, 255, .76);
+  color: #effaff;
+  background: rgba(145, 209, 241, .14);
+}
+
+html[data-season="winter"] .brief-choice span {
+  color: #9bbdd0;
+}
+
+html[data-season="winter"] .brief-choice:focus-visible,
+html[data-season="winter"] .choice-button:focus-visible,
+html[data-season="winter"] .pilot-actions button:focus-visible,
+html[data-season="winter"] .prooflab-page button:focus-visible,
+html[data-season="winter"] .editorial-page button:focus-visible,
+html[data-season="winter"] .projects-section button:focus-visible,
+html[data-season="winter"] .project-page a:focus-visible {
+  outline: 2px solid #d4f4ff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  html[data-season="winter"] .workbench-toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  html[data-season="winter"] .workbench-toolbar-actions > button {
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  html[data-season="winter"] .workbench-auth-row,
+  html[data-season="winter"] .workbench-auth-form {
+    align-items: stretch;
+  }
+
+  html[data-season="winter"] .workbench-auth-form button,
+  html[data-season="winter"] .workbench-auth-row > button {
+    min-height: 42px;
+  }
+
+  html[data-season="winter"] .pilot-actions {
+    gap: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="winter"] .workbench-page *,
+  html[data-season="winter"] .pilot-workspace *,
+  html[data-season="winter"] .prooflab-page *,
+  html[data-season="winter"] .editorial-page *,
+  html[data-season="winter"] .projects-section *,
+  html[data-season="winter"] .project-page * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
