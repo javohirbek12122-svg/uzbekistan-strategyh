@@ -9,6 +9,7 @@ const ArticlesPage = lazy(() => import("./IndependentSpaces.jsx").then((module) 
 const LibraryPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.LibraryPage })));
 const ProofLabPage = lazy(() => import("./ProofLabPage.jsx"));
 const CommandCenterPage = lazy(() => import("./CommandCenter.jsx"));
+const HomepageAssistant = lazy(() => import("./HomepageAssistant.jsx"));
 
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
@@ -137,7 +138,8 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const homeBase = import.meta.env.BASE_URL;
   const links = [
-    { href: "#command-center", label: "Boshqaruv", route: "command-center", featured: true },
+    { href: "#ai-assistant", label: "AI yordamchi", featured: true },
+    { href: "#command-center", label: "Boshqaruv", route: "command-center" },
     { href: "#strategy", label: "Model" },
     { href: "#services", label: "Xizmatlar" },
     { href: "#work", label: "Portfolio" },
@@ -869,6 +871,8 @@ export default function App() {
         </section>
 
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
+
+        <Suspense fallback={<section className="home-ai-section section-wrap" aria-label="AI yordamchi"><span className="home-ai-overline">TALQERIN INTELLIGENCE / LOADING…</span></section>}><HomepageAssistant /></Suspense>
 
         <section className="intro section-wrap" id="studio" data-enter="soft-rise">
           <SectionHeading index="01" title="Missiyamiz" note="REAL MUAMMOLAR / FOYDALI TEXNOLOGIYA" />

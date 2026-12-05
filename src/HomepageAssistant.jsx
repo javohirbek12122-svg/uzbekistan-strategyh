@@ -1,0 +1,554 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
+import "./home-ai.css";
+
+const STARTERS = [
+  "TALQERIN saytining kuchli va zaif tomonlarini tahlil qilib ber.",
+  "Yangi raqamli mahsulot g‘oyamni MVP rejasiga aylantir.",
+  "React yoki JavaScript kodimdagi xatoni topishga yordam ber.",
+  "O‘qish va IT ko‘nikmalarim uchun amaliy reja tuz."
+];
+
+function shortTitle(value) {
+  const clean = value.replace(/\s+/g, " ").trim();
+  return clean.length > 52 ? clean.slice(0, 49).trimEnd() + "…" : clean || "Yangi suhbat";
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("uz-UZ", { day: "2-digit", month: "short" }).format(date);
+}
+
+function friendlyError(error) {
+  const message = String(error?.message || "");
+  if (/invalid login credentials/i.test(message)) return "Email yoki parol noto‘g‘ri.";
+  if (/email not confirmed/i.test(message)) return "Email manzilingizni tasdiqlang, so‘ng qayta kiring.";
+  if (/user already registered/i.test(message)) return "Bu email bilan hisob avval yaratilgan. Kirish bo‘limidan foydalaning.";
+  if (/password should be at least/i.test(message)) return "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
+  if (/rate limit/i.test(message)) return "Ko‘p so‘rov yuborildi. Birozdan keyin urinib ko‘ring.";
+  return message.slice(0, 220) || "Amal bajarilmadi. Qayta urinib ko‘ring.";
+}
+
+function AuthDialog({ open, mode, setMode, onClose, onAuthenticated }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [status, setStatus] = useState({ type: "", text: "" });
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (open) setStatus({ type: "", text: "" });
+  }, [open, mode]);
+
+  if (!open) return null;
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!supabase || busy) return;
+    setBusy(true);
+    setStatus({ type: "loading", text: "Tekshirilmoqda…" });
+    try {
+      if (mode === "recovery") {
+        const redirectTo = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+        if (error) throw error;
+        setStatus({ type: "success", text: "Parolni yangilash havolasi emailingizga yuborildi." });
+      } else if (mode === "signup") {
+        const redirectTo = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { display_name: displayName.trim() },
+            emailRedirectTo: redirectTo
+          }
+        });
+        if (error) throw error;
+        if (data.session) {
+          onAuthenticated();
+          onClose();
+        } else {
+          setStatus({ type: "success", text: "Hisob yaratildi. Emailingizga yuborilgan tasdiqlash havolasini oching, keyin tizimga kiring." });
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) throw error;
+        onAuthenticated();
+        onClose();
+      }
+    } catch (error) {
+      setStatus({ type: "error", text: friendlyError(error) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const title = mode === "signup" ? "Yangi hisob yarating" : mode === "recovery" ? "Parolni tiklash" : "Hisobingizga kiring";
+
+  return (
+    <div className="home-ai-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="home-ai-auth-modal" role="dialog" aria-modal="true" aria-labelledby="home-ai-auth-title">
+        <button className="home-ai-modal-close" type="button" aria-label="Oynani yopish" onClick={onClose}>×</button>
+        <span className="home-ai-overline">TALQERIN IDENTITY / SECURE ACCESS</span>
+        <h3 id="home-ai-auth-title">{title}</h3>
+        <p className="home-ai-auth-copy">Shaxsiy AI suhbatlaringiz va tarixingiz faqat sizning hisobingizga bog‘lanadi.</p>
+        <form className="home-ai-auth-form" onSubmit={handleSubmit}>
+          {mode === "signup" && (
+            <label>Ism yoki taxallus
+              <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="name" minLength="2" maxLength="80" placeholder="Ismingiz" required />
+            </label>
+          )}
+          <label>Email manzil
+            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength="180" placeholder="you@example.com" required />
+          </label>
+          {mode !== "recovery" && (
+            <label>Parol
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength="8" maxLength="128" placeholder="Kamida 8 ta belgi" required />
+            </label>
+          )}
+          <button className="home-ai-primary-button" type="submit" disabled={busy}>
+            {busy ? "TEKSHIRILMOQDA…" : mode === "signup" ? "HISOB YARATISH" : mode === "recovery" ? "TIKLASH HAVOLASINI YUBORISH" : "KIRISH"}
+            <span aria-hidden="true">↗</span>
+          </button>
+          <p className={"home-ai-auth-status " + status.type} role="status" aria-live="polite">{status.text}</p>
+        </form>
+        <div className="home-ai-auth-switch">
+          {mode === "signin" ? (
+            <>
+              <button type="button" onClick={() => setMode("signup")}>Hisob yaratish</button>
+              <button type="button" onClick={() => setMode("recovery")}>Parolni unutdingizmi?</button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setMode("signin")}>Kirish sahifasiga qaytish</button>
+          )}
+        </div>
+        <p className="home-ai-auth-privacy">Parolingiz ochiq sahifaga chiqarilmaydi. Himoya Supabase Auth orqali boshqariladi.</p>
+      </section>
+    </div>
+  );
+}
+
+function MessageBubble({ message, isLast }) {
+  const isAssistant = message.role === "assistant";
+  return (
+    <article className={"home-ai-message " + (isAssistant ? "is-assistant" : "is-user")} data-testid={isAssistant ? "ai-message" : "user-message"}>
+      <div className="home-ai-message-mark" aria-hidden="true">{isAssistant ? "T" : "YOU"}</div>
+      <div className="home-ai-message-content">
+        <div className="home-ai-message-meta">
+          <strong>{isAssistant ? "TALQERIN AI" : "SIZ"}</strong>
+          <time dateTime={message.created_at || undefined}>{formatDate(message.created_at)}</time>
+        </div>
+        <p>{message.content}</p>
+        {isAssistant && message.model && isLast && <span className="home-ai-message-model">{message.model}</span>}
+      </div>
+    </article>
+  );
+}
+
+export default function HomepageAssistant() {
+  const [session, setSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("signin");
+  const [conversations, setConversations] = useState([]);
+  const [currentId, setCurrentId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [error, setError] = useState("");
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const transcriptRef = useRef(null);
+  const inputRef = useRef(null);
+  const user = session?.user || null;
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return undefined;
+    }
+    let active = true;
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (!active) return;
+      if (sessionError) console.error("TALQERIN Auth session read failed:", sessionError);
+      setSession(data?.session || null);
+      setAuthReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setAuthReady(true);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const loadConversations = useCallback(async (preferId = currentId) => {
+    if (!supabase || !user) {
+      setConversations([]);
+      return;
+    }
+    setHistoryLoading(true);
+    const { data, error: loadError } = await supabase
+      .from("talqerin_ai_conversations")
+      .select("id, title, updated_at, last_message_at")
+      .eq("owner_id", user.id)
+      .order("last_message_at", { ascending: false })
+      .limit(40);
+    setHistoryLoading(false);
+    if (loadError) {
+      console.error("TALQERIN AI conversation history could not be loaded:", loadError);
+      setError("Chat tarixini yuklab bo‘lmadi. Sahifani yangilab ko‘ring.");
+      return;
+    }
+    const items = data || [];
+    setConversations(items);
+    if (!items.length) {
+      setCurrentId(null);
+      setMessages([]);
+      return;
+    }
+    const selected = items.some((item) => item.id === preferId) ? preferId : items[0].id;
+    setCurrentId(selected);
+  }, [user, currentId]);
+
+  useEffect(() => {
+    if (!user) {
+      setConversations([]);
+      setMessages([]);
+      setCurrentId(null);
+      setPending(null);
+      return;
+    }
+    loadConversations(null);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!supabase || !user || !currentId) {
+      if (!currentId) setMessages([]);
+      return undefined;
+    }
+    let active = true;
+    setMessagesLoading(true);
+    supabase
+      .from("talqerin_ai_messages")
+      .select("id, role, content, model, created_at")
+      .eq("owner_id", user.id)
+      .eq("conversation_id", currentId)
+      .order("created_at", { ascending: true })
+      .limit(120)
+      .then(({ data, error: loadError }) => {
+        if (!active) return;
+        setMessagesLoading(false);
+        if (loadError) {
+          console.error("TALQERIN AI messages could not be loaded:", loadError);
+          setError("Suhbat xabarlarini yuklab bo‘lmadi.");
+          return;
+        }
+        setMessages(data || []);
+        setError("");
+      });
+    return () => { active = false; };
+  }, [user?.id, currentId]);
+
+  useEffect(() => {
+    if (!transcriptRef.current) return;
+    transcriptRef.current.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [messages, busy]);
+
+  const currentConversation = useMemo(
+    () => conversations.find((item) => item.id === currentId) || null,
+    [conversations, currentId]
+  );
+
+  async function runAssistant(conversationId, userMessageId) {
+    setBusy(true);
+    setError("");
+    setPending({ conversationId, userMessageId });
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("talqerin-home-ai", {
+        body: { conversationId, userMessageId }
+      });
+      if (invokeError || !data?.message?.id) {
+        throw new Error(data?.error || friendlyError(invokeError) || "AI javobini olib bo‘lmadi.");
+      }
+      setMessages((current) => current.some((message) => message.id === data.message.id) ? current : [...current, data.message]);
+      setPending(null);
+      await loadConversations(conversationId);
+      return true;
+    } catch (requestError) {
+      console.error("TALQERIN Gemini request failed:", requestError);
+      setError(friendlyError(requestError) || "AI javob qaytara olmadi.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendMessage(event) {
+    event?.preventDefault?.();
+    const content = draft.trim();
+    if (!content || busy || !user || !supabase) {
+      if (!user) {
+        setAuthMode("signin");
+        setAuthOpen(true);
+      }
+      return;
+    }
+    if (content.length > 4000) {
+      setError("Bitta xabar 4 000 belgidan oshmasin.");
+      return;
+    }
+
+    setDraft("");
+    setError("");
+    setBusy(true);
+    let conversationId = currentId;
+    try {
+      if (!conversationId) {
+        const { data: created, error: createError } = await supabase
+          .from("talqerin_ai_conversations")
+          .insert({ owner_id: user.id, title: shortTitle(content) })
+          .select("id, title, updated_at, last_message_at")
+          .single();
+        if (createError || !created) throw createError || new Error("Suhbat yaratilmadi.");
+        conversationId = created.id;
+        setCurrentId(created.id);
+        setConversations((current) => [created, ...current]);
+      }
+      const { data: savedUserMessage, error: saveError } = await supabase
+        .from("talqerin_ai_messages")
+        .insert({
+          conversation_id: conversationId,
+          owner_id: user.id,
+          role: "user",
+          content
+        })
+        .select("id, role, content, created_at")
+        .single();
+      if (saveError || !savedUserMessage) throw saveError || new Error("Xabar saqlanmadi.");
+      setMessages((current) => [...current, savedUserMessage]);
+      setPending({ conversationId, userMessageId: savedUserMessage.id });
+      setBusy(false);
+      await runAssistant(conversationId, savedUserMessage.id);
+    } catch (saveError) {
+      console.error("TALQERIN AI message could not be saved:", saveError);
+      setBusy(false);
+      setError(friendlyError(saveError) || "Xabarni saqlashda xatolik yuz berdi.");
+    }
+  }
+
+  async function retryAnswer() {
+    if (!pending || busy || !user) return;
+    await runAssistant(pending.conversationId, pending.userMessageId);
+  }
+
+  function startNewChat() {
+    setCurrentId(null);
+    setMessages([]);
+    setDraft("");
+    setPending(null);
+    setError("");
+    setHistoryOpen(false);
+    inputRef.current?.focus();
+  }
+
+  async function openConversation(conversationId) {
+    if (busy) return;
+    setCurrentId(conversationId);
+    setHistoryOpen(false);
+    setError("");
+  }
+
+  async function deleteConversation(event, conversationId) {
+    event.stopPropagation();
+    if (!supabase || !user || busy) return;
+    const { error: deleteError } = await supabase
+      .from("talqerin_ai_conversations")
+      .delete()
+      .eq("id", conversationId)
+      .eq("owner_id", user.id);
+    if (deleteError) {
+      setError("Suhbatni o‘chirish imkoni bo‘lmadi.");
+      return;
+    }
+    const remaining = conversations.filter((item) => item.id !== conversationId);
+    setConversations(remaining);
+    if (currentId === conversationId) {
+      setCurrentId(remaining[0]?.id || null);
+      setMessages([]);
+    }
+    setPending(null);
+  }
+
+  async function signOut() {
+    if (!supabase) return;
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) setError("Hisobdan chiqishda muammo yuz berdi.");
+    else startNewChat();
+  }
+
+  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Foydalanuvchi";
+
+  return (
+    <section className="home-ai-section section-wrap" id="ai-assistant" data-enter="fade-focus" aria-labelledby="home-ai-title">
+      <div className="home-ai-section-heading">
+        <div>
+          <span className="home-ai-overline"><i /> TALQERIN INTELLIGENCE / 01</span>
+          <h2 id="home-ai-title">Fikrni boshlang.<br /><em>Yechimni birga topamiz.</em></h2>
+        </div>
+        <p>G‘oya, kod, reja yoki savol — kontekstni tushunadigan shaxsiy AI yordamchi. Har bir hisobning o‘z chat tarixi mavjud.</p>
+      </div>
+
+      <div className="home-ai-frame">
+        <div className="home-ai-topbar">
+          <div className="home-ai-topbar-brand">
+            <span className="home-ai-symbol">T<span>✳</span></span>
+            <div><strong>TALQERIN AI</strong><small>PERSONAL INTELLIGENCE CONSOLE</small></div>
+          </div>
+          <div className="home-ai-topbar-meta">
+            <span className="home-ai-live"><i /> SYSTEM READY</span>
+            <span className="home-ai-model">GEMINI / FLASH LITE</span>
+          </div>
+        </div>
+
+        <div className="home-ai-workspace">
+          <aside className={"home-ai-sidebar " + (historyOpen ? "is-open" : "")} aria-label="Suhbatlar tarixi">
+            <div className="home-ai-sidebar-heading">
+              <span>SHAXSIY TARIX / {String(conversations.length).padStart(2, "0")}</span>
+              <button type="button" onClick={startNewChat} disabled={!user || busy} aria-label="Yangi suhbat">+</button>
+            </div>
+            {!user ? (
+              <div className="home-ai-sidebar-empty">Suhbatlar hisobingiz bilan birga saqlanadi.</div>
+            ) : historyLoading ? (
+              <div className="home-ai-sidebar-empty">Tarix yuklanmoqda…</div>
+            ) : conversations.length ? (
+              <div className="home-ai-history-list">
+                {conversations.map((conversation) => (
+                  <div className={"home-ai-history-item " + (conversation.id === currentId ? "is-active" : "")} key={conversation.id}>
+                    <button className="home-ai-history-select" type="button" onClick={() => openConversation(conversation.id)} disabled={busy}>
+                      <strong>{conversation.title}</strong>
+                      <span>{formatDate(conversation.last_message_at)}</span>
+                    </button>
+                    <button className="home-ai-delete" type="button" aria-label={conversation.title + " suhbatini o‘chirish"} onClick={(event) => deleteConversation(event, conversation.id)} disabled={busy}>×</button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="home-ai-sidebar-empty">Hali suhbat yo‘q. Birinchi savolingizni yuboring.</div>
+            )}
+            <div className="home-ai-sidebar-foot">
+              <span>PRIVATE WORKSPACE</span>
+              {user ? <span>RLS / ACTIVE</span> : <span>LOGIN REQUIRED</span>}
+            </div>
+          </aside>
+
+          <div className="home-ai-chat">
+            <div className="home-ai-chatbar">
+              <button className="home-ai-history-toggle" type="button" onClick={() => setHistoryOpen((value) => !value)} aria-expanded={historyOpen}>☷ SUHBATLAR</button>
+              <div className="home-ai-current-title">
+                <span>ACTIVE SESSION</span>
+                <strong>{currentConversation?.title || "Yangi suhbat"}</strong>
+              </div>
+              <div className="home-ai-account">
+                {user ? (
+                  <>
+                    <span title={user.email}>{displayName}</span>
+                    <button type="button" onClick={signOut}>CHIQISH</button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => { setAuthMode("signin"); setAuthOpen(true); }}>KIRISH</button>
+                    <button className="home-ai-register" type="button" onClick={() => { setAuthMode("signup"); setAuthOpen(true); }}>RO‘YXATDAN O‘TISH</button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="home-ai-transcript" ref={transcriptRef} role="log" aria-label="AI bilan yozishmalar" aria-live="polite" aria-relevant="additions text">
+              {!authReady || messagesLoading ? (
+                <div className="home-ai-empty-state"><span className="home-ai-empty-symbol">✳</span><p>Shaxsiy ish maydoni tayyorlanmoqda…</p></div>
+              ) : !user ? (
+                <div className="home-ai-empty-state home-ai-welcome">
+                  <span className="home-ai-empty-symbol">✳</span>
+                  <span className="home-ai-overline">YOUR IDEAS / YOUR CONTEXT</span>
+                  <h3>Bu suhbat — sizniki.</h3>
+                  <p>Hisob yarating yoki kiring. Shunda yozishmalar bulutda saqlanadi va keyingi tashrifingizda ham shu joyda turadi.</p>
+                  <div className="home-ai-welcome-actions">
+                    <button className="home-ai-primary-button" type="button" onClick={() => { setAuthMode("signup"); setAuthOpen(true); }}>HISOB YARATISH <span>↗</span></button>
+                    <button className="home-ai-secondary-button" type="button" onClick={() => { setAuthMode("signin"); setAuthOpen(true); }}>AVVAL KIRISH</button>
+                  </div>
+                </div>
+              ) : messages.length ? (
+                <div className="home-ai-message-stack">
+                  {messages.map((message, index) => <MessageBubble key={message.id} message={message} isLast={index === messages.length - 1} />)}
+                  {busy && <div className="home-ai-typing" role="status"><span /><span /><span /> TALQERIN AI javob tayyorlamoqda…</div>}
+                </div>
+              ) : (
+                <div className="home-ai-empty-state">
+                  <span className="home-ai-empty-symbol">✳</span>
+                  <span className="home-ai-overline">READY WHEN YOU ARE</span>
+                  <h3>Bugun nimani<br />aniqlashtiramiz?</h3>
+                  <p>Savolingizni yozing yoki quyidagi boshlang‘ich mavzulardan birini tanlang.</p>
+                  <div className="home-ai-starters">
+                    {STARTERS.map((starter) => <button key={starter} type="button" onClick={() => { setDraft(starter); inputRef.current?.focus(); }}>{starter}<span>↗</span></button>)}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="home-ai-compose-area">
+              {error && (
+                <div className="home-ai-error" role="alert">
+                  <span>{error}</span>
+                  {pending && user && <button type="button" onClick={retryAnswer} disabled={busy}>QAYTA URINISH ↻</button>}
+                </div>
+              )}
+              <form className="home-ai-composer" onSubmit={sendMessage}>
+                <label className="home-ai-composer-label" htmlFor="home-ai-input">YOUR MESSAGE / MAX 4 000 CHARACTERS</label>
+                <div className="home-ai-composer-row">
+                  <textarea
+                    id="home-ai-input"
+                    ref={inputRef}
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(event); } }}
+                    placeholder={user ? "Savolingizni shu yerga yozing…" : "Yozish uchun avval hisobga kiring…"}
+                    maxLength={4000}
+                    rows={2}
+                    disabled={!user || busy || !authReady}
+                    aria-label="AI uchun xabar"
+                  />
+                  <button className="home-ai-send" type="submit" disabled={!user || !draft.trim() || busy || !authReady} aria-label="Xabarni yuborish">
+                    {busy ? <span className="home-ai-send-spinner" /> : <span>↑</span>}
+                  </button>
+                </div>
+                <div className="home-ai-composer-foot">
+                  <span>SHIFT + ENTER — YANGI QATOR</span>
+                  <span>{draft.length.toLocaleString("uz-UZ")} / 4 000</span>
+                  <span>AI JAVOBLARI TEKSHIRILISHI KERAK</span>
+                </div>
+              </form>
+              <div className="home-ai-security-note"><span>⌑</span> Suhbatlar shaxsiy hisobga bog‘langan. Boshqa foydalanuvchi sizning tarixingizni ko‘ra olmaydi.</div>
+            </div>
+          </div>
+        </div>
+        <div className="home-ai-bottomline"><span>DESIGNED FOR THINKING / BUILT IN UZBEKISTAN</span><span>SUPABASE AUTH + ROW LEVEL SECURITY <i>✳</i> GOOGLE GEMINI</span></div>
+      </div>
+
+      <AuthDialog
+        open={authOpen}
+        mode={authMode}
+        setMode={(nextMode) => { setAuthMode(nextMode); setError(""); }}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={() => { setAuthOpen(false); setAuthMode("signin"); }}
+      />
+      {!isSupabaseConfigured && <p className="home-ai-config-warning" role="alert">AI tizimi vaqtincha sozlanmagan. Keyinroq qayta urinib ko‘ring.</p>}
+    </section>
+  );
+}
