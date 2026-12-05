@@ -175,3 +175,27 @@ test("ProofLab remains usable on a narrow mobile viewport", async ({ page }) => 
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
 });
+
+
+test("living tree and visual atlas remain available on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#algorithmic-tree");
+  const tree = page.locator("#algorithmic-tree");
+  await expect(tree).toBeVisible();
+  await expect(tree.locator(".living-tree-stage")).toBeVisible();
+  await expect(tree.getByRole("slider", { name: /O‘SISH DARAJASI/ })).toBeVisible();
+  await tree.getByRole("button", { name: "MAYIN" }).click();
+  await expect(tree.getByRole("button", { name: "MAYIN" })).toHaveAttribute("aria-pressed", "true");
+
+  const atlas = page.locator("#living-atlas");
+  await atlas.scrollIntoViewIfNeeded();
+  await expect(atlas.locator(".living-atlas-card")).toHaveCount(4);
+  await atlas.getByRole("tab", { name: /Natijani o‘lchaymiz/ }).click();
+  await expect(atlas.locator("#living-atlas-detail")).toContainText("O‘LCHANADIGAN TA’SIR");
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
