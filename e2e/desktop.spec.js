@@ -47,18 +47,31 @@ test("keyboard users can skip to the main content", async ({ page }) => {
   await expect(page).toHaveURL(/#main-content$/);
 });
 
-test("portfolio filters projects and opens an accessible detail dialog", async ({ page }) => {
+test("portfolio filters separate TALQERIN projects from global references and opens project evidence", async ({ page }) => {
   await page.goto("/#work");
-  await page.getByRole("button", { name: "Motion", exact: true }).click();
-  await expect(page.locator("#work .project-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "Flux loyihasi tafsilotlari" }).click();
+  const section = page.locator("#work");
+  await section.getByRole("button", { name: "Bizning loyihalar" }).click();
+  await expect(section.locator(".project-card")).toHaveCount(2);
+  await expect(section.locator('[data-project-id="parkent-emarket"]')).toBeVisible();
+  await expect(section.locator('[data-project-id="yoshlar-ishi"]')).toBeVisible();
 
+  await section.locator('[data-project-id="parkent-emarket"] .project-open').click();
   const dialog = page.locator(".project-dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: "Flux" })).toBeVisible();
-  await expect(dialog).toContainText("Velocity-driven motion");
+  await expect(dialog.getByRole("heading", { name: "Parkent E‑Market" })).toBeVisible();
+  await expect(dialog).toContainText("Parkent hududi uchun qishloq xo‘jaligi mahsulotlarini");
+  await expect(dialog).toContainText("SOURCE REPOSITORY / DEVELOPMENT");
+  await expect(dialog.getByRole("link", { name: /KOD BAZASINI OCHISH/ })).toHaveAttribute(
+    "href",
+    "https://github.com/javohirbek12122-svg/uzbekistan-strategyhu"
+  );
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
+
+  await section.getByRole("button", { name: "Global platformalar" }).click();
+  await expect(section.locator(".project-card")).toHaveCount(2);
+  await expect(section.locator('[data-project-id="github"]')).toBeVisible();
+  await expect(section.locator('[data-project-id="notion"]')).toBeVisible();
 });
 
 test("brief builder carries the selected service into the contact form", async ({ page }) => {
