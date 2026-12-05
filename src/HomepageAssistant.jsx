@@ -293,7 +293,6 @@ export default function HomepageAssistant() {
           .single();
         if (createError || !created) throw createError || new Error("Suhbat yaratilmadi.");
         conversationId = created.id;
-        setCurrentId(created.id);
         setConversations((current) => [created, ...current]);
       }
       const { data: savedUserMessage, error: saveError } = await supabase
@@ -308,6 +307,7 @@ export default function HomepageAssistant() {
         .single();
       if (saveError || !savedUserMessage) throw saveError || new Error("Xabar saqlanmadi.");
 
+      setCurrentId(conversationId);
       setMessages((current) => [...current, savedUserMessage]);
       const { error: timestampError } = await supabase
         .from("talqerin_ai_conversations")
