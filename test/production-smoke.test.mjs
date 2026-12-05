@@ -177,7 +177,7 @@ test("winter control system covers specialist workspaces and catalogue routes", 
   assert.match(winter, /prefers-reduced-motion: reduce/);
 
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(worker, /talqerin-static-v16/);
+  assert.match(worker, /talqerin-static-v17/);
 });
 
 
@@ -185,11 +185,11 @@ test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA 
   const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   const card = await readFile(new URL("../public/talqerin-studio-card.svg", import.meta.url), "utf8");
-  assert.match(hero, /talqerin-studio-card\\.svg/);
-  assert.doesNotMatch(hero, /talqerin-launch-poster\\.webp/);
+  assert.ok(hero.includes("talqerin-studio-card.svg"));
+  assert.doesNotMatch(hero, /talqerin-launch-poster/);
   assert.match(card, /TALQERIN/);
   assert.match(card, /STUDIO/);
   assert.match(card, /PRODUCTS/);
-  assert.match(worker, /talqerin-studio-card\\.svg/);
+  assert.ok(worker.includes("talqerin-studio-card.svg"));
   assert.match(worker, /talqerin-static-v17/);
 });
