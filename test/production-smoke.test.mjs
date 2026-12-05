@@ -178,7 +178,7 @@ test("winter control system covers specialist workspaces and catalogue routes", 
   assert.match(winter, /prefers-reduced-motion: reduce/);
 
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(worker, /talqerin-static-v21/);
+  assert.match(worker, /talqerin-static-v22/);
 });
 
 
@@ -192,7 +192,7 @@ test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA 
   assert.match(card, /STUDIO/);
   assert.match(card, /PRODUCTS/);
   assert.ok(worker.includes("talqerin-studio-card.svg"));
-  assert.match(worker, /talqerin-static-v21/);
+  assert.match(worker, /talqerin-static-v22/);
 });
 
 
@@ -208,7 +208,7 @@ test("TALQERIN Command Center route, local task console and room asset are inclu
   assert.ok(styles.includes(".cc-orb-core"));
   assert.ok(styles.includes("@media (max-width: 700px)"));
   await access(new URL("command-center-room.svg", distUrl));
-  assert.match(worker, /talqerin-static-v21/);
+  assert.match(worker, /talqerin-static-v22/);
   assert.ok(worker.includes("command-center-room.svg"));
 });
 
@@ -238,6 +238,10 @@ test("world-country boundaries are emitted for lazy globe country selection", as
   assert.deepEqual(findCountryAtCoordinate(geo, 41.31, 69.28), { name: "Uzbekistan", iso2: "UZ" });
   const worker = await readDist("sw.js");
   assert.ok(worker.includes("world-countries-110m.json"));
+  assert.ok(worker.includes("talqerin-visual-atlas.webp"));
+  const atlasImage = await readFile(new URL("../public/talqerin-visual-atlas.webp", import.meta.url));
+  assert.equal(atlasImage.toString("ascii", 0, 4), "RIFF");
+  assert.equal(atlasImage.toString("ascii", 8, 12), "WEBP");
 });
 
 test("portfolio includes two own projects and two independent global references", async () => {
