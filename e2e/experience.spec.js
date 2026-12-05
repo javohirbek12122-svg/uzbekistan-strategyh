@@ -67,3 +67,20 @@ test("reduced-motion preference disables entrance animations without hiding sect
   await expect(hero).toHaveCSS("opacity", "1");
   await expect(hero).toHaveCSS("animation-name", "none");
 });
+
+
+test("homepage private workspace exposes account access and pauses model replies", async ({ page }) => {
+  await page.goto("/");
+  const workspace = page.locator("#ai-assistant");
+  await expect(workspace).toBeVisible();
+  await expect(workspace).toContainText("PERSONAL INTELLIGENCE CONSOLE");
+  await expect(workspace).toContainText("INTEGRATION PAUSED");
+  await expect(workspace).toContainText("Yozishmalar tarixga saqlanadi");
+  await expect(workspace.getByRole("button", { name: /HISOB YARATISH/ }).first()).toBeVisible();
+  await expect(workspace.locator("#home-ai-input")).toBeDisabled();
+  await workspace.getByRole("button", { name: /HISOB YARATISH/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("Email manzil")).toBeVisible();
+  await expect(dialog.getByLabel("Parol")).toBeVisible();
+});

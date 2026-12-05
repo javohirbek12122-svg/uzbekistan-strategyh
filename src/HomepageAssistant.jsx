@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import "./home-ai.css";
 
+const AI_AVAILABLE = false;
+
 const STARTERS = [
   "TALQERIN saytining kuchli va zaif tomonlarini tahlil qilib ber.",
   "Yangi raqamli mahsulot g‘oyamni MVP rejasiga aylantir.",
@@ -157,8 +159,8 @@ export default function HomepageAssistant() {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState(null);
   const [error, setError] = useState("");
+  const [savedNotice, setSavedNotice] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -222,7 +224,6 @@ export default function HomepageAssistant() {
       setConversations([]);
       setMessages([]);
       setCurrentId(null);
-      setPending(null);
       return;
     }
     loadConversations(null);
@@ -266,38 +267,13 @@ export default function HomepageAssistant() {
     [conversations, currentId]
   );
 
-  async function runAssistant(conversationId, userMessageId) {
-    setBusy(true);
-    setError("");
-    setPending({ conversationId, userMessageId });
-    try {
-      const { data, error: invokeError } = await supabase.functions.invoke("talqerin-home-ai", {
-        body: { conversationId, userMessageId }
-      });
-      if (invokeError || !data?.message?.id) {
-        throw new Error(data?.error || friendlyError(invokeError) || "AI javobini olib bo‘lmadi.");
-      }
-      setMessages((current) => current.some((message) => message.id === data.message.id) ? current : [...current, data.message]);
-      setPending(null);
-      await loadConversations(conversationId);
-      return true;
-    } catch (requestError) {
-      console.error("TALQERIN Gemini request failed:", requestError);
-      setError(friendlyError(requestError) || "AI javob qaytara olmadi.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function sendMessage(event) {
     event?.preventDefault?.();
     const content = draft.trim();
-    if (!content || busy || !user || !supabase) {
-      if (!user) {
-        setAuthMode("signin");
-        setAuthOpen(true);
-      }
+    if (!content || busy) return;
+    if (!user || !supabase) {
+      setAuthMode("signin");
+      setAuthOpen(true);
       return;
     }
     if (content.length > 4000) {
@@ -307,6 +283,7 @@ export default function HomepageAssistant() {
 
     setDraft("");
     setError("");
+    setSavedNotice("");
     setBusy(true);
     let conversationId = currentId;
     try {
@@ -332,28 +309,30 @@ export default function HomepageAssistant() {
         .select("id, role, content, created_at")
         .single();
       if (saveError || !savedUserMessage) throw saveError || new Error("Xabar saqlanmadi.");
-      setMessages((current) => [...current, savedUserMessage]);
-      setPending({ conversationId, userMessageId: savedUserMessage.id });
-      setBusy(false);
-      await runAssistant(conversationId, savedUserMessage.id);
-    } catch (saveError) {
-      console.error("TALQERIN AI message could not be saved:", saveError);
-      setBusy(false);
-      setError(friendlyError(saveError) || "Xabarni saqlashda xatolik yuz berdi.");
-    }
-  }
 
-  async function retryAnswer() {
-    if (!pending || busy || !user) return;
-    await runAssistant(pending.conversationId, pending.userMessageId);
+      setMessages((current) => [...current, savedUserMessage]);
+      const { error: timestampError } = await supabase
+        .from("talqerin_ai_conversations")
+        .update({ updated_at: savedUserMessage.created_at, last_message_at: savedUserMessage.created_at })
+        .eq("id", conversationId)
+        .eq("owner_id", user.id);
+      if (timestampError) console.warn("Conversation timestamp update failed:", timestampError);
+      await loadConversations(conversationId);
+      setSavedNotice("Xabaringiz shaxsiy chat tarixiga saqlandi. AI javob xizmati hozircha ulanmagan.");
+    } catch (saveError) {
+      console.error("TALQERIN private message could not be saved:", saveError);
+      setError(friendlyError(saveError) || "Xabarni saqlashda xatolik yuz berdi.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function startNewChat() {
     setCurrentId(null);
     setMessages([]);
     setDraft("");
-    setPending(null);
     setError("");
+    setSavedNotice("");
     setHistoryOpen(false);
     inputRef.current?.focus();
   }
@@ -363,6 +342,7 @@ export default function HomepageAssistant() {
     setCurrentId(conversationId);
     setHistoryOpen(false);
     setError("");
+    setSavedNotice("");
   }
 
   async function deleteConversation(event, conversationId) {
@@ -383,7 +363,6 @@ export default function HomepageAssistant() {
       setCurrentId(remaining[0]?.id || null);
       setMessages([]);
     }
-    setPending(null);
   }
 
   async function signOut() {
@@ -400,9 +379,9 @@ export default function HomepageAssistant() {
       <div className="home-ai-section-heading">
         <div>
           <span className="home-ai-overline"><i /> TALQERIN INTELLIGENCE / 01</span>
-          <h2 id="home-ai-title">Fikrni boshlang.<br /><em>Yechimni birga topamiz.</em></h2>
+          <h2 id="home-ai-title">Fikrlaringizni<br /><em>shaxsiy saqlang.</em></h2>
         </div>
-        <p>G‘oya, kod, reja yoki savol — kontekstni tushunadigan shaxsiy AI yordamchi. Har bir hisobning o‘z chat tarixi mavjud.</p>
+        <p>Har bir hisob uchun alohida yozishmalar tarixi. Xabarlar shaxsiy saqlanadi; AI provayder ulanishi mos foydalanish shartlari tasdiqlanmaguncha o‘chirilgan.</p>
       </div>
 
       <div className="home-ai-frame">
@@ -412,8 +391,8 @@ export default function HomepageAssistant() {
             <div><strong>TALQERIN AI</strong><small>PERSONAL INTELLIGENCE CONSOLE</small></div>
           </div>
           <div className="home-ai-topbar-meta">
-            <span className="home-ai-live"><i /> SYSTEM READY</span>
-            <span className="home-ai-model">GEMINI / FLASH LITE</span>
+            <span className="home-ai-live is-paused"><i /> INTEGRATION PAUSED</span>
+            <span className="home-ai-model">MODEL NOT CONNECTED</span>
           </div>
         </div>
 
@@ -470,6 +449,7 @@ export default function HomepageAssistant() {
               </div>
             </div>
 
+            <div className="home-ai-pause-banner" role="status"><strong>AI / PAUSED</strong><span>Yozishmalaringiz tarixga saqlanadi, ammo hozircha AI javobi yaratilmaydi. Provayder shartlari sayt auditoriyasiga mosligi tekshirilmoqda.</span></div>
             <div className="home-ai-transcript" ref={transcriptRef} role="log" aria-label="AI bilan yozishmalar" aria-live="polite" aria-relevant="additions text">
               {!authReady || messagesLoading ? (
                 <div className="home-ai-empty-state"><span className="home-ai-empty-symbol">✳</span><p>Shaxsiy ish maydoni tayyorlanmoqda…</p></div>
@@ -492,9 +472,9 @@ export default function HomepageAssistant() {
               ) : (
                 <div className="home-ai-empty-state">
                   <span className="home-ai-empty-symbol">✳</span>
-                  <span className="home-ai-overline">READY WHEN YOU ARE</span>
-                  <h3>Bugun nimani<br />aniqlashtiramiz?</h3>
-                  <p>Savolingizni yozing yoki quyidagi boshlang‘ich mavzulardan birini tanlang.</p>
+                  <span className="home-ai-overline">PRIVATE HISTORY / READY</span>
+                  <h3>Shaxsiy suhbat<br />tarixingiz tayyor.</h3>
+                  <p>Yangi xabaringiz hisobingizga saqlanadi. AI javobi esa mos provayder tanlanguncha berilmaydi.</p>
                   <div className="home-ai-starters">
                     {STARTERS.map((starter) => <button key={starter} type="button" onClick={() => { setDraft(starter); inputRef.current?.focus(); }}>{starter}<span>↗</span></button>)}
                   </div>
@@ -506,7 +486,6 @@ export default function HomepageAssistant() {
               {error && (
                 <div className="home-ai-error" role="alert">
                   <span>{error}</span>
-                  {pending && user && <button type="button" onClick={retryAnswer} disabled={busy}>QAYTA URINISH ↻</button>}
                 </div>
               )}
               <form className="home-ai-composer" onSubmit={sendMessage}>
@@ -518,7 +497,7 @@ export default function HomepageAssistant() {
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                     onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(event); } }}
-                    placeholder={user ? "Savolingizni shu yerga yozing…" : "Yozish uchun avval hisobga kiring…"}
+                    placeholder={user ? "Yozgan xabaringiz shaxsiy chat tarixiga saqlanadi…" : "Yozish uchun avval hisobga kiring…"}
                     maxLength={4000}
                     rows={2}
                     disabled={!user || busy || !authReady}
@@ -531,14 +510,14 @@ export default function HomepageAssistant() {
                 <div className="home-ai-composer-foot">
                   <span>SHIFT + ENTER — YANGI QATOR</span>
                   <span>{draft.length.toLocaleString("uz-UZ")} / 4 000</span>
-                  <span>AI JAVOBLARI TEKSHIRILISHI KERAK</span>
+                  <span>SHAXSIY TARIX / AI PROVIDER PAUSED</span>
                 </div>
               </form>
-              <div className="home-ai-security-note"><span>⌑</span> Suhbatlar shaxsiy hisobga bog‘langan. Boshqa foydalanuvchi sizning tarixingizni ko‘ra olmaydi.</div>
+              <div className="home-ai-security-note"><span>⌑</span> Xabarlar Supabase Auth va Row Level Security bilan hisobingizga bog‘langan. AI provayder hozircha chaqirilmaydi.</div>
             </div>
           </div>
         </div>
-        <div className="home-ai-bottomline"><span>DESIGNED FOR THINKING / BUILT IN UZBEKISTAN</span><span>SUPABASE AUTH + ROW LEVEL SECURITY <i>✳</i> GOOGLE GEMINI</span></div>
+        <div className="home-ai-bottomline"><span>DESIGNED FOR THINKING / BUILT IN UZBEKISTAN</span><span>SUPABASE AUTH + ROW LEVEL SECURITY <i>✳</i> PROVIDER REVIEW</span></div>
       </div>
 
       <AuthDialog
