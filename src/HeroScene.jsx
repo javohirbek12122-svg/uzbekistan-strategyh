@@ -3,6 +3,8 @@ import * as THREE from "three/webgpu";
 import { generateFibonacciShell } from "./engine/fibonacci";
 import { generateParticleField } from "./engine/particleField";
 import { equirectangularTextureOffsetForCenterLongitude } from "./lib/earthProjection";
+import { findCountryAtPoint, preloadCountryBoundaries } from "./lib/countryAtPoint.js";
+import { buildGoogleMapsDirectionsUrl } from "./lib/googleMaps.js";
 import { buildGibsNrtWmsUrl, getRecentGibsDates } from "./lib/nasaGibs.js";
 import {
   abs,
@@ -374,9 +376,10 @@ export default function HeroScene() {
     status: "historical", date: "2004-01", message: "NASA BLUE MARBLE / JAN 2004"
   });
   const [selectedPoint, setSelectedPoint] = useState({
-    lat: 41.31, lon: 69.28, source: "Toshkent"
+    lat: 41.31, lon: 69.28, source: "Toshkent", countryName: "O‘zbekiston", countryCode: "UZ"
   });
   const [focusedCity, setFocusedCity] = useState("Toshkent");
+  const countryLookupRef = useRef(0);
   const earthObjectsRef = useRef(null);
   const sceneActionsRef = useRef(null);
 
@@ -385,8 +388,23 @@ export default function HeroScene() {
     if (!host) return undefined;
     const onSatelliteStatus = (event) => setSatelliteMeta(event.detail);
     const onEarthCoordinate = (event) => {
-      setSelectedPoint({ ...event.detail, source: "XARITADAN TANLANDI" });
+      const coordinates = event.detail;
+      const lookupId = ++countryLookupRef.current;
+      setSelectedPoint({ ...coordinates, source: "GLOBUSDAN TANLANDI", countryName: "Davlat aniqlanmoqda…" });
       setFocusedCity("");
+      findCountryAtPoint(coordinates.lat, coordinates.lon, import.meta.env.BASE_URL)
+        .then((country) => {
+          if (lookupId !== countryLookupRef.current) return;
+          setSelectedPoint((current) => ({
+            ...current,
+            countryName: country ? country.name : "Davlat chegarasi aniqlanmadi",
+            countryCode: country?.iso2 || null
+          }));
+        })
+        .catch(() => {
+          if (lookupId !== countryLookupRef.current) return;
+          setSelectedPoint((current) => ({ ...current, countryName: "Davlat ma’lumoti yuklanmadi" }));
+        });
     };
     host.addEventListener("talqerin:earth-satellite-status", onSatelliteStatus);
     host.addEventListener("talqerin:earth-coordinate", onEarthCoordinate);
@@ -420,7 +438,8 @@ export default function HeroScene() {
   };
   const focusCity = (city) => {
     setFocusedCity(city.name);
-    setSelectedPoint({ lat: city.lat, lon: city.lon, source: city.name });
+    countryLookupRef.current += 1;
+    setSelectedPoint({ lat: city.lat, lon: city.lon, source: city.name, countryName: "O‘zbekiston", countryCode: "UZ" });
     autoRotateRef.current = false;
     setAutoRotate(false);
     sceneActionsRef.current?.focusCity?.(city);
@@ -535,6 +554,33 @@ export default function HeroScene() {
     core.add(wireSphere);
     const earthMarkers = createEarthMarkers();
     core.add(earthMarkers);
+
+    // A single lightweight selection marker highlights the chosen globe point.
+    const selectedMarker = new THREE.Group();
+    const selectedMarkerDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.027, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xe4f8ff, toneMapped: false })
+    );
+    const selectedMarkerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.057, 0.0045, 6, 22),
+      new THREE.MeshBasicMaterial({ color: 0x90ddff, transparent: true, opacity: 0.95, toneMapped: false })
+    );
+    selectedMarker.add(selectedMarkerDot, selectedMarkerRing);
+    selectedMarker.visible = false;
+    core.add(selectedMarker);
+
+    const setSelectionMarker = (latitude, longitude) => {
+      const lat = THREE.MathUtils.degToRad(latitude);
+      const lon = THREE.MathUtils.degToRad(longitude);
+      const direction = new THREE.Vector3(
+        -Math.sin(lon) * Math.cos(lat),
+        Math.sin(lat),
+        Math.cos(lon) * Math.cos(lat)
+      ).normalize();
+      selectedMarker.position.copy(direction.clone().multiplyScalar(1.142));
+      selectedMarker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction);
+      selectedMarker.visible = true;
+    };
 
     const raycaster = new THREE.Raycaster();
     const raycastPoint = new THREE.Vector2();
@@ -1056,6 +1102,7 @@ export default function HeroScene() {
         + smoothPointer.x * 0.13 + dragOffsetY;
       core.rotation.x = initialEarthLatitude + Math.sin(elapsed * 0.16) * 0.045 * autoMotion
         - smoothPointer.y * 0.08 + dragOffsetX;
+      if (selectedMarker.visible && !reducedMotion) selectedMarker.scale.setScalar(1 + Math.sin(elapsed * 3.1) * 0.1);
       cloudLayer.rotation.y = -elapsed * 0.018 * autoMotion;
       rings[0].rotation.z += 0.00045 * autoMotion;
       rings[1].rotation.y -= 0.00032 * autoMotion;
@@ -1090,6 +1137,7 @@ export default function HeroScene() {
     const focusCityInScene = (city) => {
       dragOffsetY = THREE.MathUtils.degToRad(city.lon - 69.28);
       dragOffsetX = THREE.MathUtils.degToRad(city.lat - 41.31);
+      setSelectionMarker(city.lat, city.lon);
       pointer.set(0, 0);
       renderOnce();
     };
@@ -1122,6 +1170,9 @@ export default function HeroScene() {
     const onPointerDown = (event) => {
       if (event.target.closest?.(".earth-observatory-panel")) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.target.closest?.(".hero-canvas")) {
+        void preloadCountryBoundaries(import.meta.env.BASE_URL).catch(() => undefined);
+      }
       const rect = host.getBoundingClientRect();
       dragStart = {
         pointerId: event.pointerId,
@@ -1169,9 +1220,14 @@ export default function HeroScene() {
           const local = sphere.worldToLocal(hit.point.clone());
           const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(local.y / 1.12, -1, 1)));
           const longitude = THREE.MathUtils.radToDeg(Math.atan2(-local.x, local.z));
+          const lat = Number(latitude.toFixed(4));
+          const lon = Number(longitude.toFixed(4));
+          setSelectionMarker(lat, lon);
           host.dispatchEvent(new CustomEvent("talqerin:earth-coordinate", {
-            detail: { lat: Number(latitude.toFixed(4)), lon: Number(longitude.toFixed(4)) }
+            detail: { lat, lon }
           }));
+          // The globe click itself opens directions; no adjacent map button is added.
+          window.open(buildGoogleMapsDirectionsUrl(lat, lon), "_blank", "noopener,noreferrer");
         }
       }
       dragStart = null;
@@ -1396,7 +1452,8 @@ export default function HeroScene() {
         <div className="earth-panel-coordinate">
           <span><i />{selectedPoint.source}</span>
           <strong>{selectedCoordinate}</strong>
-          <a className="earth-map-link" href={"https://www.google.com/maps?q=" + selectedPoint.lat + "," + selectedPoint.lon} target="_blank" rel="noopener noreferrer">OPEN IN MAPS ↗</a>
+          <small className="earth-panel-country">{selectedPoint.countryName || "Davlatni tanlash uchun globusni bosing"}</small>
+          <a className="earth-map-link" href={buildGoogleMapsDirectionsUrl(selectedPoint.lat, selectedPoint.lon)} target="_blank" rel="noopener noreferrer">ROUTE IN GOOGLE MAPS ↗</a>
         </div>
         <div className="earth-panel-attribution">
           <span>{satelliteMeta.status === "ready" ? "NASA GIBS / DAILY MODIS" : "NASA EARTH OBSERVATORY / BLUE MARBLE"}</span>
