@@ -127,3 +127,46 @@
   .living-tree-canvas{cursor:default}
   .living-atlas-card{transition:none!important}
 }
+
+
+/* Original generated artwork: four selectable panels, served as one small WebP. */
+.living-atlas-art-wrap { isolation: isolate; overflow: hidden; }
+.living-atlas-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+  background-color: #0a100a;
+  filter: saturate(.78) brightness(.69);
+  opacity: .84;
+  transform: scale(1.006);
+  transition: background-position .48s cubic-bezier(.2,.7,.2,1), filter .3s ease, opacity .3s ease;
+}
+.living-atlas-art-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5,10,6,.02) 8%, rgba(5,10,6,.08) 43%, rgba(5,10,6,.49) 100%),
+    linear-gradient(90deg, rgba(5,10,6,.12), transparent 42%, rgba(5,10,6,.04));
+}
+.living-atlas-art-wrap svg { position: relative; z-index: 1; filter: drop-shadow(0 3px 15px rgba(0,0,0,.7)); }
+.living-atlas-art-index {
+  z-index: 2;
+  padding: 5px 8px;
+  border: 1px solid rgba(202,229,184,.18);
+  border-radius: 3px;
+  background: rgba(4,9,5,.66);
+  backdrop-filter: blur(8px);
+}
+.living-atlas-card:focus-visible { outline: 2px solid #d4ff4d; outline-offset: 3px; }
+@media (max-width:700px) {
+  .living-atlas-image { filter: saturate(.7) brightness(.62); }
+  .living-atlas-art-wrap::after {
+    background: linear-gradient(180deg, rgba(5,10,6,.04), rgba(5,10,6,.22) 56%, rgba(5,10,6,.68));
+  }
+}
+@media (prefers-reduced-motion:reduce) { .living-atlas-image { transition: none !important; } }

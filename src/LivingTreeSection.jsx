@@ -387,10 +387,10 @@ export default function AlgorithmicTree() {
 }
 
 const STORIES = [
-  { id:"signal", number:"01", category:"DISCOVERY / SIGNAL", title:"Avval signalni topamiz.", short:"Haqiqiy muammo bilan shunchaki taxminni ajratamiz.", detail:"Ish boshlanishidan avval foydalanuvchi kimligini, nimaga qiynalayotganini va mavjud yechimlar qayerda yetishmayotganini aniqlaymiz. Intervyu, kuzatuv va ochiq ma’lumotlar bir-birini to‘ldiradi.", output:"MUAMMO XARITASI", diagram:"signal" },
-  { id:"roots", number:"02", category:"SYSTEM / ROOTS", title:"Ildizlarni bog‘laymiz.", short:"Ma’lumot, odamlar va jarayonlar bitta tizimga ulanadi.", detail:"Yechim bitta ekran bilan tugamaydi. Ma’lumotlar oqimi, rol va ruxsatlar, tashqi xizmatlar hamda foydalanuvchi yo‘li o‘zaro ishlashi kerak. Arxitektura shu bog‘lanishlarni oldindan ko‘rsatadi.", output:"TIZIM ARXITEKTURASI", diagram:"roots" },
-  { id:"prototype", number:"03", category:"ENGINEERING / FORM", title:"G‘oyaga shakl beramiz.", short:"Prototip orqali taxminni amalda sinaymiz.", detail:"Avval kichik, tekshiriladigan versiya quriladi. Interfeys, texnik imkoniyat, foydalanish qulayligi va asosiy ssenariylar real sinovdan o‘tkazilib, keyingi rivojlantirish qarori dalil bilan qabul qilinadi.", output:"ISHLAYDIGAN PROTOTIP", diagram:"prototype" },
-  { id:"impact", number:"04", category:"EVIDENCE / IMPACT", title:"Natijani o‘lchaymiz.", short:"Mahsulotning foydasi raqam va kuzatuv bilan tekshiriladi.", detail:"Ishga tushirish — yakun emas. Foydalanish, bajarilgan vazifa, xatolar va foydalanuvchi fikri kuzatiladi. Natijasi tasdiqlangan funksiyalar rivojlantiriladi, samara bermaganlari qayta ko‘rib chiqiladi.", output:"O‘LCHANADIGAN TA’SIR", diagram:"impact" }
+  { id:"signal", number:"01", category:"DISCOVERY / SIGNAL", title:"Avval signalni topamiz.", short:"Haqiqiy muammo bilan shunchaki taxminni ajratamiz.", detail:"Ish boshlanishidan avval foydalanuvchi kimligini, nimaga qiynalayotganini va mavjud yechimlar qayerda yetishmayotganini aniqlaymiz. Intervyu, kuzatuv va ochiq ma’lumotlar bir-birini to‘ldiradi.", output:"MUAMMO XARITASI", diagram:"signal", imagePosition:"0% 0%", imageAlt:"TALQERIN tadqiqot signallari: raqamli manzara, tahlil chiziqlari va yoritilgan ma’lumot nuqtalari" },
+  { id:"roots", number:"02", category:"SYSTEM / ROOTS", title:"Ildizlarni bog‘laymiz.", short:"Ma’lumot, odamlar va jarayonlar bitta tizimga ulanadi.", detail:"Yechim bitta ekran bilan tugamaydi. Ma’lumotlar oqimi, rol va ruxsatlar, tashqi xizmatlar hamda foydalanuvchi yo‘li o‘zaro ishlashi kerak. Arxitektura shu bog‘lanishlarni oldindan ko‘rsatadi.", output:"TIZIM ARXITEKTURASI", diagram:"roots", imagePosition:"100% 0%", imageAlt:"TALQERIN ildiz tarmog‘i: shoxlar va ildizlarga ulangan odamlar, ma’lumotlar va tizim tugunlari" },
+  { id:"prototype", number:"03", category:"ENGINEERING / FORM", title:"G‘oyaga shakl beramiz.", short:"Prototip orqali taxminni amalda sinaymiz.", detail:"Avval kichik, tekshiriladigan versiya quriladi. Interfeys, texnik imkoniyat, foydalanish qulayligi va asosiy ssenariylar real sinovdan o‘tkazilib, keyingi rivojlantirish qarori dalil bilan qabul qilinadi.", output:"ISHLAYDIGAN PROTOTIP", diagram:"prototype", imagePosition:"0% 100%", imageAlt:"TALQERIN prototipi: shaffof texnologik maket, interaktiv panellar va yashil yoritilgan platforma" },
+  { id:"impact", number:"04", category:"EVIDENCE / IMPACT", title:"Natijani o‘lchaymiz.", short:"Mahsulotning foydasi raqam va kuzatuv bilan tekshiriladi.", detail:"Ishga tushirish — yakun emas. Foydalanish, bajarilgan vazifa, xatolar va foydalanuvchi fikri kuzatiladi. Natijasi tasdiqlangan funksiyalar rivojlantiriladi, samara bermaganlari qayta ko‘rib chiqiladi.", output:"O‘LCHANADIGAN TA’SIR", diagram:"impact", imagePosition:"100% 100%", imageAlt:"TALQERIN natijasi: tog‘ yo‘li bo‘ylab bosqichma-bosqich ko‘tarilayotgan samaradorlik chizig‘i" }
 ];
 
 function StoryArtwork({ type }) {
@@ -458,6 +458,15 @@ export function LivingAtlas() {
         </div>
         <div className="living-atlas-detail" id="living-atlas-detail" role="tabpanel" aria-live="polite">
           <div className="living-atlas-art-wrap">
+            <div
+              className="living-atlas-image"
+              role="img"
+              aria-label={active.imageAlt}
+              style={{
+                backgroundImage: `url("${import.meta.env.BASE_URL}talqerin-visual-atlas.webp")`,
+                backgroundPosition: active.imagePosition
+              }}
+            />
             <StoryArtwork type={active.diagram}/>
             <span className="living-atlas-art-index">FIG. {active.number} / {active.output}</span>
           </div>

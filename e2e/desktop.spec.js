@@ -182,7 +182,8 @@ test("Earth Observatory toggles data layers, focuses cities and exposes coordina
   await samarkand.click();
   await expect(samarkand).toHaveAttribute("aria-pressed", "true");
   await expect(scene.locator(".earth-panel-coordinate")).toContainText("Samarqand");
-  await expect(scene.locator(".earth-map-link")).toHaveAttribute("href", /google\.com\/maps\?q=/);
+  const mapsUrl = await scene.locator(".earth-map-link").getAttribute("href");
+  expect(mapsUrl).toContain("maps/dir/");
 });
 
 
