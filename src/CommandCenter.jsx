@@ -2,30 +2,38 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "./command-center.css";
 
 const STORAGE_KEY = "talqerin-command-center-tasks-v1";
+const ROOM_IMAGE = "https://images.unsplash.com/photo-1782795799329-9afa0b801c5c?auto=format&fit=crop&fm=jpg&q=72&w=1800";
 
 const LEFT_MODULES = [
-  { symbol: "⌂", name: "Bosh sahifa", note: "OVERVIEW", href: "#top" },
-  { symbol: "◇", name: "Studio", note: "PORTFOLIO", href: "#work" },
-  { symbol: "▦", name: "50 loyiha", note: "LAB / BUILD", href: "#projects" }
+  { number: "01", symbol: "⌂", name: "Bosh sahifa", note: "OVERVIEW", href: "#top" },
+  { number: "02", symbol: "◇", name: "Studio", note: "PORTFOLIO", href: "#work" },
+  { number: "03", symbol: "▦", name: "50 loyiha", note: "LAB / BUILD", href: "#projects" },
+  { number: "04", symbol: "◉", name: "ProofLab", note: "RESEARCH", href: "#prooflab" },
+  { number: "05", symbol: "▤", name: "Media", note: "CONTENT", href: "#media" }
 ];
 
 const RIGHT_MODULES = [
-  { symbol: "◉", name: "ProofLab", note: "RESEARCH", href: "#prooflab" },
-  { symbol: "↗", name: "Pilot", note: "OPERATIONS", href: "#pilot-workspace" },
-  { symbol: "⌕", name: "Kutubxona", note: "KNOWLEDGE", href: "#library" }
+  { number: "06", symbol: "↗", name: "Pilot", note: "OPERATIONS", href: "#pilot-workspace" },
+  { number: "07", symbol: "⌘", name: "Xizmatlar", note: "DELIVERY", href: "#services" },
+  { number: "08", symbol: "⌕", name: "Kutubxona", note: "KNOWLEDGE", href: "#library" },
+  { number: "09", symbol: "▧", name: "Maqolalar", note: "INSIGHTS", href: "#articles" },
+  { number: "10", symbol: "＋", name: "Yangi brief", note: "START PROJECT", href: "#brief" }
 ];
 
+const ALL_MODULES = [...LEFT_MODULES, ...RIGHT_MODULES];
+
 const COMMAND_ROUTES = [
+  { pattern: /brief|taklif|loyiha boshlash|yangi loyiha/, href: "#brief", label: "Loyiha briefi" },
   { pattern: /prooflab|tajriba|statistika|dalil|isbot/, href: "#prooflab", label: "ProofLab" },
   { pattern: /pilot|sinov/, href: "#pilot-workspace", label: "Pilot ish maydoni" },
-  { pattern: /50\s*loyiha|loyiha|talqerin\s*lab|\blab\b/, href: "#projects", label: "50 loyiha katalogi" },
-  { pattern: /portfolio|ishlar|case\s*study/, href: "#work", label: "Portfolio" },
-  { pattern: /kutubxona|resurs|kitob/, href: "#library", label: "Kutubxona" },
-  { pattern: /maqola|article/, href: "#articles", label: "Maqolalar" },
-  { pattern: /media|video|podkast|audio/, href: "#media", label: "Media" },
+  { pattern: /50\s*loyiha|talqerin\s*lab|^\s*lab\b/, href: "#projects", label: "50 loyiha katalogi" },
+  { pattern: /studio|portfolio|ishlar|case\s*study/, href: "#work", label: "Studio / Portfolio" },
+  { pattern: /media|video|podkast|audio|kontent/, href: "#media", label: "Media" },
+  { pattern: /kutub|resurs|kitob|knowledge/, href: "#library", label: "Kutubxona" },
+  { pattern: /maqola|article|yangilik/, href: "#articles", label: "Maqolalar" },
   { pattern: /xizmat|service/, href: "#services", label: "Xizmatlar" },
-  { pattern: /model|strategiya|strategy/, href: "#strategy", label: "TALQERIN modeli" },
-  { pattern: /brief|taklif|loyiha\s*boshlash/, href: "#brief", label: "Loyiha briefi" },
+  { pattern: /bosh sahifa|overview|home|asosiy/, href: "#top", label: "Bosh sahifa" },
+  { pattern: /vazifa|task|navbat/, href: "#cc-task-queue", label: "Vazifalar navbati" },
   { pattern: /aloqa|kontakt|bog.?lan|contact/, href: "#contact", label: "Bog‘lanish" }
 ];
 
@@ -44,17 +52,46 @@ function readTasks() {
 function formatTaskDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Sana ko‘rsatilmagan";
-  return new Intl.DateTimeFormat("uz-UZ", { day: "2-digit", month: "short" }).format(date);
+  return new Intl.DateTimeFormat("uz-UZ", {
+    day: "2-digit",
+    month: "short",
+    timeZone: "Asia/Tashkent"
+  }).format(date);
 }
 
-function ModuleLink({ item, side }) {
+function getTashkentTime(date) {
+  return new Intl.DateTimeFormat("uz-UZ", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Tashkent"
+  }).format(date);
+}
+
+function getTashkentDate(date) {
+  return new Intl.DateTimeFormat("uz-UZ", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Tashkent"
+  }).format(date);
+}
+
+function ModuleLink({ item }) {
   return (
-    <a className={"cc-module-link cc-module-" + side} href={item.href}>
+    <a
+      className="cc-module-link"
+      href={item.href}
+      aria-label={item.name + " bo‘limini ochish"}
+      data-module-number={item.number}
+    >
       <span className="cc-module-icon" aria-hidden="true">{item.symbol}</span>
       <span className="cc-module-copy">
         <strong>{item.name}</strong>
         <small>{item.note}</small>
       </span>
+      <span className="cc-module-number">{item.number}</span>
       <span className="cc-module-arrow" aria-hidden="true">↗</span>
     </a>
   );
@@ -63,9 +100,10 @@ function ModuleLink({ item, side }) {
 export default function CommandCenterPage() {
   const [tasks, setTasks] = useState(readTasks);
   const [command, setCommand] = useState("");
-  const [notice, setNotice] = useState("Buyruq kiriting yoki tayyor modulni tanlang.");
+  const [notice, setNotice] = useState("Buyruq kiriting yoki 10 ta moduldan birini tanlang.");
   const [listening, setListening] = useState(false);
   const [voiceAvailable, setVoiceAvailable] = useState(false);
+  const [now, setNow] = useState(() => new Date());
   const inputRef = useRef(null);
   const recognitionRef = useRef(null);
 
@@ -73,7 +111,10 @@ export default function CommandCenterPage() {
     document.getElementById("main-content")?.focus({ preventScroll: true });
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     setVoiceAvailable(typeof SpeechRecognition === "function");
+
+    const clockId = window.setInterval(() => setNow(new Date()), 30_000);
     return () => {
+      window.clearInterval(clockId);
       try { recognitionRef.current?.stop?.(); } catch { /* recognition already stopped */ }
     };
   }, []);
@@ -88,12 +129,29 @@ export default function CommandCenterPage() {
 
   const openTasks = useMemo(() => tasks.filter((task) => !task.done).length, [tasks]);
   const doneTasks = tasks.length - openTasks;
-  const dateLabel = new Intl.DateTimeFormat("uz-UZ", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  }).format(new Date());
+  const dateLabel = getTashkentDate(now);
+  const timeLabel = getTashkentTime(now);
+
+  function routeCommand(value) {
+    const normalized = value.trim().toLocaleLowerCase("uz-UZ");
+    const destination = COMMAND_ROUTES.find((entry) => entry.pattern.test(normalized));
+    if (!destination) return false;
+    setNotice(destination.label + " bo‘limi ochilmoqda.");
+    window.location.hash = destination.href;
+    return true;
+  }
+
+  function addTask(value) {
+    const task = {
+      id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
+      text: value,
+      done: false,
+      createdAt: new Date().toISOString()
+    };
+    setTasks((current) => [task, ...current].slice(0, 20));
+    setCommand("");
+    setNotice("Vazifa ushbu qurilmada saqlandi. U bulutga yuborilmadi.");
+  }
 
   function submitCommand(event) {
     event.preventDefault();
@@ -103,24 +161,15 @@ export default function CommandCenterPage() {
       inputRef.current?.focus();
       return;
     }
+    if (!routeCommand(value)) addTask(value);
+  }
 
-    const normalized = value.toLocaleLowerCase("uz-UZ");
-    const destination = COMMAND_ROUTES.find((entry) => entry.pattern.test(normalized));
-    if (destination) {
-      setNotice(destination.label + " bo‘limi ochilmoqda.");
-      window.location.hash = destination.href;
-      return;
+  function launchQuickCommand(value) {
+    setCommand(value);
+    if (!routeCommand(value)) {
+      inputRef.current?.focus();
+      setNotice("Buyruq maydoniga matn joylandi.");
     }
-
-    const task = {
-      id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
-      text: value,
-      done: false,
-      createdAt: new Date().toISOString()
-    };
-    setTasks((current) => [task, ...current].slice(0, 20));
-    setCommand("");
-    setNotice("Vazifa ushbu brauzerda saqlandi. U bulutga yuborilmadi.");
   }
 
   function toggleTask(id) {
@@ -179,11 +228,6 @@ export default function CommandCenterPage() {
     }
   }
 
-  function fillCommand(value) {
-    setCommand(value);
-    inputRef.current?.focus();
-  }
-
   return (
     <main id="main-content" className="editorial-route-main command-route-main" tabIndex="-1">
       <section className="command-center-page section-wrap" aria-labelledby="command-center-title">
@@ -191,43 +235,49 @@ export default function CommandCenterPage() {
           <div>
             <span className="cc-eyebrow">TALQERIN / OPERATIONS LAYER</span>
             <h1 id="command-center-title">Command Center<span>.</span></h1>
-            <p>Studio, Lab va Products ishlarini bitta markazdan boshlash, kuzatish va tartibga solish uchun boshqaruv muhiti.</p>
+            <p>Studio, Lab va Products ishlarini bitta markazdan boshlash, kuzatish va tartibga solish uchun yagona boshqaruv muhiti.</p>
           </div>
           <div className="cc-page-meta">
             <span className="cc-live-dot" />
-            <span>LOCAL CONTROL / ACTIVE</span>
+            <span>10 MODULES / LOCAL SESSION</span>
           </div>
         </div>
 
         <section
           className="cc-stage"
           aria-label="TALQERIN interaktiv boshqaruv markazi"
-          style={{ "--cc-scene": "url('" + import.meta.env.BASE_URL + "command-center-room.svg')" }}
+          style={{ "--cc-scene": "url('" + ROOM_IMAGE + "')" }}
         >
           <div className="cc-stage-topbar">
             <div className="cc-stage-brand">
-              <span className="cc-stage-overline">COMMAND CENTER</span>
+              <span className="cc-stage-overline">COMMAND CENTER / 001</span>
               <strong>OPERATIONAL OVERVIEW</strong>
             </div>
             <div className="cc-stage-core-label">
               <span className="cc-stage-diamond">✦</span>
-              <span>TALQERIN OPERATOR</span>
+              <span>TALQERIN COMMAND CORE</span>
               <span className="cc-stage-local">LOCAL</span>
             </div>
             <div className="cc-stage-date">
-              <strong>STUDIO / LAB / PRODUCTS</strong>
+              <strong>{timeLabel} / TASHKENT</strong>
               <span>{dateLabel}</span>
             </div>
           </div>
 
+          <div className="cc-stage-statusline" aria-label="Tizim holati">
+            <span><i className="cc-status-indicator" /> 10 MODUL FAOL</span>
+            <span>STUDIO × LAB × PRODUCTS</span>
+            <span>LOCAL ROUTER / V1</span>
+          </div>
+
           <div className="cc-rails">
-            <nav className="cc-rail cc-left-rail" aria-label="Asosiy boshqaruv modullari">
-              <span className="cc-rail-label">WORKSPACE</span>
-              {LEFT_MODULES.map((item) => <ModuleLink key={item.name} item={item} side="left" />)}
+            <nav className="cc-rail cc-left-rail" aria-label="Workspace modullari">
+              <span className="cc-rail-label">01–05 / WORKSPACE</span>
+              {LEFT_MODULES.map((item) => <ModuleLink key={item.number} item={item} />)}
             </nav>
-            <nav className="cc-rail cc-right-rail" aria-label="Tadqiqot va resurs modullari">
-              <span className="cc-rail-label">OPERATIONS</span>
-              {RIGHT_MODULES.map((item) => <ModuleLink key={item.name} item={item} side="right" />)}
+            <nav className="cc-rail cc-right-rail" aria-label="Operations modullari">
+              <span className="cc-rail-label">06–10 / OPERATIONS</span>
+              {RIGHT_MODULES.map((item) => <ModuleLink key={item.number} item={item} />)}
             </nav>
           </div>
 
@@ -252,7 +302,7 @@ export default function CommandCenterPage() {
             <div className="cc-welcome">
               <span className="cc-welcome-kicker">ASSALOMU ALAYKUM / OPERATOR</span>
               <h2>Bugun nimani<br /><em>qurib chiqamiz?</em></h2>
-              <p>Bo‘lim nomini yozing — kerakli ish maydonini ochaman. Boshqa matnni vazifa sifatida navbatga saqlayman.</p>
+              <p>Bo‘lim nomini yozing — tegishli ish maydoni ochiladi. Yangi vazifani esa navbatga saqlash mumkin.</p>
             </div>
 
             <form className="cc-command-form" onSubmit={submitCommand}>
@@ -265,7 +315,7 @@ export default function CommandCenterPage() {
                 value={command}
                 onChange={(event) => setCommand(event.target.value)}
                 maxLength={180}
-                placeholder="Buyruq yoki vazifani yozing..."
+                placeholder="Masalan: ProofLabni och yoki yangi vazifa yoz..."
                 autoComplete="off"
               />
               <button
@@ -282,12 +332,12 @@ export default function CommandCenterPage() {
               <button className="cc-submit-button" type="submit" aria-label="Buyruqni bajarish">↗</button>
             </form>
 
-            <div className="cc-command-examples" aria-label="Buyruq namunalari">
-              <span>TRY</span>
-              <button type="button" onClick={() => fillCommand("50 loyihani och")}>50 loyiha</button>
-              <button type="button" onClick={() => fillCommand("ProofLabni och")}>ProofLab</button>
-              <button type="button" onClick={() => fillCommand("Pilot ish maydonini och")}>Pilot</button>
-              <button type="button" onClick={() => fillCommand("Kutubxonani och")}>Kutubxona</button>
+            <div className="cc-command-examples" aria-label="Tezkor ishga tushirish">
+              <span>QUICK LAUNCH</span>
+              <button type="button" onClick={() => launchQuickCommand("50 loyihani och")}>50 LOYIHA</button>
+              <button type="button" onClick={() => launchQuickCommand("ProofLabni och")}>PROOFLAB</button>
+              <button type="button" onClick={() => launchQuickCommand("Pilot ish maydonini och")}>PILOT</button>
+              <button type="button" onClick={() => launchQuickCommand("Vazifalar navbatini och")}>VAZIFALAR</button>
             </div>
 
             <p className="cc-command-notice" role="status" aria-live="polite">{notice}</p>
@@ -295,7 +345,7 @@ export default function CommandCenterPage() {
 
           <div className="cc-stage-footer">
             <span>LOCAL TASKS / {String(tasks.length).padStart(2, "0")}</span>
-            <span>3 ENGINES / STUDIO × LAB × PRODUCTS</span>
+            <a href="https://unsplash.com/photos/modern-living-room-with-mountain-views-and-a-dining-area-hCu5ygWMvyI" target="_blank" rel="noopener noreferrer">PHOTO: LACHLAN WANG / UNSPLASH</a>
             <span>NO AUDIO STORED</span>
           </div>
         </section>
@@ -332,7 +382,7 @@ export default function CommandCenterPage() {
               <div className="cc-empty-queue">
                 <span aria-hidden="true">＋</span>
                 <strong>Navbat hozircha bo‘sh.</strong>
-                <p>Yuqoridagi buyruq maydoniga vazifani yozing. U shu qurilmada saqlanadi.</p>
+                <p>Buyruq maydonida vazifani yozing. U shu qurilmada saqlanadi.</p>
               </div>
             )}
             <p className="cc-storage-note">LOCAL STORAGE / Faqat shu brauzer. Bulutli sinxronlash yoqilmagan.</p>
@@ -347,17 +397,17 @@ export default function CommandCenterPage() {
               <span className="cc-status-mark">● LOCAL</span>
             </div>
             <div className="cc-metric-grid">
-              <div><strong>{String(LEFT_MODULES.length + RIGHT_MODULES.length).padStart(2, "0")}</strong><span>ULANGAN MODUL</span></div>
+              <div><strong>{String(ALL_MODULES.length).padStart(2, "0")}</strong><span>ULANGAN MODUL</span></div>
               <div><strong>{String(openTasks).padStart(2, "0")}</strong><span>OCHIQ VAZIFA</span></div>
               <div><strong>{String(doneTasks).padStart(2, "0")}</strong><span>BAJARILGAN</span></div>
             </div>
             <div className="cc-status-rule">
               <span className="cc-status-led" />
-              <div><strong>LOCAL COMMAND ROUTER</strong><small>Bo‘limlarga yo‘naltirish va vazifa saqlash faol.</small></div>
+              <div><strong>LOCAL COMMAND ROUTER</strong><small>10 ta modulga yo‘naltirish va vazifa saqlash faol.</small></div>
             </div>
             <div className="cc-status-rule cc-status-limited">
               <span className="cc-status-led is-muted" />
-              <div><strong>GENERAL AI AGENT</strong><small>Ulanmagan. Ushbu markaz hozircha generativ AI javoblarini bermaydi.</small></div>
+              <div><strong>GENERAL AI AGENT</strong><small>Hozircha ulanmagan. Markaz buyruqlarni lokal yo‘naltiradi, generativ javob bermaydi.</small></div>
             </div>
             <a className="cc-brief-link" href="#brief">Yangi loyiha briefi yaratish <span>↗</span></a>
           </aside>
@@ -365,7 +415,7 @@ export default function CommandCenterPage() {
 
         <div className="cc-disclaimer">
           <span>CONTROL BOUNDARY</span>
-          <p>Buyruqlar brauzer ichidagi lokal yo‘naltirgich orqali bajariladi. Ovoz faqat tugma bosilganda taniladi; audio saqlanmaydi. Yozilgan vazifalar faqat ushbu qurilmada qoladi.</p>
+          <p>Buyruqlar lokal yo‘naltirgich orqali bajariladi. Ovoz faqat foydalanuvchi tugmani bosganda taniladi; audio saqlanmaydi. Vazifalar faqat shu brauzerda qoladi.</p>
         </div>
       </section>
     </main>

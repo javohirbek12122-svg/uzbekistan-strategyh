@@ -177,7 +177,7 @@ test("winter control system covers specialist workspaces and catalogue routes", 
   assert.match(winter, /prefers-reduced-motion: reduce/);
 
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(worker, /talqerin-static-v18/);
+  assert.match(worker, /talqerin-static-v19/);
 });
 
 
@@ -209,4 +209,21 @@ test("TALQERIN Command Center route, local task console and room asset are inclu
   await access(new URL("command-center-room.svg", distUrl));
   assert.match(worker, /talqerin-static-v18/);
   assert.ok(worker.includes("command-center-room.svg"));
+});
+
+
+test("Command Center has ten working module destinations and a photographic room source", async () => {
+  const component = await readFile(new URL("../src/CommandCenter.jsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/command-center.css", import.meta.url), "utf8");
+  const winter = await readFile(new URL("../src/winter.css", import.meta.url), "utf8");
+  assert.match(component, /const LEFT_MODULES = \\[/);
+  assert.match(component, /const RIGHT_MODULES = \\[/);
+  assert.match(component, /10 MODUL FAOL/);
+  assert.match(component, /photo-1782795799329-9afa0b801c5c/);
+  assert.match(component, /PHOTO: LACHLAN WANG/);
+  assert.match(styles, /\\.cc-module-link/);
+  assert.match(styles, /@media \\(max-width: 700px\\)/);
+  assert.match(winter, /TALQERIN Winter 2026 — one action language for the full site/);
+  assert.match(winter, /\\.brief-choice/);
+  assert.match(winter, /\\.filter-button/);
 });
