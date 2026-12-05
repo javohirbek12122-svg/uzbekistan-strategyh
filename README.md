@@ -22,7 +22,7 @@ Full positioning, audience, operating model and a 90-day execution roadmap are d
 ## Product experience
 
 - **Clear studio positioning** — a single mission supported by Studio, Lab and Products pillars, plus a transparent pilot-led collaboration model.
-- **Generative hero** — Three.js WebGPURenderer + TSL material, WebGL fallback, adaptive detail and CSS recovery.
+- **Generative hero** — Three.js WebGPURenderer + TSL material, WebGL fallback, adaptive detail and CSS recovery, with a floating TALQERIN Studio / Lab / Products identity card.
 - **Interactive portfolio** — category filters and accessible case-study dialogs. Entries are clearly presented as TALQERIN Lab concept studies, not client claims; future client work requires permission and evidence.
 - **Pilot Operations Workspace** — a browser-only pilot charter builder with a 7-point readiness gate, neutral interview questions, decision rules and Markdown export; it sends no entered content to the server.
 - **TALQERIN Lab** — a 50-item practical/startup exercise catalogue based on the Yoshlar-Ishi source. External websites are learning references only and do not imply a formal partnership or endorsement.

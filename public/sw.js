@@ -1,11 +1,11 @@
-const CACHE_NAME = "talqerin-static-v16";
+const CACHE_NAME = "talqerin-static-v17";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,
   new URL("manifest.webmanifest", SCOPE_URL).href,
   new URL("icon.svg", SCOPE_URL).href,
   new URL("talqerin_core.wasm", SCOPE_URL).href,
-  new URL("talqerin-launch-poster.webp", SCOPE_URL).href
+  new URL("talqerin-studio-card.svg", SCOPE_URL).href
 ];
 
 self.addEventListener("install", (event) => {
@@ -76,7 +76,7 @@ self.addEventListener("fetch", (event) => {
       requestUrl.pathname.endsWith("/manifest.webmanifest") ||
       requestUrl.pathname.endsWith("/icon.svg") ||
       requestUrl.pathname.endsWith("/talqerin_core.wasm") ||
-      requestUrl.pathname.endsWith("/talqerin-launch-poster.webp")) {
+      requestUrl.pathname.endsWith("/talqerin-studio-card.svg")) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;

@@ -81,7 +81,23 @@ html[data-season="winter"] .skip-link {
 }
 
 html[data-season="winter"] .site-header {
-  border-bottom-color: rgba(182, 223, 247, .2);
+  border-bottom-color: rgba(182, 223, 247, .24);
+  background: linear-gradient(180deg, rgba(11, 34, 52, .8), rgba(7, 21, 34, .52));
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+}
+
+html[data-season="winter"] .main-nav {
+  gap: clamp(16px, 1.5vw, 25px);
+}
+
+html[data-season="winter"] .main-nav a {
+  font-size: 11px;
+  letter-spacing: .055em;
+}
+
+html[data-season="winter"] .main-nav sup {
+  font-size: 7px;
 }
 
 html[data-season="winter"] .wordmark {
@@ -1422,4 +1438,12 @@ html[data-season="winter"] .project-page a:focus-visible {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
+}
+
+
+/* TALQERIN Winter Brand Identity / 3D Studio Card */
+html[data-season="winter"] .hero-poster-fallback {
+  border-color: rgba(191, 235, 255, .82);
+  background: #081b2b;
+  box-shadow: 0 20px 50px rgba(0, 8, 18, .62), 0 0 30px rgba(112, 205, 246, .22);
 }

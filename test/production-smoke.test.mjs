@@ -33,7 +33,7 @@ test("PWA manifest and icon are emitted", async () => {
   assert.equal(manifest.display, "standalone");
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
   await access(new URL("icon.svg", distUrl));
-  await access(new URL("talqerin-launch-poster.webp", distUrl));
+  await access(new URL("talqerin-studio-card.svg", distUrl));
   await access(new URL("sw.js", distUrl));
 });
 
@@ -107,7 +107,7 @@ test("offline worker ignores non-GET and cross-origin requests", async () => {
   assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
   assert.match(worker, /talqerin-static-v[0-9]+/);
   assert.ok(worker.includes("talqerin_core.wasm"));
-  assert.ok(worker.includes("talqerin-launch-poster.webp"));
+  assert.ok(worker.includes("talqerin-studio-card.svg"));
 });
 
 
@@ -178,4 +178,18 @@ test("winter control system covers specialist workspaces and catalogue routes", 
 
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   assert.match(worker, /talqerin-static-v16/);
+});
+
+
+test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA poster", async () => {
+  const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
+  const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  const card = await readFile(new URL("../public/talqerin-studio-card.svg", import.meta.url), "utf8");
+  assert.match(hero, /talqerin-studio-card\\.svg/);
+  assert.doesNotMatch(hero, /talqerin-launch-poster\\.webp/);
+  assert.match(card, /TALQERIN/);
+  assert.match(card, /STUDIO/);
+  assert.match(card, /PRODUCTS/);
+  assert.match(worker, /talqerin-studio-card\\.svg/);
+  assert.match(worker, /talqerin-static-v17/);
 });

@@ -838,8 +838,8 @@ export default function HeroScene() {
     ));
     equationLines.renderOrder = 0;
 
-    // The uploaded launch artwork is displayed as a small, floating 3D object.
-    // The image is a texture on a beveled physical card, not a flat DOM overlay.
+    // TALQERIN's own Studio / Lab / Products identity is displayed as a floating 3D card.
+    // The original vector artwork is a texture on a beveled physical card, not a flat DOM overlay.
     const posterGroup = new THREE.Group();
     // Keep the card inside the viewport on narrow and wide hero canvases.
     const posterBaseX = isMobile ? 0.70 : 0.80;
@@ -851,7 +851,7 @@ export default function HeroScene() {
     const posterFrame = new THREE.Mesh(
       new THREE.BoxGeometry(0.67, 0.84, 0.042),
       new THREE.MeshPhysicalMaterial({
-        color: 0x172012,
+        color: 0x102b43,
         metalness: 0.76,
         roughness: 0.24,
         clearcoat: 0.72,
@@ -884,7 +884,7 @@ export default function HeroScene() {
     let posterTexture = null;
     const posterTextureLoader = new THREE.TextureLoader();
     posterTextureLoader.load(
-      `${import.meta.env.BASE_URL}talqerin-launch-poster.webp`,
+      `${import.meta.env.BASE_URL}talqerin-studio-card.svg`,
       (texture) => {
         if (disposed) {
           texture.dispose();
@@ -901,7 +901,7 @@ export default function HeroScene() {
       (error) => {
         host.dataset.posterStatus = "css-fallback";
         host.classList.add("poster-texture-fallback");
-        console.warn("The 3D poster texture could not be loaded; using its image fallback.", error);
+        console.warn("The TALQERIN studio card texture could not be loaded; using its image fallback.", error);
       }
     );
 
@@ -1405,7 +1405,7 @@ export default function HeroScene() {
       </div>
       <span className="hero-poster-fallback" aria-hidden="true">
         <img
-          src={`${import.meta.env.BASE_URL}talqerin-launch-poster.webp`}
+          src={`${import.meta.env.BASE_URL}talqerin-studio-card.svg`}
           alt=""
           loading="lazy"
           decoding="async"
