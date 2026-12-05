@@ -120,7 +120,7 @@ function createTreeEngine(canvas, seed, onBranchSelect) {
   world.add(branchMesh);
 
   const leafGeometry = new THREE.IcosahedronGeometry(.085, 0);
-  const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x91bd69, roughness: .8, metalness: 0, vertexColors: true });
+  const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x91bd69, roughness: .8, metalness: 0 });
   const leafMesh = new THREE.InstancedMesh(leafGeometry, leafMaterial, leaves.length);
   leafMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const leafBase = [];
