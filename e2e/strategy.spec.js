@@ -51,7 +51,8 @@ test("portfolio projects show verified source status and the public evidence fra
   const evidence = page.locator("#evidence");
   await expect(evidence).toBeVisible();
   await expect(evidence.locator(".evidence-card")).toHaveCount(4);
-  await expect(evidence).toContainText("Tasdiqlangan hamkorlik piloti bo‘yicha case study hozircha e’lon qilinmagan.");
+  await expect(evidence).toContainText("2 own projects + 2 global references");
+  await expect(evidence).toContainText("Konsept, prototip, pilot va production bir xil narsa emas");
 });
 
 test("discovery and pilot sprint generates a problem-validation brief", async ({ page }) => {
