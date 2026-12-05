@@ -660,3 +660,47 @@ body {
   .home-ai-account button,
   .home-ai-sidebar-heading button { transition: none !important; }
 }
+
+
+/* Honest status treatment while the model provider is intentionally paused. */
+.home-ai-live.is-paused i {
+  background: #c5a06c;
+  box-shadow: 0 0 12px rgba(197,160,108,.25);
+}
+.home-ai-pause-banner {
+  min-height: 46px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid rgba(197,160,108,.16);
+  background: linear-gradient(90deg, rgba(122,86,44,.11), rgba(122,86,44,.025));
+}
+.home-ai-pause-banner strong {
+  flex: 0 0 auto;
+  color: #d6b37f;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .12em;
+}
+.home-ai-pause-banner span {
+  color: #92917a;
+  font: 10px/1.55 "Space Grotesk", sans-serif;
+}
+.home-ai-saved-notice {
+  max-width: 790px;
+  margin: 0 auto 9px;
+  padding: 10px 12px;
+  border: 1px solid rgba(157,206,116,.23);
+  border-radius: 7px;
+  color: #b8d39b;
+  background: rgba(78,115,47,.1);
+  font: 10px/1.55 "Space Grotesk", sans-serif;
+}
+.home-ai-composer textarea:disabled {
+  opacity: .5;
+}
+
+@media (max-width: 740px) {
+  .home-ai-pause-banner { align-items: flex-start; flex-direction: column; gap: 5px; padding: 11px 14px; }
+  .home-ai-pause-banner span { font-size: 9px; }
+}

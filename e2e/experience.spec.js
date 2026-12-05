@@ -73,7 +73,7 @@ test("homepage private workspace exposes account access and pauses model replies
   await page.goto("/");
   const workspace = page.locator("#ai-assistant");
   await expect(workspace).toBeVisible();
-  await expect(workspace).toContainText("PERSONAL INTELLIGENCE CONSOLE");
+  await expect(workspace).toContainText("PRIVATE CONVERSATION CONSOLE");
   await expect(workspace).toContainText("INTEGRATION PAUSED");
   await expect(workspace).toContainText("Yozishmalar tarixga saqlanadi");
   await expect(workspace.getByRole("button", { name: /HISOB YARATISH/ }).first()).toBeVisible();

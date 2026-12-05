@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import "./home-ai.css";
 
-const AI_AVAILABLE = false;
-
 const STARTERS = [
   "TALQERIN saytining kuchli va zaif tomonlarini tahlil qilib ber.",
   "Yangi raqamli mahsulot g‘oyamni MVP rejasiga aylantir.",
@@ -378,7 +376,7 @@ export default function HomepageAssistant() {
     <section className="home-ai-section section-wrap" id="ai-assistant" data-enter="fade-focus" aria-labelledby="home-ai-title">
       <div className="home-ai-section-heading">
         <div>
-          <span className="home-ai-overline"><i /> TALQERIN INTELLIGENCE / 01</span>
+          <span className="home-ai-overline"><i /> TALQERIN PERSONAL WORKSPACE / 01</span>
           <h2 id="home-ai-title">Fikrlaringizni<br /><em>shaxsiy saqlang.</em></h2>
         </div>
         <p>Har bir hisob uchun alohida yozishmalar tarixi. Xabarlar shaxsiy saqlanadi; AI provayder ulanishi mos foydalanish shartlari tasdiqlanmaguncha o‘chirilgan.</p>
@@ -388,7 +386,7 @@ export default function HomepageAssistant() {
         <div className="home-ai-topbar">
           <div className="home-ai-topbar-brand">
             <span className="home-ai-symbol">T<span>✳</span></span>
-            <div><strong>TALQERIN AI</strong><small>PERSONAL INTELLIGENCE CONSOLE</small></div>
+            <div><strong>TALQERIN AI</strong><small>PRIVATE CONVERSATION CONSOLE</small></div>
           </div>
           <div className="home-ai-topbar-meta">
             <span className="home-ai-live is-paused"><i /> INTEGRATION PAUSED</span>
@@ -467,7 +465,7 @@ export default function HomepageAssistant() {
               ) : messages.length ? (
                 <div className="home-ai-message-stack">
                   {messages.map((message, index) => <MessageBubble key={message.id} message={message} isLast={index === messages.length - 1} />)}
-                  {busy && <div className="home-ai-typing" role="status"><span /><span /><span /> TALQERIN AI javob tayyorlamoqda…</div>}
+                  {busy && <div className="home-ai-typing" role="status"><span /><span /><span /> Xabar saqlanmoqda…</div>}
                 </div>
               ) : (
                 <div className="home-ai-empty-state">
@@ -483,6 +481,7 @@ export default function HomepageAssistant() {
             </div>
 
             <div className="home-ai-compose-area">
+              {savedNotice && <div className="home-ai-saved-notice" role="status">{savedNotice}</div>}
               {error && (
                 <div className="home-ai-error" role="alert">
                   <span>{error}</span>
