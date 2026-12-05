@@ -582,7 +582,7 @@ function DeferredSection({ component: Section, anchorId, label, minHeight }) {
   }, [anchorId, ready]);
 
   return (
-    <div id={anchorId} ref={hostRef} className="deferred-section" style={!ready ? { minHeight } : undefined}>
+    <div id={anchorId} ref={hostRef} className="deferred-section" data-enter={anchorId === "projects" ? "flip-up" : "rise-wide"} style={!ready ? { minHeight } : undefined}>
       {ready ? (
         <Suspense fallback={<div className="deferred-section-loading" role="status">{label} yuklanmoqda…</div>}>
           <Section />

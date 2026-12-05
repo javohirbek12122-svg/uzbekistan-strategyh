@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
+import { findCountryAtCoordinate } from "../src/lib/countryAtPoint.js";
 
 const distUrl = new URL("../dist/", import.meta.url);
 
@@ -234,6 +235,7 @@ test("world-country boundaries are emitted for lazy globe country selection", as
   assert.ok(Array.isArray(geo.features));
   assert.ok(geo.features.length >= 150);
   assert.ok(geo.features.some((feature) => feature.properties?.iso2 === "UZ"));
+  assert.deepEqual(findCountryAtCoordinate(geo, 41.31, 69.28), { name: "Uzbekistan", iso2: "UZ" });
   const worker = await readDist("sw.js");
   assert.ok(worker.includes("world-countries-110m.json"));
 });
@@ -265,4 +267,22 @@ test("globe routes clicks to Google Maps and resolves country names", async () =
   assert.ok(hero.includes('window.open(buildGoogleMapsDirectionsUrl(lat, lon), "_blank"'));
   assert.ok(countryModule.includes("world-countries-110m.json"));
   assert.ok(mapsModule.includes("/maps/dir/"));
+});
+
+
+test("the main studio and deferred sections use distinct one-shot entrances", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
+  for (const marker of [
+    'data-enter="hero"',
+    'data-enter="soft-rise"',
+    'data-enter="flip-up"',
+    'data-enter="slide-left"',
+    'data-enter="rise-wide"',
+    'data-enter={anchorId === "projects" ? "flip-up" : "rise-wide"}'
+  ]) assert.ok(app.includes(marker), "Missing section entrance: " + marker);
+  assert.ok(styles.includes("@keyframes talqerin-enter-rise"));
+  assert.ok(styles.includes("@keyframes talqerin-enter-mask"));
+  assert.ok(styles.includes("@keyframes talqerin-enter-flip"));
+  assert.ok(styles.includes("@media (prefers-reduced-motion: reduce)"));
 });
