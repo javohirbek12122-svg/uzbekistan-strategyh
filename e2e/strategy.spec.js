@@ -36,13 +36,16 @@ test("the hybrid strategy section stacks cleanly on mobile", async ({ page }) =>
 });
 
 
-test("portfolio projects show their concept status and the public evidence framework", async ({ page }) => {
+test("portfolio projects show verified source status and the public evidence framework", async ({ page }) => {
   await page.goto("/#work");
-  await expect(page.locator("#work [data-testid='project-stage']")).toHaveCount(4);
-  await page.getByRole("button", { name: "Orbit loyihasi tafsilotlari" }).click();
+  const work = page.locator("#work");
+  await expect(work.locator("[data-testid='project-stage']")).toHaveCount(4);
+  await work.locator('[data-project-id="yoshlar-ishi"] .project-open').click();
   const dialog = page.locator(".project-dialog");
-  await expect(dialog).toContainText("MATURITY STATUS");
-  await expect(dialog).toContainText("CONCEPT STUDY");
+  await expect(dialog.getByRole("heading", { name: "Yoshlar-Ishi" })).toBeVisible();
+  await expect(dialog).toContainText("PROJECT STATUS");
+  await expect(dialog).toContainText("SOURCE REPOSITORY / DEVELOPMENT");
+  await expect(dialog).toContainText("Platforma davlat organi emas");
   await page.keyboard.press("Escape");
 
   const evidence = page.locator("#evidence");
