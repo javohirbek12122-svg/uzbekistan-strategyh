@@ -160,6 +160,7 @@ function createTreeEngine(canvas, seed, onBranchSelect) {
   let frame = 0;
   let raf = 0;
   let lastLeafUpdate = 0;
+  let lastRenderTime = 0;
   let pointerDown = null;
   let targetTilt = 0;
   let targetRotation = 0;
@@ -178,9 +179,11 @@ function createTreeEngine(canvas, seed, onBranchSelect) {
   function drawOnce() {
     if (!disposed) renderer.render(scene, camera);
   }
-  function animate() {
+  function animate(timestamp = 0) {
     if (disposed || !visible || document.visibilityState === "hidden") { raf = 0; return; }
     raf = window.requestAnimationFrame(animate);
+    if (timestamp - lastRenderTime < 1000 / 30) return;
+    lastRenderTime = timestamp;
     const time = clock.getElapsedTime();
     frame += 1;
     world.rotation.y += (targetRotation - world.rotation.y) * .035;
