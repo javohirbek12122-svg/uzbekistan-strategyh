@@ -10,6 +10,8 @@ const LibraryPage = lazy(() => import("./IndependentSpaces.jsx").then((module) =
 const ProofLabPage = lazy(() => import("./ProofLabPage.jsx"));
 const CommandCenterPage = lazy(() => import("./CommandCenter.jsx"));
 const HomepageAssistant = lazy(() => import("./HomepageAssistant.jsx"));
+const AlgorithmicTree = lazy(() => import("./LivingTreeSection.jsx"));
+const LivingAtlas = lazy(() => import("./LivingTreeSection.jsx").then((module) => ({ default: module.LivingAtlas })));
 
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
 
@@ -905,12 +907,14 @@ export default function App() {
         <DeferredSection component={PilotWorkspace} anchorId="pilot-workspace" label="Pilot ish maydoni" minHeight={880} />
         <DeferredSection component={ProjectLibrary} anchorId="projects" label="50 loyiha katalogi" minHeight={1080} />
         <Process />
+        <Suspense fallback={<section className="living-tree-section section-wrap" aria-label="Algoritmik daraxt"><span className="living-tree-overline">TALQERIN / GENERATIVE SYSTEM LOADING…</span></section>}><AlgorithmicTree /></Suspense>
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
         <section className="manifesto section-wrap" data-enter="fade-focus"><div className="manifesto-top reveal"><span className="eyebrow">11 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
 
         <Faq />
+        <Suspense fallback={<section className="living-atlas-section section-wrap" aria-label="Vizual atlas"><span className="living-tree-overline">VISUAL ATLAS / LOADING…</span></section>}><LivingAtlas /></Suspense>
 
         <section className="contact section-wrap" id="contact" data-enter="rise-wide">
           <SectionHeading index="13" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
