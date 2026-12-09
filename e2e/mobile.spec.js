@@ -2,7 +2,13 @@ import { test, expect } from "@playwright/test";
 
 async function activateHero3DIfDeferred(page) {
   const activate = page.getByRole("button", { name: /3D globusni yuklash/ });
+  const panel = page.locator(".earth-observatory-panel");
+  await expect.poll(async () => (
+    await activate.isVisible().catch(() => false)
+    || await panel.isVisible().catch(() => false)
+  ), { timeout: 10_000 }).toBe(true);
   if (await activate.isVisible().catch(() => false)) await activate.click();
+  await expect(panel).toBeVisible({ timeout: 20_000 });
 }
 
 test("mobile menu opens, navigates and closes", async ({ page }) => {
