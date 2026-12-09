@@ -2914,3 +2914,16 @@ section[id], main[id], footer[id] { scroll-margin-top: 104px; }
   section[id], main[id], footer[id] { scroll-margin-top: 74px; }
   .site-header { min-height: 68px; }
 }
+
+
+/* Final responsive header heights — keep sticky bar and its absolute menu in sync. */
+@media (max-width: 800px) {
+  .site-header { height: 74px; min-height: 74px; }
+  .site-header .main-nav { top: 74px; }
+  .nav-scrim { top: 74px; }
+}
+@media (max-width: 560px) {
+  .site-header { height: 68px; min-height: 68px; }
+  .site-header .main-nav { top: 68px; }
+  .nav-scrim { top: 68px; }
+}
