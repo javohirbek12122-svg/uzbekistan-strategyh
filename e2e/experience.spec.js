@@ -119,6 +119,15 @@ test("AI, Chip Lab and the algorithmic tree open as separate independent pages",
 
   const nav = page.getByRole("navigation", { name: "Asosiy navigatsiya" });
   await expect(nav.locator(".nav-dropdown")).toHaveCount(5);
+  const header = page.locator(".site-header");
+  await expect(header).toHaveCSS("position", "sticky");
+  await nav.locator(".nav-dropdown").nth(0).locator("summary").click();
+  await expect(nav.locator("details[open]")).toHaveCount(1);
+  await nav.locator(".nav-dropdown").nth(3).locator("summary").click();
+  await expect(nav.locator("details[open]")).toHaveCount(1);
+  await expect(nav.locator(".nav-dropdown").nth(3)).toHaveAttribute("open", "");
+  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
+  await expect(nav.locator("details[open]")).toHaveCount(1);
 
   await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
   await nav.getByRole("link", { name: /Chip Lab/ }).click();
