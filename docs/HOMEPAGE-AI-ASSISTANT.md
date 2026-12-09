@@ -25,6 +25,9 @@ The Gemini key used during initial setup was removed from Supabase Vault. The ho
 - Save message: the user's message is stored in their own conversation; the UI clearly says no AI response is generated while the provider is paused.
 - Reopen: select a prior conversation to load its message history.
 - Export: the currently open conversation can be downloaded as a local Markdown file; export happens in the browser and does not create a new server record.
+- History window: the chat UI loads the latest 120 messages for responsiveness; opening a conversation does not silently stop at the oldest 120.
+- Complete export: the Markdown export fetches the selected conversation in 500-message pages, ordered by timestamp and ID. It exports up to 10,000 messages and explicitly refuses to create a partial file above that limit.
+- Every history query also filters by the signed-in owner and conversation ID; Supabase RLS remains the authoritative access boundary.
 - Delete: deleting a conversation cascades to its messages.
 
 ## Security notes
