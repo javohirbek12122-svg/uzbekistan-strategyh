@@ -165,7 +165,7 @@ function ProfileDialog({ open, user, onClose, onSaved }) {
 
   useEffect(() => {
     if (!open) return;
-    setDisplayName(user?.user_metadata?.display_name || "");
+    setDisplayName(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "");
     setStatus({ type: "", text: "" });
   }, [open, user?.id]);
 
