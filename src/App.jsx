@@ -162,7 +162,7 @@ function DeferredHeroScene() {
     );
   }
 
-  if (!ready) return <div className="hero-scene scene-loading scene-deferred" aria-hidden="true" />;
+  if (!ready) return <div className="hero-scene scene-loading scene-deferred" aria-hidden="true"><span className="earth-css-fallback" /></div>;
   return <Suspense fallback={<div className="hero-scene scene-loading" aria-hidden="true" />}><HeroScene /></Suspense>;
 }
 
