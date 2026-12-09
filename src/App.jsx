@@ -125,7 +125,9 @@ function DeferredHeroScene() {
       || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)
       || (deviceMemory > 0 && deviceMemory <= 4)
       || (coreCount > 0 && coreCount <= 4)
-      || window.matchMedia("(max-width: 700px)").matches;
+      || window.matchMedia("(max-width: 700px)").matches
+      || window.matchMedia("(pointer: coarse)").matches
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (constrained) {
       setManualStart(true);
