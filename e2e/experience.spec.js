@@ -70,7 +70,7 @@ test("reduced-motion preference disables entrance animations without hiding sect
 
 
 test("homepage private workspace exposes account access and pauses model replies", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#ai-assistant");
   const workspace = page.locator("#ai-assistant");
   await expect(workspace).toBeVisible();
   await expect(workspace).toContainText("PRIVATE CONVERSATION CONSOLE");
@@ -108,4 +108,32 @@ test("procedural tree and visual atlas respond to user interaction", async ({ pa
   await atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ }).click();
   await expect(atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ })).toHaveAttribute("aria-selected", "true");
   await expect(atlas.locator("#living-atlas-detail")).toContainText("TIZIM ARXITEKTURASI");
+});
+
+
+test("AI, Chip Lab and the algorithmic tree open as separate independent pages", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#ai-assistant")).toHaveCount(0);
+  await expect(page.locator("#algorithmic-tree")).toHaveCount(0);
+  await expect(page.getByTestId("chip-observatory")).toHaveCount(0);
+
+  const nav = page.getByRole("navigation", { name: "Asosiy navigatsiya" });
+  await expect(nav.locator(".nav-dropdown")).toHaveCount(5);
+
+  await nav.getByText("LAB", { exact: true }).click();
+  await nav.getByRole("link", { name: /Chip Lab/ }).click();
+  await expect(page).toHaveURL(/#technology-observatory$/);
+  await expect(page.getByTestId("chip-observatory")).toBeVisible();
+
+  await nav.getByText("LAB", { exact: true }).click();
+  await nav.getByRole("link", { name: /Algoritmik daraxt/ }).click();
+  await expect(page).toHaveURL(/#algorithmic-tree$/);
+  await expect(page.locator("#algorithmic-tree")).toBeVisible();
+  await expect(page.locator("#living-atlas")).toBeVisible();
+
+  await nav.getByText("LAB", { exact: true }).click();
+  await nav.getByRole("link", { name: /AI yordamchi/ }).click();
+  await expect(page).toHaveURL(/#ai-assistant$/);
+  await expect(page.locator("#ai-assistant")).toBeVisible();
+  await expect(page.locator("#ai-assistant")).toContainText("INTEGRATION PAUSED");
 });
