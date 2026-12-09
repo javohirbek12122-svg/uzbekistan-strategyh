@@ -151,8 +151,9 @@ test("homepage lab portal cards open independent modules without embedding them 
     ["Chip Lab", "#technology-observatory"],
     ["Algoritmik daraxt", "#algorithmic-tree"]
   ];
-  for (const [label, href] of expected) {
-    const card = directory.locator(".lab-portal-card").filter({ has: page.getByRole("heading", { name: label }) });
+  const cards = directory.locator(".lab-portal-card");
+  for (const [index, [label, href]] of expected.entries()) {
+    const card = cards.nth(index);
     await expect(card).toHaveAttribute("href", href);
     await expect(card.getByRole("heading", { name: label })).toBeVisible();
   }
