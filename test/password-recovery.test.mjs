@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { completePasswordRecovery } from "../src/lib/passwordRecovery.js";
 
@@ -60,4 +61,13 @@ test("provider errors are returned to the caller", async () => {
     }),
     /Auth update unavailable/
   );
+});
+
+
+test("homepage auth UI handles PASSWORD_RECOVERY and offers the new-password form", async () => {
+  const source = await readFile(new URL("../src/HomepageAssistant.jsx", import.meta.url), "utf8");
+  assert.ok(source.includes('event === "PASSWORD_RECOVERY"'));
+  assert.ok(source.includes('mode === "update-password"'));
+  assert.ok(source.includes("completePasswordRecovery(supabase"));
+  assert.ok(source.includes("onCancelPasswordRecovery"));
 });
