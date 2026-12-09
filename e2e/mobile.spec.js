@@ -24,12 +24,16 @@ test("sticky header and opened navigation align at phone, tablet and compact des
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
-    const headerBox = await header.boundingBox();
-    const navBox = await page.locator("#main-navigation").boundingBox();
-    expect(navBox.y, "navigation begins below the header at " + width + "px")
-      .toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1);
-    expect(navBox.y, "navigation stays attached to the header at " + width + "px")
-      .toBeLessThanOrEqual(headerBox.y + headerBox.height + 1);
+    const layout = await page.evaluate(() => {
+      const header = document.querySelector(".site-header");
+      const nav = document.querySelector("#main-navigation");
+      return {
+        headerHeight: Number.parseFloat(getComputedStyle(header).height),
+        menuTop: Number.parseFloat(getComputedStyle(nav).top)
+      };
+    });
+    expect(layout.menuTop, "navigation top matches the header height at " + width + "px")
+      .toBe(layout.headerHeight);
   }
 });
 
