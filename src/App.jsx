@@ -199,7 +199,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
     <>
       <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
       <header className="site-header">
-        <a className="wordmark" href={standalonePage ? homeBase : "#top"} aria-label="TALQERIN bosh sahifa">TALQERIN</a>
+        <a className="wordmark" href={standalonePage ? homeBase : "#top"} aria-label="TALQERIN bosh sahifa"><b>TALQERIN</b><sup>®</sup><small>INDEPENDENT DIGITAL STUDIO</small></a>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
           <a className="nav-home" href={standalonePage ? homeBase : "#top"} onClick={() => setMenuOpen(false)}>BOSH SAHIFA</a>
           {groups.map((group) => (
@@ -624,6 +624,74 @@ function IndependentPageIntro({ number, eyebrow, title, description }) {
   );
 }
 
+function IndependentLabDirectory() {
+  const modules = [
+    {
+      number: "01",
+      title: "AI yordamchi",
+      category: "TALQERIN INTELLIGENCE",
+      description: "Shaxsiy suhbatlar, g‘oyalar va saqlangan ish tarixini boshqaring.",
+      href: "#ai-assistant",
+      symbol: "✳",
+      tone: "assistant"
+    },
+    {
+      number: "02",
+      title: "Chip Lab",
+      category: "TECHNOLOGY OBSERVATORY",
+      description: "Mikrochip qanday tuzilishi va ishlab chiqarilishini bosqichma-bosqich o‘rganing.",
+      href: "#technology-observatory",
+      symbol: "⌘",
+      tone: "chip"
+    },
+    {
+      number: "03",
+      title: "Algoritmik daraxt",
+      category: "GENERATIVE SYSTEMS",
+      description: "Jonli 3D generativ daraxt va vizual jarayonlar atlasini kuzating.",
+      href: "#algorithmic-tree",
+      symbol: "⌘",
+      tone: "tree"
+    }
+  ];
+
+  return (
+    <section className="lab-directory section-wrap" aria-labelledby="lab-directory-title">
+      <div className="lab-directory-topline">
+        <span>04 / INTERACTIVE SPACES</span>
+        <span>THREE INDEPENDENT EXPERIENCES</span>
+      </div>
+      <div className="lab-directory-heading">
+        <div>
+          <span className="eyebrow">TALQERIN / LAB PORTALS</span>
+          <h2 id="lab-directory-title">Murakkab tajribalar.<br /><em>O‘z sahifasida.</em></h2>
+        </div>
+        <p>Har bir laboratoriya alohida ish maydonida ochiladi. Bosh sahifa esa studiya, yondashuv va loyihalar haqida aniq tasavvur beradi.</p>
+      </div>
+      <div className="lab-directory-grid">
+        {modules.map((item) => (
+          <a className={"lab-portal-card lab-portal-" + item.tone} href={item.href} key={item.number}>
+            <div className="lab-portal-top">
+              <span>{item.number} / MODULE</span>
+              <span className="lab-portal-arrow" aria-hidden="true">↗</span>
+            </div>
+            <span className="lab-portal-symbol" aria-hidden="true">{item.symbol}</span>
+            <div className="lab-portal-copy">
+              <span>{item.category}</span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+            <div className="lab-portal-bottom">
+              <span>ALOHIIDA SAHIFANI OCHISH</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function LabModuleLoading({ label }) {
   return (
     <div className="route-loading section-wrap" role="status">
@@ -992,9 +1060,9 @@ export default function App() {
             <i className="network-formula formula-09">lim n→∞</i>
           </div>
           <div className="hero-copy">
-            <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI / TOSHKENT</div>
+            <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI <i>/</i> TOSHKENT, O‘ZBEKISTON</div>
             <h1 className="hero-title"><span className="hero-title-line">MUAMMODAN</span><span className="hero-title-line title-second">YECHIMGACHA<span className="title-period">.</span></span></h1>
-            <p className="hero-description">TALQERIN — real muammolarni o‘rganib, ularni foydali raqamli yechimlarga aylantiradigan mustaqil studiya. Ta’lim va yoshlar ekotizimi, biznes hamda tashkilotlar uchun web-platformalar, prototiplar va raqamli vositalar yaratamiz.</p>
+            <p className="hero-description">Real muammolarni tadqiqot va prototip orqali tekshiramiz. Ta’lim, biznes va tashkilotlar uchun ishlaydigan raqamli platformalar hamda foydali texnologiyalar yaratamiz.</p>
             <div className="hero-audience-block" aria-label="TALQERIN ustuvor yo‘nalishlari">
               <span className="hero-audience-label">KIMLAR UCHUN</span>
               <div className="hero-audience">
@@ -1010,6 +1078,8 @@ export default function App() {
         </section>
 
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
+
+        <IndependentLabDirectory />
 
 
 
