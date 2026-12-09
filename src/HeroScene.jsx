@@ -97,8 +97,8 @@ function createCloudTexture(size = 512) {
 
 function createFallbackEarthTexture() {
   const canvas = document.createElement("canvas");
-  canvas.width = 2048;
-  canvas.height = 1024;
+  canvas.width = 1024;
+  canvas.height = 512;
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) throw new Error("Earth texture canvas is unavailable.");
 
@@ -139,7 +139,7 @@ function createFallbackEarthTexture() {
       else context.lineTo(x, y);
     });
     context.closePath();
-    const landGradient = context.createLinearGradient(0, 120, 0, 900);
+    const landGradient = context.createLinearGradient(0, 60, 0, height - 62);
     landGradient.addColorStop(0, "#a7bd83");
     landGradient.addColorStop(0.45, land.color);
     landGradient.addColorStop(1, "#536f58");
@@ -189,7 +189,7 @@ function createFallbackEarthTexture() {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.offset.x = EARTH_TEXTURE_OFFSET_X;
-  texture.anisotropy = 8;
+  texture.anisotropy = 2;
   texture.needsUpdate = true;
   return texture;
 }
@@ -458,8 +458,6 @@ export default function HeroScene() {
     let disposed = false;
     let inView = true;
     let highResolutionTextureLoading = false;
-    let highResolutionTextureTimer = 0;
-    let highResolutionTextureIdle = 0;
     let particleUpgradeTimer = 0;
     let particleUpgradeIdle = 0;
     let pageVisible = !document.hidden;
@@ -472,7 +470,7 @@ export default function HeroScene() {
     const coreCount = Number(navigator.hardwareConcurrency || 0);
     const lowPower = reducedMotion ||
       connection?.saveData === true ||
-      connection?.effectiveType === "2g" ||
+      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType) ||
       (deviceMemory > 0 && deviceMemory <= 4) ||
       (coreCount > 0 && coreCount <= 4);
 
@@ -624,6 +622,9 @@ export default function HeroScene() {
           date: null,
           message: "PROCEDURAL EARTH / FAST MODE"
         });
+        // The historical high-resolution texture is fetched only after the user
+        // switches back from live imagery, never during the initial page load.
+        loadHistoricalEarthTexture();
       }
     };
     const loadGibsDate = (dates, dateIndex, requestId) => {
@@ -1308,7 +1309,7 @@ export default function HeroScene() {
       try {
         renderer = new THREE.WebGPURenderer({
           alpha: true,
-          antialias: !isMobile,
+          antialias: false,
           powerPreference: "high-performance",
           stencil: false,
           depth: true
@@ -1330,7 +1331,7 @@ export default function HeroScene() {
           legacyThree = await import("three");
           renderer = new legacyThree.WebGLRenderer({
             alpha: true,
-            antialias: !isMobile,
+            antialias: false,
             powerPreference: "high-performance",
             stencil: false
           });
@@ -1383,17 +1384,6 @@ export default function HeroScene() {
       renderOnce();
       if (!reducedMotion) startLoop();
 
-      // The large NASA texture is optional enhancement: never compete with startup
-      // or download it on data-saving, slow-network, or low-power devices.
-      if (!lowPower && (!connection?.effectiveType || connection.effectiveType === "4g")) {
-        highResolutionTextureTimer = window.setTimeout(() => {
-          if ("requestIdleCallback" in window) {
-            highResolutionTextureIdle = window.requestIdleCallback(loadHistoricalEarthTexture, { timeout: 5200 });
-          } else {
-            loadHistoricalEarthTexture();
-          }
-        }, 3600);
-      }
     };
 
     // Keep worker/WASM initialization out of the first interactive window.
@@ -1421,9 +1411,7 @@ export default function HeroScene() {
 
     return () => {
       disposed = true;
-      window.clearTimeout(highResolutionTextureTimer);
       window.clearTimeout(particleUpgradeTimer);
-      if (highResolutionTextureIdle) window.cancelIdleCallback?.(highResolutionTextureIdle);
       if (particleUpgradeIdle) window.cancelIdleCallback?.(particleUpgradeIdle);
       stopLoop();
       resizeObserver?.disconnect();
