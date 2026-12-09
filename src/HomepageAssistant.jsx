@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
+import { buildConversationFilename, buildConversationMarkdown } from "./lib/conversationExport.js";
 import "./home-ai.css";
 
 const STARTERS = [
@@ -370,6 +371,24 @@ export default function HomepageAssistant() {
     else startNewChat();
   }
 
+  function exportCurrentConversation() {
+    if (!user || !messages.length || busy || messagesLoading) return;
+    const title = currentConversation?.title || "Yangi suhbat";
+    const markdown = buildConversationMarkdown({ title, messages });
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = buildConversationFilename(title);
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    setError("");
+    setSavedNotice("Joriy suhbat Markdown fayli sifatida yuklab olindi.");
+  }
+
   const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Foydalanuvchi";
 
   return (
@@ -436,6 +455,14 @@ export default function HomepageAssistant() {
                 {user ? (
                   <>
                     <span title={user.email}>{displayName}</span>
+                    <button
+                      className="home-ai-export"
+                      type="button"
+                      onClick={exportCurrentConversation}
+                      disabled={!messages.length || busy || messagesLoading}
+                      aria-label="Joriy suhbatni Markdown fayli sifatida yuklab olish"
+                      title="Suhbatni Markdown formatida eksport qilish"
+                    >EKSPORT</button>
                     <button type="button" onClick={signOut}>CHIQISH</button>
                   </>
                 ) : (
