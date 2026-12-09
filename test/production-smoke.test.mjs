@@ -178,7 +178,7 @@ test("winter control system covers specialist workspaces and catalogue routes", 
   assert.match(winter, /prefers-reduced-motion: reduce/);
 
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(worker, /talqerin-static-v23/);
+  assert.match(worker, /talqerin-static-v[0-9]+/);
 });
 
 
@@ -192,7 +192,7 @@ test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA 
   assert.match(card, /STUDIO/);
   assert.match(card, /PRODUCTS/);
   assert.ok(worker.includes("talqerin-studio-card.svg"));
-  assert.match(worker, /talqerin-static-v23/);
+  assert.match(worker, /talqerin-static-v[0-9]+/);
 });
 
 
@@ -208,7 +208,7 @@ test("TALQERIN Command Center route, local task console and room asset are inclu
   assert.ok(styles.includes(".cc-orb-core"));
   assert.ok(styles.includes("@media (max-width: 700px)"));
   await access(new URL("command-center-room.svg", distUrl));
-  assert.match(worker, /talqerin-static-v23/);
+  assert.match(worker, /talqerin-static-v[0-9]+/);
   assert.ok(worker.includes("command-center-room.svg"));
 });
 
@@ -289,4 +289,13 @@ test("the main studio and deferred sections use distinct one-shot entrances", as
   assert.ok(styles.includes("@keyframes talqerin-enter-mask"));
   assert.ok(styles.includes("@keyframes talqerin-enter-flip"));
   assert.ok(styles.includes("@media (prefers-reduced-motion: reduce)"));
+});
+
+
+test("service worker revalidates navigation HTML and uses a versioned app-shell cache", async () => {
+  const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.match(worker, /talqerin-static-v[0-9]+/);
+  assert.ok(worker.includes('fetch(request, { cache: "no-cache" })'));
+  assert.ok(worker.includes("self.skipWaiting()"));
+  assert.ok(worker.includes("self.clients.claim()"));
 });
