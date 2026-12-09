@@ -148,7 +148,7 @@ function AuthDialog({ open, mode, setMode, onClose, onAuthenticated, onPasswordU
         )}
         {locked && (
           <div className="home-ai-auth-switch">
-            <button type="button" onClick={onCancelPasswordRecovery}>Bekor qilish va hisobdan chiqish</button>
+            <button type="button" onClick={onCancelPasswordRecovery} disabled={busy}>Bekor qilish va hisobdan chiqish</button>
           </div>
         )}
         <p className="home-ai-auth-privacy">Parolingiz ochiq sahifaga chiqarilmaydi. Himoya Supabase Auth orqali boshqariladi.</p>
