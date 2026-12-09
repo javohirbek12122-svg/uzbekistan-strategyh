@@ -167,7 +167,7 @@ function ProfileDialog({ open, user, onClose, onSaved }) {
     if (!open) return;
     setDisplayName(user?.user_metadata?.display_name || "");
     setStatus({ type: "", text: "" });
-  }, [open, user?.id, user?.user_metadata?.display_name]);
+  }, [open, user?.id]);
 
   if (!open || !user) return null;
 
