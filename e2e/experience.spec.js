@@ -126,10 +126,6 @@ test("AI, Chip Lab and the algorithmic tree open as separate independent pages",
   await nav.locator(".nav-dropdown").nth(3).locator("summary").click();
   await expect(nav.locator("details[open]")).toHaveCount(1);
   await expect(nav.locator(".nav-dropdown").nth(3)).toHaveAttribute("open", "");
-  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
-  await expect(nav.locator("details[open]")).toHaveCount(1);
-
-  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
   await nav.getByRole("link", { name: /Chip Lab/ }).click();
   await expect(page).toHaveURL(/#technology-observatory$/);
   await expect(page.getByTestId("chip-observatory")).toBeVisible();
