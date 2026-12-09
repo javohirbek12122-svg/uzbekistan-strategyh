@@ -12,7 +12,9 @@ async function expectNoOverflow(page, label) {
 
 test("Technology Observatory exposes three chip views and the full 12-stage learning walkthrough", async ({ page }) => {
   await page.goto("/#technology-observatory");
-  await expect(page.getByRole("link", { name: /Chip Lab/ })).toHaveAttribute("href", "#technology-observatory");
+  const nav = page.getByRole("navigation", { name: "Asosiy navigatsiya" });
+  await nav.getByText("LAB", { exact: true }).click();
+  await expect(nav.getByRole("link", { name: /Chip Lab/ })).toHaveAttribute("href", "#technology-observatory");
   const section = page.getByTestId("chip-observatory");
   await expect(section).toBeVisible();
   await expect(page.locator("#chip-observatory-title")).toContainText("Mikrochip");
