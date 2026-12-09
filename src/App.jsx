@@ -135,20 +135,30 @@ function DeferredHeroScene() {
     }
 
     let idleId = 0;
-    let timeoutId = 0;
+    let idleFallbackId = 0;
+    let startTimerId = 0;
+    let cancelled = false;
     const activate = () => {
-      window.clearTimeout(timeoutId);
+      if (cancelled) return;
+      window.clearTimeout(idleFallbackId);
       setReady(true);
     };
 
-    if ("requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(activate, { timeout: 2800 });
-    }
-    timeoutId = window.setTimeout(activate, 3200);
+    // Give the page a quiet first-interaction window before downloading Three.js.
+    startTimerId = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(activate, { timeout: 1400 });
+        idleFallbackId = window.setTimeout(activate, 1800);
+      } else {
+        activate();
+      }
+    }, 4200);
 
     return () => {
+      cancelled = true;
       if (idleId) window.cancelIdleCallback?.(idleId);
-      window.clearTimeout(timeoutId);
+      window.clearTimeout(startTimerId);
+      window.clearTimeout(idleFallbackId);
     };
   }, []);
 
@@ -776,7 +786,7 @@ function DeferredSection({ component: Section, anchorId, label, minHeight }) {
         setReady(true);
         observer.disconnect();
       }
-    }, { rootMargin: "1100px 0px" });
+    }, { rootMargin: "650px 0px" });
     observer.observe(host);
 
     return () => {
@@ -897,52 +907,18 @@ export default function App() {
       }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
       revealElements.forEach((element) => revealObserver.observe(element));
       sectionEnterElements.forEach((element) => sectionEnterObserver.observe(element));
-      mutationObserver = new MutationObserver(() => {
-        root.querySelectorAll(".reveal:not(.is-visible)").forEach((element) => revealObserver.observe(element));
-        root.querySelectorAll("[data-enter]:not(.is-entered)").forEach((element) => sectionEnterObserver.observe(element));
+      const observeAddedNode = (node) => {
+        if (node.nodeType !== 1) return;
+        if (node.matches(".reveal:not(.is-visible)")) revealObserver.observe(node);
+        if (node.matches("[data-enter]:not(.is-entered)")) sectionEnterObserver.observe(node);
+        node.querySelectorAll(".reveal:not(.is-visible)").forEach((element) => revealObserver.observe(element));
+        node.querySelectorAll("[data-enter]:not(.is-entered)").forEach((element) => sectionEnterObserver.observe(element));
+      };
+      mutationObserver = new MutationObserver((records) => {
+        records.forEach((record) => record.addedNodes.forEach(observeAddedNode));
       });
       mutationObserver.observe(root, { childList: true, subtree: true });
     }
-
-    let motionContext;
-    let scrollObserver;
-    let cancelled = false;
-    async function initialiseMotion() {
-      if (reducedMotion) return;
-      try {
-        const [{ gsap }, { Observer }] = await Promise.all([import("gsap"), import("gsap/Observer")]);
-        if (cancelled) return;
-        gsap.registerPlugin(Observer);
-        motionContext = gsap.context(() => {
-          gsap.from(".hero-kicker, .hero-title-line, .hero-description, .hero-actions", { y: 32, opacity: 0, duration: 0.95, stagger: 0.1, ease: "power3.out", delay: 0.12 });
-          const track = document.querySelector(".ticker-track");
-          if (track) {
-            const ticker = gsap.to(track, { xPercent: -50, duration: 30, ease: "none", repeat: -1 });
-            scrollObserver = Observer.create({
-              target: window,
-              type: "wheel,touch",
-              tolerance: 8,
-              onChangeY(self) { gsap.to(ticker, { timeScale: gsap.utils.clamp(1, 2, 1 + Math.abs(self.velocityY) / 2200), duration: 0.2, overwrite: true }); },
-              onStop() { gsap.to(ticker, { timeScale: 1, duration: 0.65, overwrite: true }); }
-            });
-          }
-        }, root);
-      } catch (error) {
-        console.warn("TALQERIN motion layer could not initialise; static content remains usable.", error);
-      }
-    }
-    let motionIdleId = 0;
-    let motionTimerId = 0;
-    let motionStarted = false;
-    const startMotionWhenIdle = () => {
-      if (motionStarted || cancelled) return;
-      motionStarted = true;
-      void initialiseMotion();
-    };
-    if ("requestIdleCallback" in window) {
-      motionIdleId = window.requestIdleCallback(startMotionWhenIdle, { timeout: 2400 });
-    }
-    motionTimerId = window.setTimeout(startMotionWhenIdle, 2800);
 
     let frame = 0;
     const updateProgress = () => {
@@ -960,16 +936,12 @@ export default function App() {
 
     return () => {
       cancelled = true;
-      if (motionIdleId) window.cancelIdleCallback?.(motionIdleId);
-      window.clearTimeout(motionTimerId);
       window.removeEventListener("scroll", updateProgress);
       window.removeEventListener("resize", updateProgress);
       if (frame) window.cancelAnimationFrame(frame);
       revealObserver?.disconnect();
       sectionEnterObserver?.disconnect();
       mutationObserver?.disconnect();
-      scrollObserver?.kill();
-      motionContext?.revert();
     };
   }, []);
 
