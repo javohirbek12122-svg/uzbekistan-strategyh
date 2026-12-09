@@ -22,6 +22,7 @@ The Gemini key used during initial setup was removed from Supabase Vault. The ho
 - Sign in: Supabase Auth session is persisted.
 - Password reset: a recovery email is sent to the configured site base URL.
 - Password reset completion: the client listens for Supabase `PASSWORD_RECOVERY`, opens a locked new-password form, verifies the confirmation locally, then calls `auth.updateUser({ password })`. A cancel action signs out of the temporary recovery session.
+- Profile settings: authenticated users can update only their display name/nickname through `auth.updateUser({ data: { display_name } })`; the email is read-only. No extra personal fields or profile table are created.
 - New conversation: first message creates a private conversation row.
 - Save message: the user's message is stored in their own conversation; the UI clearly says no AI response is generated while the provider is paused.
 - Reopen: select a prior conversation to load its message history.
