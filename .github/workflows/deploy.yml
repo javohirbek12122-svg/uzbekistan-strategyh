@@ -84,9 +84,32 @@ jobs:
           const assetPaths = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1]);
           if (assetPaths.length < 2) throw new Error("Expected production JavaScript and CSS assets were not found");
 
+          const assetContents = new Map();
           for (const path of assetPaths) {
-            const response = await fetch(new URL(path, base));
+            const response = await fetch(new URL(path, base), { cache: "no-cache" });
             if (!response.ok) throw new Error(`Asset ${path} returned HTTP ${response.status}`);
+            assetContents.set(path, await response.text());
+          }
+
+          const javascriptBundle = [...assetContents.entries()]
+            .filter(([path]) => path.endsWith(".js"))
+            .map(([, content]) => content)
+            .join("\\n");
+          const stylesheetBundle = [...assetContents.entries()]
+            .filter(([path]) => path.endsWith(".css"))
+            .map(([, content]) => content)
+            .join("\\n");
+
+          for (const label of ["BOSH SAHIFA", "RESURSLAR", "BOSHQARUV", "ALOHIDA SAHIFANI OCHISH"]) {
+            if (!javascriptBundle.includes(label)) {
+              throw new Error(`Deployed JavaScript is missing the latest TALQERIN UI label: ${label}`);
+            }
+          }
+
+          for (const selector of [".lab-directory-grid", ".service-list", ".nav-dropdown-panel"]) {
+            if (!stylesheetBundle.includes(selector)) {
+              throw new Error(`Deployed stylesheet is missing the latest TALQERIN UI selector: ${selector}`);
+            }
           }
 
           const manifestPath = html.match(/href="([^"]+manifest\.webmanifest)"/)?.[1] ?? "manifest.webmanifest";
