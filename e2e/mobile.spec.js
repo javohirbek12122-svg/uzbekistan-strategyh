@@ -14,6 +14,25 @@ test("mobile menu opens, navigates and closes", async ({ page }) => {
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
 });
 
+test("sticky header and opened navigation align at phone, tablet and compact desktop widths", async ({ page }) => {
+  for (const width of [390, 768, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = page.locator(".site-header");
+    const toggle = page.locator(".menu-toggle");
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    const headerBox = await header.boundingBox();
+    const navBox = await page.locator("#main-navigation").boundingBox();
+    expect(navBox.y, "navigation begins below the header at " + width + "px")
+      .toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1);
+    expect(navBox.y, "navigation stays attached to the header at " + width + "px")
+      .toBeLessThanOrEqual(headerBox.y + headerBox.height + 1);
+  }
+});
+
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
   await page.goto("/");
   const dimensions = await page.evaluate(() => ({
