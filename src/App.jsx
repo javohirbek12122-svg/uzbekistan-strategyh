@@ -624,6 +624,16 @@ function IndependentPageIntro({ number, eyebrow, title, description }) {
   );
 }
 
+function LabModuleLoading({ label }) {
+  return (
+    <div className="route-loading section-wrap" role="status">
+      <span className="eyebrow">TALQERIN / LAB LOADING</span>
+      <h2>{label} yuklanmoqda.</h2>
+      <p>Interaktiv modul resurslari tayyorlanmoqda...</p>
+    </div>
+  );
+}
+
 function RouteLoading({ label }) {
   return (
     <main id="main-content" className="route-loading section-wrap" tabIndex="-1" aria-live="polite">
@@ -915,7 +925,7 @@ export default function App() {
             title="AI yordamchi"
             description="Shaxsiy suhbatlar, saqlangan tarix va g‘oyalar ustida ishlash uchun alohida ish maydoni. AI javoblari mos provayder tanlanguncha o‘chiq."
           />
-          <Suspense fallback={<RouteLoading label="AI yordamchi" />}>
+          <Suspense fallback={<LabModuleLoading label="AI yordamchi" />}>
             <HomepageAssistant />
           </Suspense>
         </main>
@@ -927,7 +937,7 @@ export default function App() {
             title="Chip Lab"
             description="Mikrochipning tuzilishi, qatlamlari va ishlab chiqarish jarayonini uch xil ko‘rinishda, 12 bosqichli interaktiv kuzatuv orqali o‘rganing."
           />
-          <Suspense fallback={<RouteLoading label="Chip Lab" />}>
+          <Suspense fallback={<LabModuleLoading label="Chip Lab" />}>
             <TechnologyObservatory />
           </Suspense>
         </main>
@@ -939,10 +949,10 @@ export default function App() {
             title="Algoritmik daraxt"
             description="Parametrlar bilan boshqariladigan jonli 3D daraxt va vizual atlas orqali algoritmik tizimlarning qanday o‘sishi va bog‘lanishini kuzating."
           />
-          <Suspense fallback={<RouteLoading label="Algoritmik daraxt" />}>
+          <Suspense fallback={<LabModuleLoading label="Algoritmik daraxt" />}>
             <AlgorithmicTree />
           </Suspense>
-          <Suspense fallback={<RouteLoading label="Vizual atlas" />}>
+          <Suspense fallback={<LabModuleLoading label="Vizual atlas" />}>
             <LivingAtlas />
           </Suspense>
         </main>
