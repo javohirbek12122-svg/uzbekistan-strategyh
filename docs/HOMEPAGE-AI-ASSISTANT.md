@@ -24,6 +24,7 @@ The Gemini key used during initial setup was removed from Supabase Vault. The ho
 - New conversation: first message creates a private conversation row.
 - Save message: the user's message is stored in their own conversation; the UI clearly says no AI response is generated while the provider is paused.
 - Reopen: select a prior conversation to load its message history.
+- Export: the currently open conversation can be downloaded as a local Markdown file; export happens in the browser and does not create a new server record.
 - Delete: deleting a conversation cascades to its messages.
 
 ## Security notes
