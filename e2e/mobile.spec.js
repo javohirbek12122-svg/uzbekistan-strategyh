@@ -37,6 +37,20 @@ test("sticky header and opened navigation align at phone, tablet and compact des
   }
 });
 
+test("mobile hero uses a lightweight preview until 3D is requested", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const preview = page.locator(".scene-deferred-manual");
+  await expect(preview).toBeVisible();
+  await expect(preview.locator(".earth-css-fallback")).toBeVisible();
+  await expect(preview.getByRole("button", { name: /3D globusni yuklash/ })).toBeVisible();
+  await expect(page.locator(".hero-canvas")).toHaveCount(0);
+
+  await preview.getByRole("button", { name: /3D globusni yuklash/ }).click();
+  await expect(page.locator(".earth-observatory-panel")).toHaveCount(1, { timeout: 15000 });
+});
+
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
   await page.goto("/");
   const dimensions = await page.evaluate(() => ({
