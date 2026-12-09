@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import { buildConversationFilename, buildConversationMarkdown } from "./lib/conversationExport.js";
+import { fetchAllConversationMessages, fetchLatestConversationMessages } from "./lib/conversationHistory.js";
 import "./home-ai.css";
 
 const STARTERS = [
@@ -162,6 +163,7 @@ export default function HomepageAssistant() {
   const [savedNotice, setSavedNotice] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
   const [messagesLoading, setMessagesLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const transcriptRef = useRef(null);
   const inputRef = useRef(null);
@@ -235,23 +237,22 @@ export default function HomepageAssistant() {
     }
     let active = true;
     setMessagesLoading(true);
-    supabase
-      .from("talqerin_ai_messages")
-      .select("id, role, content, model, created_at")
-      .eq("owner_id", user.id)
-      .eq("conversation_id", currentId)
-      .order("created_at", { ascending: true })
-      .limit(120)
-      .then(({ data, error: loadError }) => {
+    fetchLatestConversationMessages(supabase, {
+      ownerId: user.id,
+      conversationId: currentId,
+      limit: 120
+    })
+      .then((latestMessages) => {
         if (!active) return;
         setMessagesLoading(false);
-        if (loadError) {
-          console.error("TALQERIN AI messages could not be loaded:", loadError);
-          setError("Suhbat xabarlarini yuklab bo‘lmadi.");
-          return;
-        }
-        setMessages(data || []);
+        setMessages(latestMessages);
         setError("");
+      })
+      .catch((loadError) => {
+        if (!active) return;
+        setMessagesLoading(false);
+        console.error("TALQERIN AI messages could not be loaded:", loadError);
+        setError("Suhbat xabarlarini yuklab bo‘lmadi.");
       });
     return () => { active = false; };
   }, [user?.id, currentId]);
@@ -371,22 +372,44 @@ export default function HomepageAssistant() {
     else startNewChat();
   }
 
-  function exportCurrentConversation() {
-    if (!user || !messages.length || busy || messagesLoading) return;
+  async function exportCurrentConversation() {
+    if (!user || !currentId || !messages.length || busy || exporting || messagesLoading) return;
+    const conversationId = currentId;
     const title = currentConversation?.title || "Yangi suhbat";
-    const markdown = buildConversationMarkdown({ title, messages });
-    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
-    const downloadUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.download = buildConversationFilename(title);
-    link.hidden = true;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    setExporting(true);
     setError("");
-    setSavedNotice("Joriy suhbat Markdown fayli sifatida yuklab olindi.");
+    setSavedNotice("");
+    try {
+      const completeMessages = await fetchAllConversationMessages(supabase, {
+        ownerId: user.id,
+        conversationId,
+        pageSize: 500,
+        maxMessages: 10000
+      });
+      if (!completeMessages.length) {
+        setError("Eksport qilish uchun xabar topilmadi.");
+        return;
+      }
+      const markdown = buildConversationMarkdown({ title, messages: completeMessages });
+      const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = buildConversationFilename(title);
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      setSavedNotice("To‘liq suhbat eksport qilindi: " + completeMessages.length + " ta xabar.");
+    } catch (exportError) {
+      console.error("TALQERIN conversation export failed:", exportError);
+      setError(exportError?.code === "TALQERIN_EXPORT_LIMIT"
+        ? "Suhbat 10 000 xabardan oshdi. To‘liq eksport uchun administrator yordami kerak."
+        : "Suhbatni eksport qilib bo‘lmadi. Internet aloqasini tekshirib qayta urinib ko‘ring.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Foydalanuvchi";
@@ -417,7 +440,7 @@ export default function HomepageAssistant() {
           <aside className={"home-ai-sidebar " + (historyOpen ? "is-open" : "")} aria-label="Suhbatlar tarixi">
             <div className="home-ai-sidebar-heading">
               <span>SHAXSIY TARIX / {String(conversations.length).padStart(2, "0")}</span>
-              <button type="button" onClick={startNewChat} disabled={!user || busy} aria-label="Yangi suhbat">+</button>
+              <button type="button" onClick={startNewChat} disabled={!user || busy || exporting} aria-label="Yangi suhbat">+</button>
             </div>
             {!user ? (
               <div className="home-ai-sidebar-empty">Suhbatlar hisobingiz bilan birga saqlanadi.</div>
@@ -427,11 +450,11 @@ export default function HomepageAssistant() {
               <div className="home-ai-history-list">
                 {conversations.map((conversation) => (
                   <div className={"home-ai-history-item " + (conversation.id === currentId ? "is-active" : "")} key={conversation.id}>
-                    <button className="home-ai-history-select" type="button" onClick={() => openConversation(conversation.id)} disabled={busy}>
+                    <button className="home-ai-history-select" type="button" onClick={() => openConversation(conversation.id)} disabled={busy || exporting}>
                       <strong>{conversation.title}</strong>
                       <span>{formatDate(conversation.last_message_at)}</span>
                     </button>
-                    <button className="home-ai-delete" type="button" aria-label={conversation.title + " suhbatini o‘chirish"} onClick={(event) => deleteConversation(event, conversation.id)} disabled={busy}>×</button>
+                    <button className="home-ai-delete" type="button" aria-label={conversation.title + " suhbatini o‘chirish"} onClick={(event) => deleteConversation(event, conversation.id)} disabled={busy || exporting}>×</button>
                   </div>
                 ))}
               </div>
@@ -459,11 +482,12 @@ export default function HomepageAssistant() {
                       className="home-ai-export"
                       type="button"
                       onClick={exportCurrentConversation}
-                      disabled={!messages.length || busy || messagesLoading}
+                      disabled={!messages.length || !currentId || busy || exporting || messagesLoading}
+                      aria-busy={exporting}
                       aria-label="Joriy suhbatni Markdown fayli sifatida yuklab olish"
                       title="Suhbatni Markdown formatida eksport qilish"
-                    >EKSPORT</button>
-                    <button type="button" onClick={signOut}>CHIQISH</button>
+                    >{exporting ? "YUKLANMOQDA…" : "EKSPORT"}</button>
+                    <button type="button" onClick={signOut} disabled={exporting}>CHIQISH</button>
                   </>
                 ) : (
                   <>
@@ -526,10 +550,10 @@ export default function HomepageAssistant() {
                     placeholder={user ? "Yozgan xabaringiz shaxsiy chat tarixiga saqlanadi…" : "Yozish uchun avval hisobga kiring…"}
                     maxLength={4000}
                     rows={2}
-                    disabled={!user || busy || !authReady}
+                    disabled={!user || busy || exporting || !authReady}
                     aria-label="AI uchun xabar"
                   />
-                  <button className="home-ai-send" type="submit" disabled={!user || !draft.trim() || busy || !authReady} aria-label="Xabarni yuborish">
+                  <button className="home-ai-send" type="submit" disabled={!user || !draft.trim() || busy || exporting || !authReady} aria-label="Xabarni yuborish">
                     {busy ? <span className="home-ai-send-spinner" /> : <span>↑</span>}
                   </button>
                 </div>
