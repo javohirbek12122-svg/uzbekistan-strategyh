@@ -77,12 +77,14 @@ test("project catalogue filters reset pagination and expose the selected state",
 test("home navigation resolves deferred pilot and project sections", async ({ page }) => {
   await page.goto("/");
 
-  await page.locator('.nav-entry a[href="#pilot-workspace"]').click();
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(4).locator("summary").click();
+  await page.locator('.nav-dropdown-panel a[href="#pilot-workspace"]').click();
   await expect(page).toHaveURL(/#pilot-workspace$/);
   await expect(page.locator("#pilot-workspace .pilot-workspace")).toBeVisible();
   await expect(page.locator("#pilot-workspace .pilot-readiness")).toBeVisible();
 
-  await page.locator('.nav-entry a[href="#projects"]').click();
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(1).locator("summary").click();
+  await page.locator('.nav-dropdown-panel a[href="#projects"]').click();
   await expect(page).toHaveURL(/#projects$/);
   await expect(page.locator("#projects .projects-section")).toBeVisible();
   await expect(page.locator("#projects .project-card")).toHaveCount(12);
