@@ -33,7 +33,7 @@ function friendlyError(error) {
   return message.slice(0, 220) || "Amal bajarilmadi. Qayta urinib ko‘ring.";
 }
 
-function AuthDialog({ open, mode, setMode, onClose, onAuthenticated, onPasswordUpdated }) {
+function AuthDialog({ open, mode, setMode, onClose, onAuthenticated, onPasswordUpdated, onCancelPasswordRecovery }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -143,6 +143,11 @@ function AuthDialog({ open, mode, setMode, onClose, onAuthenticated, onPasswordU
             ) : (
               <button type="button" onClick={() => setMode("signin")}>Kirish sahifasiga qaytish</button>
             )}
+          </div>
+        )}
+        {locked && (
+          <div className="home-ai-auth-switch">
+            <button type="button" onClick={onCancelPasswordRecovery}>Bekor qilish va hisobdan chiqish</button>
           </div>
         )}
         <p className="home-ai-auth-privacy">Parolingiz ochiq sahifaga chiqarilmaydi. Himoya Supabase Auth orqali boshqariladi.</p>
@@ -579,6 +584,16 @@ export default function HomepageAssistant() {
         onClose={() => setAuthOpen(false)}
         onAuthenticated={() => { setAuthOpen(false); setAuthMode("signin"); }}
         onPasswordUpdated={() => { setAuthMode("signin"); setSavedNotice("Parolingiz muvaffaqiyatli yangilandi."); }}
+        onCancelPasswordRecovery={async () => {
+          const { error: cancelError } = await supabase.auth.signOut();
+          if (cancelError) {
+            setError("Tiklash jarayonidan chiqishda xatolik yuz berdi.");
+            return;
+          }
+          setAuthOpen(false);
+          setAuthMode("signin");
+          setSavedNotice("");
+        }}
       />
       {!isSupabaseConfigured && <p className="home-ai-config-warning" role="alert">AI tizimi vaqtincha sozlanmagan. Keyinroq qayta urinib ko‘ring.</p>}
     </section>
