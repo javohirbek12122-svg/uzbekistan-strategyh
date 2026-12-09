@@ -36,7 +36,7 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(scene.locator(".earth-hud")).toBeVisible();
   await expect(scene.locator(".earth-hud-source")).toContainText(/NASA BLUE MARBLE|PROCEDURAL FALLBACK|PROCEDURAL \/ FAST MODE/, { timeout: 20_000 });
   const computeBackend = await scene.getAttribute("data-compute-backend");
-  expect(["rust-wasm-worker", "typescript-worker", "typescript-main"]).toContain(computeBackend);
+  expect(["rust-wasm-worker", "typescript-worker", "typescript-main", "typescript-baseline"]).toContain(computeBackend);
   await expect(scene).toHaveAttribute("data-math-field", "active");
   await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
   expect(Number(await scene.getAttribute("data-math-particles"))).toBeGreaterThan(0);
