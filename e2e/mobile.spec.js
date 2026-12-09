@@ -8,7 +8,7 @@ test("mobile menu opens, navigates and closes", async ({ page }) => {
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
 
   const nav = page.getByRole("navigation", { name: "Asosiy navigatsiya" });
-  await nav.getByText("STUDIO", { exact: true }).click();
+  await nav.locator(".nav-dropdown").nth(0).locator("summary").click();
   await nav.getByRole("link", { name: /Xizmatlar/ }).click();
   await expect(page).toHaveURL(/#services$/);
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
@@ -137,7 +137,7 @@ test("all three 100-item editorial spaces paginate and fit the mobile viewport",
 
   await page.locator(".menu-toggle").click();
   await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).getByText("RESURSLAR", { exact: true }).click();
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
   await expect(page.locator('[data-space="media"]')).toBeVisible();
@@ -175,7 +175,7 @@ test("ProofLab remains usable on a narrow mobile viewport", async ({ page }) => 
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 
   await page.locator(".menu-toggle").click();
-  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).getByText("RESURSLAR", { exact: true }).click();
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
 });
