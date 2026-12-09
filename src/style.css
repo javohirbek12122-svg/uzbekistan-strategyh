@@ -145,7 +145,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Kinetic ticker */
 .ticker { overflow: hidden; border-block: 1px solid var(--line); padding: 19px 0; background: #0d100c; }
-.ticker-track { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
+.ticker-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: talqerin-ticker-scroll 38s linear infinite;
+}
+@keyframes talqerin-ticker-scroll {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; transform: none; }
+}
 .ticker-track span { padding-right: 38px; color: #dce2d0; font: 11px var(--mono); letter-spacing: .13em; }
 .ticker-track i { color: var(--acid); font-style: normal; padding: 0 22px; }
 
