@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
 
+async function activateHero3DIfDeferred(page) {
+  const activate = page.getByRole("button", { name: /3D globusni yuklash/ });
+  if (await activate.isVisible().catch(() => false)) await activate.click();
+}
+
 test("mobile menu opens, navigates and closes", async ({ page }) => {
   await page.goto("/");
   const menuButton = page.locator(".menu-toggle");
@@ -120,6 +125,7 @@ test("mobile hero exposes its Earth data HUD and remains horizontally contained"
   await page.goto("/");
   const scene = page.locator(".hero-scene");
   await expect(scene).toBeVisible();
+  await activateHero3DIfDeferred(page);
   await expect(scene.locator(".earth-hud-bottom")).toBeVisible();
   await expect(scene).toHaveAttribute("data-earth-texture-status", /nasa-blue-marble|procedural-fallback/, { timeout: 20_000 });
 
@@ -143,6 +149,7 @@ test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usab
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   const scene = page.locator(".hero-scene");
+  await activateHero3DIfDeferred(page);
   await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
   await expect(scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ })).toBeVisible();
 });
