@@ -37,9 +37,9 @@ function formatCoordinate(value, positive, negative) {
   return Math.abs(value).toFixed(2) + "° " + (value >= 0 ? positive : negative);
 }
 
-function createCloudTexture() {
-  const width = 512;
-  const height = 256;
+function createCloudTexture(size = 512) {
+  const width = size;
+  const height = Math.max(64, Math.floor(size / 2));
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -373,7 +373,7 @@ export default function HeroScene() {
   autoRotateRef.current = autoRotate;
   const [satelliteMode, setSatelliteMode] = useState(false);
   const [satelliteMeta, setSatelliteMeta] = useState({
-    status: "historical", date: "2004-01", message: "NASA BLUE MARBLE / JAN 2004"
+    status: "fallback", date: null, message: "PROCEDURAL EARTH / FAST MODE"
   });
   const [selectedPoint, setSelectedPoint] = useState({
     lat: 41.31, lon: 69.28, source: "Toshkent", countryName: "O‘zbekiston", countryCode: "UZ"
@@ -457,6 +457,11 @@ export default function HeroScene() {
     let intersectionObserver;
     let disposed = false;
     let inView = true;
+    let highResolutionTextureLoading = false;
+    let highResolutionTextureTimer = 0;
+    let highResolutionTextureIdle = 0;
+    let particleUpgradeTimer = 0;
+    let particleUpgradeIdle = 0;
     let pageVisible = !document.hidden;
     let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -473,12 +478,12 @@ export default function HeroScene() {
 
     // Prefer a stable frame rate over maximum detail on constrained hardware.
     const graphicsProfile = {
-      pixelRatioCap: lowPower ? (isMobile ? 0.9 : 1.15) : (isMobile ? 1.1 : 1.55),
-      particleCount: lowPower ? 160 : (isMobile ? 320 : 720),
-      sphereSegments: lowPower ? 64 : (isMobile ? 80 : 112),
-      wireframeDetail: lowPower ? 2 : 3,
-      ringSegments: lowPower ? 120 : (isMobile ? 160 : 220),
-      maxFps: lowPower ? 30 : 60
+      pixelRatioCap: lowPower ? (isMobile ? 0.78 : 0.95) : (isMobile ? 0.95 : 1.25),
+      particleCount: lowPower ? 120 : (isMobile ? 220 : 420),
+      sphereSegments: lowPower ? 48 : (isMobile ? 64 : 80),
+      ringSegments: lowPower ? 72 : (isMobile ? 100 : 144),
+      mathParticleCount: lowPower ? (isMobile ? 48 : 64) : (isMobile ? 88 : 140),
+      maxFps: lowPower ? 20 : 30
     };
     const pixelRatio = () => Math.min(
       window.devicePixelRatio || 1,
@@ -527,7 +532,7 @@ export default function HeroScene() {
     );
     core.add(sphere);
 
-    const cloudTexture = createCloudTexture();
+    const cloudTexture = createCloudTexture(lowPower ? 192 : 320);
     const cloudMaterial = new THREE.MeshStandardMaterial({
       map: cloudTexture,
       color: 0xffffff,
@@ -605,12 +610,21 @@ export default function HeroScene() {
         gibsEarthTexture.dispose();
         gibsEarthTexture = null;
       }
-      applyEarthTexture(nasaEarthTexture || fallbackEarthTexture);
-      emitSatelliteStatus({
-        status: "historical",
-        date: "2004-01",
-        message: "NASA BLUE MARBLE / JAN 2004"
-      });
+      if (nasaEarthTexture) {
+        applyEarthTexture(nasaEarthTexture);
+        emitSatelliteStatus({
+          status: "historical",
+          date: "2004-01",
+          message: "NASA BLUE MARBLE / JAN 2004"
+        });
+      } else {
+        applyEarthTexture(fallbackEarthTexture);
+        emitSatelliteStatus({
+          status: "fallback",
+          date: null,
+          message: "PROCEDURAL EARTH / FAST MODE"
+        });
+      }
     };
     const loadGibsDate = (dates, dateIndex, requestId) => {
       if (disposed || requestId !== satelliteRequestId || !satelliteActive) return;
@@ -627,9 +641,9 @@ export default function HeroScene() {
         cloudLayer.visible = layerVisibilityRef.current.clouds;
         applyEarthTexture(nasaEarthTexture || fallbackEarthTexture);
         emitSatelliteStatus({
-          status: "unavailable",
+          status: nasaEarthTexture ? "unavailable" : "fallback",
           date: null,
-          message: "GIBS unavailable · BLUE MARBLE ACTIVE"
+          message: nasaEarthTexture ? "GIBS UNAVAILABLE · BLUE MARBLE ACTIVE" : "GIBS UNAVAILABLE · PROCEDURAL EARTH ACTIVE"
         });
         if (error) console.warn("NASA GIBS daily imagery unavailable; historical Earth texture remains active.", error);
       };
@@ -691,43 +705,61 @@ export default function HeroScene() {
       loadGibsDate(dates, 0, requestId);
     };
 
-    host.dataset.earthTextureStatus = "loading";
-    earthTextureLoader.load(
-      EARTH_TEXTURE_URL,
-      (texture) => {
-        if (disposed) {
-          texture.dispose();
-          return;
+    host.dataset.earthTextureStatus = "procedural-fallback";
+    const initialSourceLabel = host.querySelector(".earth-hud-source");
+    if (initialSourceLabel) initialSourceLabel.textContent = "PROCEDURAL / FAST MODE";
+
+    const loadHistoricalEarthTexture = () => {
+      if (disposed || nasaEarthTexture || highResolutionTextureLoading || satelliteActive) return;
+      highResolutionTextureLoading = true;
+      host.dataset.earthTextureStatus = "loading-high-resolution";
+
+      earthTextureLoader.load(
+        EARTH_TEXTURE_URL,
+        (texture) => {
+          highResolutionTextureLoading = false;
+          if (disposed) {
+            texture.dispose();
+            return;
+          }
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.offset.x = EARTH_TEXTURE_OFFSET_X;
+          texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 2, 4);
+          texture.needsUpdate = true;
+          nasaEarthTexture = texture;
+          if (!satelliteActive) {
+            applyEarthTexture(texture);
+            const sourceLabel = host.querySelector(".earth-hud-source");
+            if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
+            emitSatelliteStatus({
+              status: "historical",
+              date: "2004-01",
+              message: "NASA BLUE MARBLE / JAN 2004"
+            });
+          }
+          fallbackEarthTexture?.dispose();
+          fallbackEarthTexture = null;
+          host.dataset.earthTextureStatus = "nasa-blue-marble";
+        },
+        undefined,
+        (error) => {
+          highResolutionTextureLoading = false;
+          if (disposed) return;
+          host.dataset.earthTextureStatus = "procedural-fallback";
+          if (!nasaEarthTexture && !satelliteActive) {
+            const sourceLabel = host.querySelector(".earth-hud-source");
+            if (sourceLabel) sourceLabel.textContent = "PROCEDURAL / FAST MODE";
+            emitSatelliteStatus({
+              status: "fallback",
+              date: null,
+              message: "NASA TEXTURE UNAVAILABLE / PROCEDURAL EARTH ACTIVE"
+            });
+          }
+          console.warn("NASA Blue Marble could not be loaded; using the local Earth fallback.", error);
         }
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.wrapS = THREE.RepeatWrapping;
-        texture.offset.x = EARTH_TEXTURE_OFFSET_X;
-        texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
-        texture.needsUpdate = true;
-        nasaEarthTexture = texture;
-        if (!satelliteActive) {
-          applyEarthTexture(texture);
-          const sourceLabel = host.querySelector(".earth-hud-source");
-          if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
-          emitSatelliteStatus({
-            status: "historical",
-            date: "2004-01",
-            message: "NASA BLUE MARBLE / JAN 2004"
-          });
-        }
-        fallbackEarthTexture?.dispose();
-        fallbackEarthTexture = null;
-        host.dataset.earthTextureStatus = "nasa-blue-marble";
-      },
-      undefined,
-      (error) => {
-        if (disposed) return;
-        host.dataset.earthTextureStatus = "procedural-fallback";
-        const sourceLabel = host.querySelector(".earth-hud-source");
-        if (sourceLabel) sourceLabel.textContent = "PROCEDURAL FALLBACK";
-        console.warn("NASA Blue Marble could not be loaded; using the local Earth fallback.", error);
-      }
-    );
+      );
+    };
 
     const ringSpecs = [
       { radius: 1.47, tube: 0.008, color: 0xb9eaff, opacity: 0.72, rotation: [0.85, 0.2, 0.25] },
@@ -800,7 +832,7 @@ export default function HeroScene() {
     mathField.position.z = -1.05;
     scene.add(mathField);
 
-    const mathParticleCount = lowPower ? (isMobile ? 72 : 112) : (isMobile ? 156 : 260);
+    const mathParticleCount = graphicsProfile.mathParticleCount;
     const mathGoldenAngle = Math.PI * (3 - Math.sqrt(5));
     const mathBasePositions = new Float32Array(mathParticleCount * 3);
     const mathPositions = new Float32Array(mathParticleCount * 3);
@@ -839,7 +871,7 @@ export default function HeroScene() {
     scene.add(equationLines);
 
     function createEquationLine(sample, tint, opacity) {
-      const samples = lowPower ? 96 : 168;
+      const samples = lowPower ? 72 : 120;
       const positions = new Float32Array(samples * 3);
       for (let index = 0; index < samples; index += 1) {
         const t = (index / (samples - 1)) * Math.PI * 2;
@@ -1350,15 +1382,49 @@ export default function HeroScene() {
       setupObservers();
       renderOnce();
       if (!reducedMotion) startLoop();
+
+      // The large NASA texture is optional enhancement: never compete with startup
+      // or download it on data-saving, slow-network, or low-power devices.
+      if (!lowPower && (!connection?.effectiveType || connection.effectiveType === "4g")) {
+        highResolutionTextureTimer = window.setTimeout(() => {
+          if ("requestIdleCallback" in window) {
+            highResolutionTextureIdle = window.requestIdleCallback(loadHistoricalEarthTexture, { timeout: 5200 });
+          } else {
+            loadHistoricalEarthTexture();
+          }
+        }, 3600);
+      }
     };
 
-    // Compute is independent from renderer availability, so even CSS-only
-    // fallback devices still exercise the Rust/WASM worker where supported.
-    void upgradeParticleDistribution();
+    // Keep worker/WASM initialization out of the first interactive window.
+    // Constrained devices keep the deterministic TypeScript baseline and do no extra work.
+    if (lowPower) {
+      host.dataset.computeStatus = "ready";
+      host.dataset.computeBackend = "typescript-baseline";
+      host.dataset.computePoints = String(particleCount);
+      host.dataset.computeMs = "0.000";
+      host.dataset.computeRoundTripMs = "0.000";
+    } else {
+      const upgradeWhenIdle = () => {
+        if (disposed) return;
+        void upgradeParticleDistribution();
+      };
+      particleUpgradeTimer = window.setTimeout(() => {
+        if ("requestIdleCallback" in window) {
+          particleUpgradeIdle = window.requestIdleCallback(upgradeWhenIdle, { timeout: 3200 });
+        } else {
+          upgradeWhenIdle();
+        }
+      }, 1100);
+    }
     init();
 
     return () => {
       disposed = true;
+      window.clearTimeout(highResolutionTextureTimer);
+      window.clearTimeout(particleUpgradeTimer);
+      if (highResolutionTextureIdle) window.cancelIdleCallback?.(highResolutionTextureIdle);
+      if (particleUpgradeIdle) window.cancelIdleCallback?.(particleUpgradeIdle);
       stopLoop();
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
@@ -1400,7 +1466,9 @@ export default function HeroScene() {
       ? "NASA GIBS / SO‘ROV BAJARILMOQDA"
       : satelliteMeta.status === "unavailable"
         ? "NASA GIBS / MAVJUD EMAS"
-        : "HISTORICAL / JAN 2004";
+        : satelliteMeta.status === "fallback"
+          ? "PROCEDURAL / TEZKOR REJIM"
+          : "HISTORICAL / JAN 2004";
 
   return (
     <div className="hero-scene" ref={hostRef} aria-label="NASA Earth Observatory: xarita qatlamlari, shaharlar va koordinatalarni interaktiv o‘rganish." role="group">
@@ -1456,7 +1524,7 @@ export default function HeroScene() {
           <a className="earth-map-link" href={buildGoogleMapsDirectionsUrl(selectedPoint.lat, selectedPoint.lon)} target="_blank" rel="noopener noreferrer">ROUTE IN GOOGLE MAPS ↗</a>
         </div>
         <div className="earth-panel-attribution">
-          <span>{satelliteMeta.status === "ready" ? "NASA GIBS / DAILY MODIS" : "NASA EARTH OBSERVATORY / BLUE MARBLE"}</span>
+          <span>{satelliteMeta.status === "ready" ? "NASA GIBS / DAILY MODIS" : satelliteMeta.status === "historical" ? "NASA EARTH OBSERVATORY / BLUE MARBLE" : "LOCAL PROCEDURAL EARTH / FAST MODE"}</span>
           <a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer">SOURCE ↗</a>
         </div>
       </div>
