@@ -120,18 +120,18 @@ test("AI, Chip Lab and the algorithmic tree open as separate independent pages",
   const nav = page.getByRole("navigation", { name: "Asosiy navigatsiya" });
   await expect(nav.locator(".nav-dropdown")).toHaveCount(5);
 
-  await nav.getByText("LAB", { exact: true }).click();
+  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
   await nav.getByRole("link", { name: /Chip Lab/ }).click();
   await expect(page).toHaveURL(/#technology-observatory$/);
   await expect(page.getByTestId("chip-observatory")).toBeVisible();
 
-  await nav.getByText("LAB", { exact: true }).click();
+  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
   await nav.getByRole("link", { name: /Algoritmik daraxt/ }).click();
   await expect(page).toHaveURL(/#algorithmic-tree$/);
   await expect(page.locator("#algorithmic-tree")).toBeVisible();
   await expect(page.locator("#living-atlas")).toBeVisible();
 
-  await nav.getByText("LAB", { exact: true }).click();
+  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
   await nav.getByRole("link", { name: /AI yordamchi/ }).click();
   await expect(page).toHaveURL(/#ai-assistant$/);
   await expect(page.locator("#ai-assistant")).toBeVisible();
