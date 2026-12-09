@@ -203,7 +203,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
           <a className="nav-home" href={standalonePage ? homeBase : "#top"} onClick={() => setMenuOpen(false)}>BOSH SAHIFA</a>
           {groups.map((group) => (
-            <details className="nav-dropdown" key={group.label}>
+            <details className="nav-dropdown" name="talqerin-nav-groups" key={group.label}>
               <summary>{group.label}<sup>{group.number}</sup></summary>
               <div className="nav-dropdown-panel">
                 {group.items.map((item) => {
