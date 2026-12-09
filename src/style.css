@@ -848,7 +848,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: radial-gradient(circle at 50% 46%, rgba(28, 103, 139, .09), transparent 58%);
 }
 .hero-scene.is-dragging { cursor: grabbing; }
-.hero-canvas { filter: drop-shadow(0 16px 32px rgba(0, 9, 18, .26)); }
+.hero-canvas { filter: none; }
 .earth-hud {
   position: absolute;
   z-index: 6;
