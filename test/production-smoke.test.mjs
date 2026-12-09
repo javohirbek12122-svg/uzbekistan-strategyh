@@ -179,7 +179,8 @@ test("hero 3D work is deferred and adapted for low-power devices", async () => {
   assert.ok(!hero.includes("highResolutionTextureIdle"));
   assert.match(hero, /antialias: false/);
   assert.match(hero, /slow-2g/);
-  assert.ok(!hero.includes("highResolutionTextureTimer"));\n  assert.ok(!hero.includes("highResolutionTextureIdle"));
+  assert.ok(!hero.includes("highResolutionTextureTimer"));
+  assert.ok(!hero.includes("highResolutionTextureIdle"));
   assert.match(styles, /\.scene-deferred-button/);
   assert.doesNotMatch(styles, /url\(["']https:\/\/assets\.science\.nasa\.gov/);
 });
