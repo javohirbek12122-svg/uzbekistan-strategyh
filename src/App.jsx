@@ -14,6 +14,7 @@ const AlgorithmicTree = lazy(() => import("./LivingTreeSection.jsx"));
 const LivingAtlas = lazy(() => import("./LivingTreeSection.jsx").then((module) => ({ default: module.LivingAtlas })));
 
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
+const TechnologyObservatory = lazy(() => import("./TechnologyObservatory.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
@@ -146,6 +147,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
     { href: "#services", label: "Xizmatlar" },
     { href: "#work", label: "Portfolio" },
     { href: "#projects", label: "50 loyiha" },
+    { href: "#technology-observatory", label: "Chip Lab" },
     { href: "#prooflab", label: "ProofLab", route: "prooflab" },
     { href: "#media", label: "Media", route: "media" },
     { href: "#articles", label: "Maqolalar", route: "articles" },
@@ -875,6 +877,8 @@ export default function App() {
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
 
         <Suspense fallback={<section className="home-ai-section section-wrap" aria-label="AI yordamchi"><span className="home-ai-overline">TALQERIN INTELLIGENCE / LOADING…</span></section>}><HomepageAssistant /></Suspense>
+        <DeferredSection component={TechnologyObservatory} anchorId="technology-observatory" label="Technology Observatory" minHeight={1060} />
+
 
         <section className="intro section-wrap" id="studio" data-enter="soft-rise">
           <SectionHeading index="01" title="Missiyamiz" note="REAL MUAMMOLAR / FOYDALI TEXNOLOGIYA" />
@@ -932,7 +936,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#command-center`}>COMMAND CENTER</a><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#command-center`}>COMMAND CENTER</a><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href={`${import.meta.env.BASE_URL}#technology-observatory`}>CHIP LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>
