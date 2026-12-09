@@ -115,15 +115,56 @@ function SectionHeading({ index, title, note }) {
 
 function DeferredHeroScene() {
   const [ready, setReady] = useState(false);
+  const [manualStart, setManualStart] = useState(false);
+
   useEffect(() => {
-    if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(() => setReady(true), { timeout: 1400 });
-      return () => window.cancelIdleCallback?.(idleId);
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const deviceMemory = Number(navigator.deviceMemory || 0);
+    const coreCount = Number(navigator.hardwareConcurrency || 0);
+    const constrained = connection?.saveData === true
+      || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)
+      || (deviceMemory > 0 && deviceMemory <= 4)
+      || (coreCount > 0 && coreCount <= 4)
+      || window.matchMedia("(max-width: 700px)").matches
+      || window.matchMedia("(pointer: coarse)").matches
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (constrained) {
+      setManualStart(true);
+      return undefined;
     }
-    const timeoutId = window.setTimeout(() => setReady(true), 420);
-    return () => window.clearTimeout(timeoutId);
+
+    let idleId = 0;
+    let timeoutId = 0;
+    const activate = () => {
+      window.clearTimeout(timeoutId);
+      setReady(true);
+    };
+
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(activate, { timeout: 2800 });
+    }
+    timeoutId = window.setTimeout(activate, 3200);
+
+    return () => {
+      if (idleId) window.cancelIdleCallback?.(idleId);
+      window.clearTimeout(timeoutId);
+    };
   }, []);
-  if (!ready) return <div className="hero-scene scene-loading" aria-hidden="true" />;
+
+  if (!ready && manualStart) {
+    return (
+      <div className="hero-scene scene-loading scene-deferred scene-deferred-manual">
+        <span className="earth-css-fallback" aria-hidden="true" />
+        <span className="scene-deferred-caption">YENGIL REJIM / 3D HOZIRCHA PAUZADA</span>
+        <button className="scene-deferred-button" type="button" onClick={() => setReady(true)}>
+          3D globusni yuklash <span aria-hidden="true">↗</span>
+        </button>
+      </div>
+    );
+  }
+
+  if (!ready) return <div className="hero-scene scene-loading scene-deferred" aria-hidden="true"><span className="earth-css-fallback" /></div>;
   return <Suspense fallback={<div className="hero-scene scene-loading" aria-hidden="true" />}><HeroScene /></Suspense>;
 }
 
@@ -890,7 +931,18 @@ export default function App() {
         console.warn("TALQERIN motion layer could not initialise; static content remains usable.", error);
       }
     }
-    initialiseMotion();
+    let motionIdleId = 0;
+    let motionTimerId = 0;
+    let motionStarted = false;
+    const startMotionWhenIdle = () => {
+      if (motionStarted || cancelled) return;
+      motionStarted = true;
+      void initialiseMotion();
+    };
+    if ("requestIdleCallback" in window) {
+      motionIdleId = window.requestIdleCallback(startMotionWhenIdle, { timeout: 2400 });
+    }
+    motionTimerId = window.setTimeout(startMotionWhenIdle, 2800);
 
     let frame = 0;
     const updateProgress = () => {
@@ -908,6 +960,8 @@ export default function App() {
 
     return () => {
       cancelled = true;
+      if (motionIdleId) window.cancelIdleCallback?.(motionIdleId);
+      window.clearTimeout(motionTimerId);
       window.removeEventListener("scroll", updateProgress);
       window.removeEventListener("resize", updateProgress);
       if (frame) window.cancelAnimationFrame(frame);

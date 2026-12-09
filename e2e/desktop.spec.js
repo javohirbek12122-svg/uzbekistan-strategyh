@@ -1,5 +1,16 @@
 import { test, expect } from "@playwright/test";
 
+async function activateHero3DIfDeferred(page) {
+  const activate = page.getByRole("button", { name: /3D globusni yuklash/ });
+  const panel = page.locator(".earth-observatory-panel");
+  await expect.poll(async () => (
+    await activate.isVisible().catch(() => false)
+    || await panel.isVisible().catch(() => false)
+  ), { timeout: 10_000 }).toBe(true);
+  if (await activate.isVisible().catch(() => false)) await activate.click();
+  await expect(panel).toBeVisible({ timeout: 20_000 });
+}
+
 test("desktop landing page hydrates and renders the TALQERIN experience", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -12,6 +23,7 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(page.getByRole("link", { name: "Bog‘lanish" })).toHaveAttribute("href", "#contact");
   await expect(page.locator("#services .service-row")).toHaveCount(4);
   await expect(page.locator("#work .project-card")).toHaveCount(4);
+  await activateHero3DIfDeferred(page);
 
   await page.waitForFunction(() => {
     const scene = document.querySelector(".hero-scene");
@@ -22,9 +34,9 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(scene).toHaveAttribute("data-compute-status", "ready", { timeout: 15_000 });
   await expect(scene).toHaveAttribute("data-earth-texture-status", /nasa-blue-marble|procedural-fallback/, { timeout: 20_000 });
   await expect(scene.locator(".earth-hud")).toBeVisible();
-  await expect(scene.locator(".earth-hud-source")).toContainText(/NASA BLUE MARBLE|PROCEDURAL FALLBACK/, { timeout: 20_000 });
+  await expect(scene.locator(".earth-hud-source")).toContainText(/NASA BLUE MARBLE|PROCEDURAL FALLBACK|PROCEDURAL \/ FAST MODE/, { timeout: 20_000 });
   const computeBackend = await scene.getAttribute("data-compute-backend");
-  expect(["rust-wasm-worker", "typescript-worker", "typescript-main"]).toContain(computeBackend);
+  expect(["rust-wasm-worker", "typescript-worker", "typescript-main", "typescript-baseline"]).toContain(computeBackend);
   await expect(scene).toHaveAttribute("data-math-field", "active");
   await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
   expect(Number(await scene.getAttribute("data-math-particles"))).toBeGreaterThan(0);
@@ -131,6 +143,7 @@ test("mobile hero keeps the 3D poster and mathematical field within the viewport
   await page.goto("/");
   const scene = page.locator(".hero-scene");
   await expect(scene).toBeVisible();
+  await activateHero3DIfDeferred(page);
   await expect(scene).toHaveAttribute("data-math-field", "active");
   await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
 
@@ -166,6 +179,7 @@ test("navigation flag opens random Uzbekistan facts with a verified external sou
 test("Earth Observatory toggles data layers, focuses cities and exposes coordinate tools", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".hero-scene");
+  await activateHero3DIfDeferred(page);
   await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
 
   const clouds = scene.getByRole("button", { name: "Bulutlar qatlami" });

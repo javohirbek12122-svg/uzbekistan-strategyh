@@ -1,5 +1,16 @@
 import { test, expect } from "@playwright/test";
 
+async function activateHero3DIfDeferred(page) {
+  const activate = page.getByRole("button", { name: /3D globusni yuklash/ });
+  const panel = page.locator(".earth-observatory-panel");
+  await expect.poll(async () => (
+    await activate.isVisible().catch(() => false)
+    || await panel.isVisible().catch(() => false)
+  ), { timeout: 10_000 }).toBe(true);
+  if (await activate.isVisible().catch(() => false)) await activate.click();
+  await expect(panel).toBeVisible({ timeout: 20_000 });
+}
+
 test("mobile menu opens, navigates and closes", async ({ page }) => {
   await page.goto("/");
   const menuButton = page.locator(".menu-toggle");
@@ -35,6 +46,20 @@ test("sticky header and opened navigation align at phone, tablet and compact des
     expect(layout.menuTop, "navigation top matches the header height at " + width + "px")
       .toBe(layout.headerHeight);
   }
+});
+
+test("mobile hero uses a lightweight preview until 3D is requested", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const preview = page.locator(".scene-deferred-manual");
+  await expect(preview).toBeVisible();
+  await expect(preview.locator(".earth-css-fallback")).toBeVisible();
+  await expect(preview.getByRole("button", { name: /3D globusni yuklash/ })).toBeVisible();
+  await expect(page.locator(".hero-canvas")).toHaveCount(0);
+
+  await preview.getByRole("button", { name: /3D globusni yuklash/ }).click();
+  await expect(page.locator(".earth-observatory-panel")).toHaveCount(1, { timeout: 15000 });
 });
 
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
@@ -106,6 +131,7 @@ test("mobile hero exposes its Earth data HUD and remains horizontally contained"
   await page.goto("/");
   const scene = page.locator(".hero-scene");
   await expect(scene).toBeVisible();
+  await activateHero3DIfDeferred(page);
   await expect(scene.locator(".earth-hud-bottom")).toBeVisible();
   await expect(scene).toHaveAttribute("data-earth-texture-status", /nasa-blue-marble|procedural-fallback/, { timeout: 20_000 });
 
@@ -129,6 +155,7 @@ test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usab
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   const scene = page.locator(".hero-scene");
+  await activateHero3DIfDeferred(page);
   await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
   await expect(scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ })).toBeVisible();
 });

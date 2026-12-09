@@ -161,6 +161,33 @@ test("project library and pilot workspace are lazy and deferred below the fold",
 });
 
  
+test("hero 3D work is deferred and adapted for low-power devices", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
+
+  assert.match(app, /requestIdleCallback\(activate, \{ timeout: 2800 \}\)/);
+  assert.match(app, /connection\?\.saveData === true/);
+  assert.match(app, /deviceMemory > 0 && deviceMemory <= 4/);
+  assert.match(app, /3D globusni yuklash/);
+  assert.match(hero, /maxFps: lowPower \? 20 : 30/);
+  assert.match(hero, /particleCount: lowPower \? 120 : \(isMobile \? 220 : 420\)/);
+  assert.match(hero, /loadHistoricalEarthTexture/);
+  assert.match(hero, /if \(!lowPower && \(!connection\?\.effectiveType/);
+  assert.match(styles, /\.scene-deferred-button/);
+  assert.doesNotMatch(styles, /url\(["']https:\/\/assets\.science\.nasa\.gov/);
+});
+
+test("winter snow and external fonts do not block scrolling or first paint", async () => {
+  const winter = await readFile(new URL("../src/winter.css", import.meta.url), "utf8");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+  assert.match(winter, /@keyframes talqerin-snow-drift\s*\{\s*from \{ transform: translate3d/);
+  assert.doesNotMatch(winter, /background-position: 28px 420px/);
+  assert.match(html, /rel="preload" href="https:\/\/fonts\.googleapis\.com\/css2/);
+  assert.match(html, /media="print" onload="this\.media='all'"/);
+});
+
 test("winter control system covers specialist workspaces and catalogue routes", async () => {
   const winter = await readFile(new URL("../src/winter.css", import.meta.url), "utf8");
   for (const selector of [

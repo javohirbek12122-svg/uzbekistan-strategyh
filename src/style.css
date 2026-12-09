@@ -848,7 +848,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: radial-gradient(circle at 50% 46%, rgba(28, 103, 139, .09), transparent 58%);
 }
 .hero-scene.is-dragging { cursor: grabbing; }
-.hero-canvas { filter: drop-shadow(0 16px 32px rgba(0, 9, 18, .26)); }
+.hero-canvas { filter: none; }
 .earth-hud {
   position: absolute;
   z-index: 6;
@@ -927,12 +927,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   opacity: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 35% 28%, rgba(255,255,255,.14), transparent 43%),
-    linear-gradient(90deg, rgba(1,10,18,.86), transparent 46%, rgba(1,10,18,.46)),
-    url("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg") 0 50% / auto 100% repeat-x,
-    #0b2637;
+    radial-gradient(ellipse at 34% 29%, rgba(204, 242, 255, .34), transparent 24%),
+    radial-gradient(ellipse at 61% 51%, rgba(99, 174, 150, .42) 0 9%, transparent 28%),
+    radial-gradient(ellipse at 36% 61%, rgba(117, 169, 133, .36) 0 12%, transparent 30%),
+    radial-gradient(ellipse at 69% 24%, rgba(129, 187, 160, .3) 0 8%, transparent 23%),
+    radial-gradient(circle at 34% 29%, #36758b 0%, #17465d 42%, #09283a 72%, #051723 100%);
   box-shadow: inset -42px -7px 58px rgba(0,0,0,.62), inset 12px 4px 34px rgba(153,218,237,.11), 0 0 56px rgba(42,139,185,.28);
-  animation: earth-map-drift 50s linear infinite;
+  animation: none;
 }
 .earth-css-fallback::after {
   content: "";
@@ -2926,4 +2927,82 @@ section[id], main[id], footer[id] { scroll-margin-top: 104px; }
   .site-header { height: 68px; min-height: 68px; }
   .site-header .main-nav { top: 68px; }
   .nav-scrim { top: 68px; }
+}
+
+
+/* Low-cost hero preview shown while the WebGPU scene is deferred. */
+.hero-canvas { filter: none; }
+.scene-deferred .earth-css-fallback {
+  opacity: 1;
+  animation: none;
+  background:
+    radial-gradient(ellipse at 34% 29%, rgba(204, 242, 255, .34), transparent 24%),
+    radial-gradient(ellipse at 61% 51%, rgba(99, 174, 150, .42) 0 9%, transparent 28%),
+    radial-gradient(ellipse at 36% 61%, rgba(117, 169, 133, .36) 0 12%, transparent 30%),
+    radial-gradient(ellipse at 69% 24%, rgba(129, 187, 160, .3) 0 8%, transparent 23%),
+    radial-gradient(circle at 34% 29%, #36758b 0%, #17465d 42%, #09283a 72%, #051723 100%);
+}
+.scene-deferred-caption {
+  position: absolute;
+  z-index: 4;
+  top: 8%;
+  left: 8%;
+  max-width: 55%;
+  color: rgba(198, 224, 238, .72);
+  font: 8px var(--mono);
+  letter-spacing: .12em;
+}
+.scene-deferred-button {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 40px;
+  max-width: calc(100% - 28px);
+  padding: 0 16px;
+  border: 1px solid rgba(174, 225, 250, .48);
+  border-radius: 999px;
+  color: #edfaff;
+  background: rgba(7, 24, 38, .9);
+  box-shadow: 0 8px 28px rgba(0, 8, 16, .3);
+  font: 10px var(--mono);
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.scene-deferred-button:hover {
+  border-color: rgba(190, 238, 255, .82);
+  background: rgba(13, 43, 63, .96);
+}
+.scene-deferred-button:focus-visible {
+  outline: 2px solid #a8e8ff;
+  outline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .scene-deferred-caption { font-size: 7px; top: 6%; }
+  .scene-deferred-button { bottom: 8%; width: max-content; font-size: 9px; }
+}
+
+/* Avoid expensive full-screen and glass effects on touch-first devices. */
+@media (pointer: coarse) {
+  html[data-season="winter"] body { background-attachment: scroll; }
+  html[data-season="winter"] body::before {
+    animation: none;
+    opacity: .22;
+  }
+  html[data-season="winter"] .site-header,
+  html[data-season="winter"] .header-cta,
+  html[data-season="winter"] .button-acid,
+  html[data-season="winter"] .earth-observatory-panel,
+  html[data-season="winter"] .nav-dropdown-panel,
+  html[data-season="winter"] .hero-audience span,
+  html[data-season="winter"] .strategy-pillar,
+  html[data-season="winter"] .project-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }
