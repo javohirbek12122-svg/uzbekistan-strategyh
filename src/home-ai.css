@@ -263,6 +263,9 @@ body {
 .home-ai-account button:hover,
 .home-ai-history-toggle:hover { border-color: rgba(212,255,77,.5); color: #e5ffc1; }
 .home-ai-account .home-ai-register { border-color: rgba(212,255,77,.4); color: #d4ff4d; }
+.home-ai-account .home-ai-export { border-color: rgba(212,255,77,.32); color: #d4ff4d; }
+.home-ai-account button:disabled { opacity: .38; cursor: not-allowed; }
+.home-ai-account button:disabled:hover { border-color: rgba(208,230,184,.18); color: #b6c2a9; }
 .home-ai-history-toggle { display: none; }
 
 .home-ai-transcript {
