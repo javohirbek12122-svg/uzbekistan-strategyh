@@ -5,7 +5,7 @@ test("the home page explains TALQERIN's mission and three-pillar model", async (
   await expect(page.locator(".hero-kicker")).toContainText("MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI");
   await expect(page.locator(".hero-title")).toContainText("MUAMMODAN");
   await expect(page.locator(".hero-title")).toContainText("YECHIMGACHA");
-  await expect(page.locator(".hero-description")).toContainText("real muammolarni");
+  await expect(page.locator(".hero-description")).toContainText("Real muammolarni");
   await expect(page.locator(".hero-audience")).toContainText("Ta’lim va yoshlar");
   await expect(page.locator(".hero-audience")).toContainText("Biznes va startaplar");
   await expect(page.getByRole("link", { name: "Loyiha haqida gaplashish" })).toHaveAttribute("href", "#contact");
@@ -18,7 +18,21 @@ test("the home page explains TALQERIN's mission and three-pillar model", async (
   await expect(strategy).toContainText("PRODUCTS");
   await expect(strategy).toContainText("PILOT-LED");
 
-  await expect(page.locator("#services .service-row")).toHaveCount(4);
+  const serviceRows = page.locator("#services .service-row");
+  await expect(serviceRows).toHaveCount(4);
+  const firstService = serviceRows.first();
+  const serviceStyle = await firstService.evaluate((element) => ({
+    radius: getComputedStyle(element).borderRadius,
+    gridColumns: getComputedStyle(element.parentElement).gridTemplateColumns
+  }));
+  expect(parseFloat(serviceStyle.radius)).toBeGreaterThanOrEqual(12);
+  expect(serviceStyle.gridColumns.split(" ").length).toBe(2);
+  await firstService.locator("summary").click();
+  await expect(firstService).toHaveAttribute("open", "");
+  await expect(firstService.locator(".service-detail")).toContainText("POSSIBLE BUILDING BLOCKS");
+  await firstService.locator("summary").click();
+  await expect(firstService).not.toHaveAttribute("open", "");
+
   await page.locator("#projects").scrollIntoViewIfNeeded();
   await expect(page.locator("#projects")).toContainText("REFERENCE, NOT AFFILIATION");
   await expect(page.locator("#faq")).toContainText("Yo‘q. Konsept va tadqiqot ishlari alohida belgilangan.");
@@ -28,6 +42,10 @@ test("the hybrid strategy section stacks cleanly on mobile", async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#strategy");
   await expect(page.locator("#strategy .strategy-pillar")).toHaveCount(3);
+  const serviceGrid = page.locator("#services .service-list");
+  const mobileColumns = await serviceGrid.evaluate((element) => getComputedStyle(element).gridTemplateColumns);
+  expect(mobileColumns.split(" ").length).toBe(1);
+  await expect(page.locator("#services .service-row")).toHaveCount(4);
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth

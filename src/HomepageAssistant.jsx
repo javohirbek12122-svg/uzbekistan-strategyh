@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import { buildConversationFilename, buildConversationMarkdown } from "./lib/conversationExport.js";
+import { completePasswordRecovery } from "./lib/passwordRecovery.js";
+import { updateProfileDisplayName } from "./lib/profileSettings.js";
 import { fetchAllConversationMessages, fetchLatestConversationMessages } from "./lib/conversationHistory.js";
 import "./home-ai.css";
 
@@ -33,15 +35,20 @@ function friendlyError(error) {
   return message.slice(0, 220) || "Amal bajarilmadi. Qayta urinib ko‘ring.";
 }
 
-function AuthDialog({ open, mode, setMode, onClose, onAuthenticated }) {
+function AuthDialog({ open, mode, setMode, onClose, onAuthenticated, onPasswordUpdated, onCancelPasswordRecovery }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [status, setStatus] = useState({ type: "", text: "" });
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (open) setStatus({ type: "", text: "" });
+    if (open) {
+      setStatus({ type: "", text: "" });
+      setPassword("");
+      setConfirmPassword("");
+    }
   }, [open, mode]);
 
   if (!open) return null;
@@ -74,6 +81,10 @@ function AuthDialog({ open, mode, setMode, onClose, onAuthenticated }) {
         } else {
           setStatus({ type: "success", text: "Hisob yaratildi. Emailingizga yuborilgan tasdiqlash havolasini oching, keyin tizimga kiring." });
         }
+      } else if (mode === "update-password") {
+        await completePasswordRecovery(supabase, { password, confirmation: confirmPassword });
+        onPasswordUpdated();
+        onClose();
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
@@ -87,46 +98,130 @@ function AuthDialog({ open, mode, setMode, onClose, onAuthenticated }) {
     }
   }
 
-  const title = mode === "signup" ? "Yangi hisob yarating" : mode === "recovery" ? "Parolni tiklash" : "Hisobingizga kiring";
+  const locked = mode === "update-password";
+  const title = mode === "signup" ? "Yangi hisob yarating" : mode === "recovery" ? "Parolni tiklash" : locked ? "Yangi parol o‘rnating" : "Hisobingizga kiring";
 
   return (
-    <div className="home-ai-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="home-ai-modal-backdrop" role="presentation" onMouseDown={(event) => { if (!locked && event.target === event.currentTarget) onClose(); }}>
       <section className="home-ai-auth-modal" role="dialog" aria-modal="true" aria-labelledby="home-ai-auth-title">
-        <button className="home-ai-modal-close" type="button" aria-label="Oynani yopish" onClick={onClose}>×</button>
+        {!locked && <button className="home-ai-modal-close" type="button" aria-label="Oynani yopish" onClick={onClose}>×</button>}
         <span className="home-ai-overline">TALQERIN IDENTITY / SECURE ACCESS</span>
         <h3 id="home-ai-auth-title">{title}</h3>
-        <p className="home-ai-auth-copy">Shaxsiy AI suhbatlaringiz va tarixingiz faqat sizning hisobingizga bog‘lanadi.</p>
+        <p className="home-ai-auth-copy">{locked ? "Tiklash havolasi tasdiqlandi. Hisobingizga kirishni yakunlash uchun yangi parol yarating." : "Shaxsiy suhbatlaringiz va tarixingiz faqat sizning hisobingizga bog‘lanadi."}</p>
         <form className="home-ai-auth-form" onSubmit={handleSubmit}>
           {mode === "signup" && (
             <label>Ism yoki taxallus
               <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="name" minLength="2" maxLength="80" placeholder="Ismingiz" required />
             </label>
           )}
-          <label>Email manzil
-            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength="180" placeholder="you@example.com" required />
-          </label>
+          {!locked && (
+            <label>Email manzil
+              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength="180" placeholder="you@example.com" required />
+            </label>
+          )}
           {mode !== "recovery" && (
-            <label>Parol
-              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength="8" maxLength="128" placeholder="Kamida 8 ta belgi" required />
+            <label>{locked ? "Yangi parol" : "Parol"}
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength="8" maxLength="128" placeholder="Kamida 8 ta belgi" required />
+            </label>
+          )}
+          {locked && (
+            <label>Yangi parolni qayta kiriting
+              <input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength="8" maxLength="128" placeholder="Parolni tasdiqlang" required />
             </label>
           )}
           <button className="home-ai-primary-button" type="submit" disabled={busy}>
-            {busy ? "TEKSHIRILMOQDA…" : mode === "signup" ? "HISOB YARATISH" : mode === "recovery" ? "TIKLASH HAVOLASINI YUBORISH" : "KIRISH"}
+            {busy ? "TEKSHIRILMOQDA…" : mode === "signup" ? "HISOB YARATISH" : mode === "recovery" ? "TIKLASH HAVOLASINI YUBORISH" : locked ? "YANGI PAROLNI SAQLASH" : "KIRISH"}
+            <span aria-hidden="true">↗</span>
+          </button>
+          <p className={"home-ai-auth-status " + status.type} role="status" aria-live="polite">{status.text}</p>
+        </form>
+        {!locked && (
+          <div className="home-ai-auth-switch">
+            {mode === "signin" ? (
+              <>
+                <button type="button" onClick={() => setMode("signup")}>Hisob yaratish</button>
+                <button type="button" onClick={() => setMode("recovery")}>Parolni unutdingizmi?</button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setMode("signin")}>Kirish sahifasiga qaytish</button>
+            )}
+          </div>
+        )}
+        {locked && (
+          <div className="home-ai-auth-switch">
+            <button type="button" onClick={onCancelPasswordRecovery} disabled={busy}>Bekor qilish va hisobdan chiqish</button>
+          </div>
+        )}
+        <p className="home-ai-auth-privacy">Parolingiz ochiq sahifaga chiqarilmaydi. Himoya Supabase Auth orqali boshqariladi.</p>
+      </section>
+    </div>
+  );
+}
+
+function ProfileDialog({ open, user, onClose, onSaved }) {
+  const [displayName, setDisplayName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState({ type: "", text: "" });
+
+  useEffect(() => {
+    if (!open) return;
+    setDisplayName(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "");
+    setStatus({ type: "", text: "" });
+  }, [open, user?.id]);
+
+  if (!open || !user) return null;
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!supabase || busy) return;
+    setBusy(true);
+    setStatus({ type: "loading", text: "Profil saqlanmoqda…" });
+    try {
+      const updatedUser = await updateProfileDisplayName(supabase, displayName);
+      onSaved(updatedUser);
+      setStatus({ type: "success", text: "Ko‘rinadigan ismingiz yangilandi." });
+    } catch (error) {
+      setStatus({ type: "error", text: friendlyError(error) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="home-ai-modal-backdrop" role="presentation" onMouseDown={(event) => {
+      if (!busy && event.target === event.currentTarget) onClose();
+    }}>
+      <section className="home-ai-auth-modal" role="dialog" aria-modal="true" aria-labelledby="home-ai-profile-title" data-testid="home-ai-profile-dialog">
+        <button className="home-ai-modal-close" type="button" aria-label="Profil oynasini yopish" onClick={onClose} disabled={busy}>×</button>
+        <span className="home-ai-overline">TALQERIN IDENTITY / PROFILE</span>
+        <h3 id="home-ai-profile-title">Profil sozlamalari</h3>
+        <p className="home-ai-auth-copy">Hisobingizda ko‘rinadigan ism yoki taxallusni boshqaring. Email manzil o‘zgartirilmaydi.</p>
+        <form className="home-ai-auth-form" onSubmit={handleSubmit}>
+          <label>Email manzil / FAQAT KO‘RISH
+            <input type="email" value={user.email || ""} readOnly aria-label="Email manzil, faqat o‘qish uchun" />
+          </label>
+          <label>Ko‘rinadigan ism yoki taxallus
+            <input
+              type="text"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              autoComplete="nickname"
+              minLength="2"
+              maxLength="80"
+              placeholder="Ism yoki taxallus"
+              required
+            />
+          </label>
+          <button className="home-ai-primary-button" type="submit" disabled={busy}>
+            {busy ? "SAQLANMOQDA…" : "O‘ZGARISHLARNI SAQLASH"}
             <span aria-hidden="true">↗</span>
           </button>
           <p className={"home-ai-auth-status " + status.type} role="status" aria-live="polite">{status.text}</p>
         </form>
         <div className="home-ai-auth-switch">
-          {mode === "signin" ? (
-            <>
-              <button type="button" onClick={() => setMode("signup")}>Hisob yaratish</button>
-              <button type="button" onClick={() => setMode("recovery")}>Parolni unutdingizmi?</button>
-            </>
-          ) : (
-            <button type="button" onClick={() => setMode("signin")}>Kirish sahifasiga qaytish</button>
-          )}
+          <button type="button" onClick={onClose} disabled={busy}>Yopish</button>
         </div>
-        <p className="home-ai-auth-privacy">Parolingiz ochiq sahifaga chiqarilmaydi. Himoya Supabase Auth orqali boshqariladi.</p>
+        <p className="home-ai-auth-privacy">Qo‘shimcha telefon, manzil yoki tug‘ilgan sana yig‘ilmaydi. Profil nomi Supabase Auth metadata’da saqlanadi.</p>
       </section>
     </div>
   );
@@ -153,6 +248,7 @@ export default function HomepageAssistant() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [authMode, setAuthMode] = useState("signin");
   const [conversations, setConversations] = useState([]);
   const [currentId, setCurrentId] = useState(null);
@@ -181,9 +277,15 @@ export default function HomepageAssistant() {
       setSession(data?.session || null);
       setAuthReady(true);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
       setAuthReady(true);
+      if (event === "PASSWORD_RECOVERY") {
+        setAuthMode("update-password");
+        setAuthOpen(true);
+        setError("");
+        setSavedNotice("");
+      }
     });
     return () => {
       active = false;
@@ -369,7 +471,10 @@ export default function HomepageAssistant() {
     if (!supabase) return;
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) setError("Hisobdan chiqishda muammo yuz berdi.");
-    else startNewChat();
+    else {
+      setProfileOpen(false);
+      startNewChat();
+    }
   }
 
   async function exportCurrentConversation() {
@@ -478,6 +583,7 @@ export default function HomepageAssistant() {
                 {user ? (
                   <>
                     <span title={user.email}>{displayName}</span>
+                    <button className="home-ai-profile-button" type="button" onClick={() => setProfileOpen(true)} disabled={exporting} aria-label="Profil sozlamalarini ochish" title="Profil sozlamalari">PROFIL</button>
                     <button
                       className="home-ai-export"
                       type="button"
@@ -570,12 +676,32 @@ export default function HomepageAssistant() {
         <div className="home-ai-bottomline"><span>DESIGNED FOR THINKING / BUILT IN UZBEKISTAN</span><span>SUPABASE AUTH + ROW LEVEL SECURITY <i>✳</i> PROVIDER REVIEW</span></div>
       </div>
 
+      <ProfileDialog
+        open={profileOpen}
+        user={user}
+        onClose={() => setProfileOpen(false)}
+        onSaved={(updatedUser) => {
+          setSession((current) => current ? { ...current, user: updatedUser } : current);
+          setSavedNotice("Profil ma’lumoti yangilandi.");
+        }}
+      />
       <AuthDialog
         open={authOpen}
         mode={authMode}
         setMode={(nextMode) => { setAuthMode(nextMode); setError(""); }}
         onClose={() => setAuthOpen(false)}
         onAuthenticated={() => { setAuthOpen(false); setAuthMode("signin"); }}
+        onPasswordUpdated={() => { setAuthMode("signin"); setSavedNotice("Parolingiz muvaffaqiyatli yangilandi."); }}
+        onCancelPasswordRecovery={async () => {
+          const { error: cancelError } = await supabase.auth.signOut();
+          if (cancelError) {
+            setError("Tiklash jarayonidan chiqishda xatolik yuz berdi.");
+            return;
+          }
+          setAuthOpen(false);
+          setAuthMode("signin");
+          setSavedNotice("");
+        }}
       />
       {!isSupabaseConfigured && <p className="home-ai-config-warning" role="alert">AI tizimi vaqtincha sozlanmagan. Keyinroq qayta urinib ko‘ring.</p>}
     </section>

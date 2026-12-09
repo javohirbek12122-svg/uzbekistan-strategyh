@@ -140,19 +140,54 @@ class SceneErrorBoundary extends Component {
 function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const homeBase = import.meta.env.BASE_URL;
-  const links = [
-    { href: "#ai-assistant", label: "AI yordamchi", featured: true },
-    { href: "#command-center", label: "Boshqaruv", route: "command-center" },
-    { href: "#strategy", label: "Model" },
-    { href: "#services", label: "Xizmatlar" },
-    { href: "#work", label: "Portfolio" },
-    { href: "#projects", label: "50 loyiha" },
-    { href: "#technology-observatory", label: "Chip Lab" },
-    { href: "#prooflab", label: "ProofLab", route: "prooflab" },
-    { href: "#media", label: "Media", route: "media" },
-    { href: "#articles", label: "Maqolalar", route: "articles" },
-    { href: "#library", label: "Kutubxona", route: "library" },
-    { href: "#pilot-workspace", label: "Pilot" }
+  const groups = [
+    {
+      label: "STUDIO",
+      number: "01",
+      items: [
+        { href: "#studio", label: "Missiya" },
+        { href: "#strategy", label: "Model" },
+        { href: "#services", label: "Xizmatlar" },
+        { href: "#process", label: "Ish jarayoni" }
+      ]
+    },
+    {
+      label: "PORTFOLIO",
+      number: "02",
+      items: [
+        { href: "#work", label: "Loyihalar" },
+        { href: "#projects", label: "50 loyiha katalogi" }
+      ]
+    },
+    {
+      label: "LAB",
+      number: "03",
+      items: [
+        { href: "#ai-assistant", label: "AI yordamchi", route: "assistant", note: "Shaxsiy suhbat maydoni" },
+        { href: "#technology-observatory", label: "Chip Lab", route: "chip-lab", note: "Mikrochip texnologiyasi" },
+        { href: "#algorithmic-tree", label: "Algoritmik daraxt", route: "tree", note: "Jonli generativ tizim" },
+        { href: "#prooflab", label: "ProofLab", route: "prooflab", note: "Tajriba va dalil" }
+      ]
+    },
+    {
+      label: "RESURSLAR",
+      number: "04",
+      items: [
+        { href: "#media", label: "Media", route: "media" },
+        { href: "#articles", label: "Maqolalar", route: "articles" },
+        { href: "#library", label: "Kutubxona", route: "library" }
+      ]
+    },
+    {
+      label: "BOSHQARUV",
+      number: "05",
+      items: [
+        { href: "#command-center", label: "Boshqaruv markazi", route: "command-center" },
+        { href: "#pilot-workspace", label: "Pilot ish maydoni" },
+        { href: "#brief", label: "Loyiha brifi" },
+        { href: "#faq", label: "Savol-javob" }
+      ]
+    }
   ];
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -164,16 +199,34 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
     <>
       <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
       <header className="site-header">
-        <a className="wordmark" href={standalonePage ? homeBase : "#top"} aria-label="TALQERIN bosh sahifa">TALQERIN</a>
+        <a className="wordmark" href={standalonePage ? homeBase : "#top"} aria-label="TALQERIN bosh sahifa"><b>TALQERIN</b><sup>®</sup><small>INDEPENDENT DIGITAL STUDIO</small></a>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
-          {links.map((item, index) => {
-            const href = item.route ? item.href : standalonePage ? `${homeBase}${item.href}` : item.href;
-            return (
-              <span className={item.featured ? "nav-entry nav-entry-featured" : "nav-entry"} key={item.href}>
-                <a href={href} aria-current={item.route && independentRoute === item.route ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}<sup>0{index + 1}</sup></a>
-              </span>
-            );
-          })}
+          <a className="nav-home" href={standalonePage ? homeBase : "#top"} onClick={() => setMenuOpen(false)}>BOSH SAHIFA</a>
+          {groups.map((group) => (
+            <details className="nav-dropdown" name="talqerin-nav-groups" key={group.label}>
+              <summary>{group.label}<sup>{group.number}</sup></summary>
+              <div className="nav-dropdown-panel">
+                {group.items.map((item) => {
+                  const href = item.route ? item.href : standalonePage ? homeBase + item.href : item.href;
+                  const isActive = item.route && independentRoute === item.route;
+                  return (
+                    <a
+                      href={href}
+                      key={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={(event) => {
+                        setMenuOpen(false);
+                        event.currentTarget.closest("details")?.removeAttribute("open");
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      {item.note && <small>{item.note}</small>}
+                    </a>
+                  );
+                })}
+              </div>
+            </details>
+          ))}
         </nav>
         <div className="header-cta-wrap">
           <UzbekistanFlagButton onClick={onOpenUzbekistanFact} />
@@ -507,7 +560,15 @@ function readWorkbenchRoute() {
 
 function readIndependentRoute() {
   const route = window.location.hash.slice(1);
-  return ["media", "articles", "library", "prooflab", "command-center"].includes(route) ? route : null;
+  const aliases = {
+    "ai-assistant": "assistant",
+    "technology-observatory": "chip-lab",
+    "algorithmic-tree": "tree"
+  };
+  const normalized = aliases[route] || route;
+  return ["assistant", "chip-lab", "tree", "media", "articles", "library", "prooflab", "command-center"].includes(normalized)
+    ? normalized
+    : null;
 }
 
 const HOME_META = {
@@ -516,6 +577,18 @@ const HOME_META = {
 };
 
 const INDEPENDENT_META = {
+  assistant: {
+    title: "TALQERIN AI — Shaxsiy yordamchi va suhbat maydoni",
+    description: "TALQERIN AI yordamchisi: shaxsiy suhbatlar tarixini saqlash va boshqarish uchun mustaqil ish maydoni. Model javoblari provayder xavfsizligi tekshirilguncha vaqtincha o‘chiq."
+  },
+  "chip-lab": {
+    title: "TALQERIN Chip Lab — Mikrochip texnologiyasi",
+    description: "Mikrochip arxitekturasi, wafer xaritasi va yarimo‘tkazgich ishlab chiqarishning 12 bosqichini interaktiv o‘rganish."
+  },
+  tree: {
+    title: "TALQERIN Generative Lab — Algoritmik daraxt",
+    description: "Interaktiv 3D algoritmik daraxt, parametrli generativ shakllar va jarayonlarning vizual atlasi."
+  },
   "command-center": {
     title: "TALQERIN Command Center — Boshqaruv markazi",
     description: "TALQERIN Studio, Lab va Products modullarini bir joydan ochish, vazifalarni tartibga solish va ish jarayonini boshqarish markazi."
@@ -537,6 +610,97 @@ const INDEPENDENT_META = {
     description: "Gipoteza, o‘lchov va statistik tahlilni brauzerda bajarish uchun TALQERIN tadqiqot prototipi."
   }
 };
+
+function IndependentPageIntro({ number, eyebrow, title, description }) {
+  return (
+    <section className="independent-page-intro section-wrap">
+      <div>
+        <span className="eyebrow">{number} / {eyebrow}</span>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </div>
+      <a className="independent-home-link" href={import.meta.env.BASE_URL}>← BOSH SAHIFAGA QAYTISH</a>
+    </section>
+  );
+}
+
+function IndependentLabDirectory() {
+  const modules = [
+    {
+      number: "01",
+      title: "AI yordamchi",
+      category: "TALQERIN INTELLIGENCE",
+      description: "Shaxsiy suhbatlar, g‘oyalar va saqlangan ish tarixini boshqaring.",
+      href: "#ai-assistant",
+      symbol: "✳",
+      tone: "assistant"
+    },
+    {
+      number: "02",
+      title: "Chip Lab",
+      category: "TECHNOLOGY OBSERVATORY",
+      description: "Mikrochip qanday tuzilishi va ishlab chiqarilishini bosqichma-bosqich o‘rganing.",
+      href: "#technology-observatory",
+      symbol: "▦",
+      tone: "chip"
+    },
+    {
+      number: "03",
+      title: "Algoritmik daraxt",
+      category: "GENERATIVE SYSTEMS",
+      description: "Jonli 3D generativ daraxt va vizual jarayonlar atlasini kuzating.",
+      href: "#algorithmic-tree",
+      symbol: "✥",
+      tone: "tree"
+    }
+  ];
+
+  return (
+    <section className="lab-directory section-wrap" aria-labelledby="lab-directory-title">
+      <div className="lab-directory-topline">
+        <span>LAB / INTERACTIVE SPACES</span>
+        <span>THREE INDEPENDENT EXPERIENCES</span>
+      </div>
+      <div className="lab-directory-heading">
+        <div>
+          <span className="eyebrow">TALQERIN / LAB PORTALS</span>
+          <h2 id="lab-directory-title">Murakkab tajribalar.<br /><em>O‘z sahifasida.</em></h2>
+        </div>
+        <p>Har bir laboratoriya alohida ish maydonida ochiladi. Bosh sahifa esa studiya, yondashuv va loyihalar haqida aniq tasavvur beradi.</p>
+      </div>
+      <div className="lab-directory-grid">
+        {modules.map((item) => (
+          <a className={"lab-portal-card lab-portal-" + item.tone} href={item.href} key={item.number}>
+            <div className="lab-portal-top">
+              <span>{item.number} / MODULE</span>
+              <span className="lab-portal-arrow" aria-hidden="true">↗</span>
+            </div>
+            <span className="lab-portal-symbol" aria-hidden="true">{item.symbol}</span>
+            <div className="lab-portal-copy">
+              <span>{item.category}</span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+            <div className="lab-portal-bottom">
+              <span>ALOHIDA SAHIFANI OCHISH</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function LabModuleLoading({ label }) {
+  return (
+    <div className="route-loading section-wrap" role="status">
+      <span className="eyebrow">TALQERIN / LAB LOADING</span>
+      <h2>{label} yuklanmoqda.</h2>
+      <p>Interaktiv modul resurslari tayyorlanmoqda...</p>
+    </div>
+  );
+}
 
 function RouteLoading({ label }) {
   return (
@@ -821,6 +985,45 @@ export default function App() {
             <ProjectPage id={projectRoute} />
           </Suspense>
         </main>
+      ) : independentRoute === "assistant" ? (
+        <main id="main-content" className="independent-lab-main" tabIndex="-1">
+          <IndependentPageIntro
+            number="01"
+            eyebrow="TALQERIN INTELLIGENCE"
+            title="AI yordamchi"
+            description="Shaxsiy suhbatlar, saqlangan tarix va g‘oyalar ustida ishlash uchun alohida ish maydoni. AI javoblari mos provayder tanlanguncha o‘chiq."
+          />
+          <Suspense fallback={<LabModuleLoading label="AI yordamchi" />}>
+            <HomepageAssistant />
+          </Suspense>
+        </main>
+      ) : independentRoute === "chip-lab" ? (
+        <main id="main-content" className="independent-lab-main" tabIndex="-1">
+          <IndependentPageIntro
+            number="02"
+            eyebrow="TECHNOLOGY OBSERVATORY"
+            title="Chip Lab"
+            description="Mikrochipning tuzilishi, qatlamlari va ishlab chiqarish jarayonini uch xil ko‘rinishda, 12 bosqichli interaktiv kuzatuv orqali o‘rganing."
+          />
+          <Suspense fallback={<LabModuleLoading label="Chip Lab" />}>
+            <TechnologyObservatory />
+          </Suspense>
+        </main>
+      ) : independentRoute === "tree" ? (
+        <main id="main-content" className="independent-lab-main" tabIndex="-1">
+          <IndependentPageIntro
+            number="03"
+            eyebrow="GENERATIVE SYSTEMS"
+            title="Algoritmik daraxt"
+            description="Parametrlar bilan boshqariladigan jonli 3D daraxt va vizual atlas orqali algoritmik tizimlarning qanday o‘sishi va bog‘lanishini kuzating."
+          />
+          <Suspense fallback={<LabModuleLoading label="Algoritmik daraxt" />}>
+            <AlgorithmicTree />
+          </Suspense>
+          <Suspense fallback={<LabModuleLoading label="Vizual atlas" />}>
+            <LivingAtlas />
+          </Suspense>
+        </main>
       ) : independentRoute === "media" ? (
         <Suspense fallback={<RouteLoading label="Media katalogi" />}>
           <MediaPage />
@@ -857,9 +1060,9 @@ export default function App() {
             <i className="network-formula formula-09">lim n→∞</i>
           </div>
           <div className="hero-copy">
-            <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI / TOSHKENT</div>
+            <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI <i>/</i> TOSHKENT, O‘ZBEKISTON</div>
             <h1 className="hero-title"><span className="hero-title-line">MUAMMODAN</span><span className="hero-title-line title-second">YECHIMGACHA<span className="title-period">.</span></span></h1>
-            <p className="hero-description">TALQERIN — real muammolarni o‘rganib, ularni foydali raqamli yechimlarga aylantiradigan mustaqil studiya. Ta’lim va yoshlar ekotizimi, biznes hamda tashkilotlar uchun web-platformalar, prototiplar va raqamli vositalar yaratamiz.</p>
+            <p className="hero-description">Real muammolarni tadqiqot va prototip orqali tekshiramiz. Ta’lim, biznes va tashkilotlar uchun ishlaydigan raqamli platformalar hamda foydali texnologiyalar yaratamiz.</p>
             <div className="hero-audience-block" aria-label="TALQERIN ustuvor yo‘nalishlari">
               <span className="hero-audience-label">KIMLAR UCHUN</span>
               <div className="hero-audience">
@@ -876,8 +1079,9 @@ export default function App() {
 
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
 
-        <Suspense fallback={<section className="home-ai-section section-wrap" aria-label="AI yordamchi"><span className="home-ai-overline">TALQERIN INTELLIGENCE / LOADING…</span></section>}><HomepageAssistant /></Suspense>
-        <DeferredSection component={TechnologyObservatory} anchorId="technology-observatory" label="Technology Observatory" minHeight={1060} />
+        <IndependentLabDirectory />
+
+
 
 
         <section className="intro section-wrap" id="studio" data-enter="soft-rise">
@@ -911,14 +1115,12 @@ export default function App() {
         <DeferredSection component={PilotWorkspace} anchorId="pilot-workspace" label="Pilot ish maydoni" minHeight={880} />
         <DeferredSection component={ProjectLibrary} anchorId="projects" label="50 loyiha katalogi" minHeight={1080} />
         <Process />
-        <Suspense fallback={<section className="living-tree-section section-wrap" aria-label="Algoritmik daraxt"><span className="living-tree-overline">TALQERIN / GENERATIVE SYSTEM LOADING…</span></section>}><AlgorithmicTree /></Suspense>
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
         <section className="manifesto section-wrap" data-enter="fade-focus"><div className="manifesto-top reveal"><span className="eyebrow">11 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
 
         <Faq />
-        <Suspense fallback={<section className="living-atlas-section section-wrap" aria-label="Vizual atlas"><span className="living-tree-overline">VISUAL ATLAS / LOADING…</span></section>}><LivingAtlas /></Suspense>
 
         <section className="contact section-wrap" id="contact" data-enter="rise-wide">
           <SectionHeading index="13" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
@@ -936,7 +1138,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#command-center`}>COMMAND CENTER</a><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href={`${import.meta.env.BASE_URL}#technology-observatory`}>CHIP LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={import.meta.env.BASE_URL + "#command-center"}>COMMAND CENTER</a><a href={import.meta.env.BASE_URL + "#strategy"}>MODEL</a><a href={import.meta.env.BASE_URL + "#work"}>WORK</a><a href={import.meta.env.BASE_URL + "#projects"}>TALQERIN LAB</a><a href={import.meta.env.BASE_URL + "#ai-assistant"}>AI YORDAMCHI</a><a href={import.meta.env.BASE_URL + "#technology-observatory"}>CHIP LAB</a><a href={import.meta.env.BASE_URL + "#algorithmic-tree"}>ALGORITHMIC TREE</a><a href={import.meta.env.BASE_URL + "#media"}>MEDIA</a><a href={import.meta.env.BASE_URL + "#articles"}>MAQOLALAR</a><a href={import.meta.env.BASE_URL + "#library"}>KUTUBXONA</a><a href={import.meta.env.BASE_URL + "#prooflab"}>PROOFLAB</a><a href={import.meta.env.BASE_URL + "#brief"}>BRIEF</a><a href={import.meta.env.BASE_URL + "#faq"}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>

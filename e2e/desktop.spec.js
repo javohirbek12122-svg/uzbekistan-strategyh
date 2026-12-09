@@ -209,7 +209,8 @@ test("Media, Articles and Library paginate 100 curated resources and preserve wo
   await expect(page.locator(".space-results-count")).toContainText("12 / 35");
   await page.getByRole("button", { name: "Barchasi", exact: true }).click();
 
-  await page.locator('.nav-entry a[href="#articles"]').click();
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
+  await page.locator('.nav-dropdown-panel a[href="#articles"]').click();
   await expect(page).toHaveURL(/#articles$/);
   await expect(page).toHaveTitle(/TALQERIN Maqolalar/);
   await expect(page.locator('[data-space="articles"]')).toBeVisible();
@@ -223,7 +224,8 @@ test("Media, Articles and Library paginate 100 curated resources and preserve wo
   await expect(page.locator(".space-article-card").first()).toContainText("TALQERIN / Tahliliy qayd");
   await expect(page.locator(".space-article-card").first().getByRole("link", { name: /Asl manbani o‘qish/ })).toHaveAttribute("target", "_blank");
 
-  await page.locator('.nav-entry a[href="#library"]').click();
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
+  await page.locator('.nav-dropdown-panel a[href="#library"]').click();
   await expect(page).toHaveURL(/#library$/);
   await expect(page).toHaveTitle(/TALQERIN Kutubxona/);
   await expect(page.locator('[data-space="library"]')).toBeVisible();
@@ -245,6 +247,7 @@ test("tablet header switches to the compact menu before navigation becomes crowd
   await expect(menu).toBeVisible();
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
   await expect(page.locator('[data-space="media"]')).toBeVisible();

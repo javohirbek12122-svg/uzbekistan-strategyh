@@ -7,9 +7,34 @@ test("mobile menu opens, navigates and closes", async ({ page }) => {
   await menuButton.click();
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
 
-  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).getByRole("link", { name: /Xizmatlar/ }).click();
+  const nav = page.getByRole("navigation", { name: "Asosiy navigatsiya" });
+  await nav.locator(".nav-dropdown").nth(0).locator("summary").click();
+  await nav.getByRole("link", { name: /Xizmatlar/ }).click();
   await expect(page).toHaveURL(/#services$/);
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+});
+
+test("sticky header and opened navigation align at phone, tablet and compact desktop widths", async ({ page }) => {
+  for (const width of [390, 768, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = page.locator(".site-header");
+    const toggle = page.locator(".menu-toggle");
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    const layout = await page.evaluate(() => {
+      const header = document.querySelector(".site-header");
+      const nav = document.querySelector("#main-navigation");
+      return {
+        headerHeight: Number.parseFloat(getComputedStyle(header).height),
+        menuTop: Number.parseFloat(getComputedStyle(nav).top)
+      };
+    });
+    expect(layout.menuTop, "navigation top matches the header height at " + width + "px")
+      .toBe(layout.headerHeight);
+  }
 });
 
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
@@ -135,6 +160,10 @@ test("all three 100-item editorial spaces paginate and fit the mobile viewport",
 
   await page.locator(".menu-toggle").click();
   await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "true");
+  const headerBox = await page.locator(".site-header").boundingBox();
+  const menuBox = await page.locator("#main-navigation").boundingBox();
+  expect(menuBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1);
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
   await expect(page.locator('[data-space="media"]')).toBeVisible();
@@ -172,6 +201,7 @@ test("ProofLab remains usable on a narrow mobile viewport", async ({ page }) => 
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 
   await page.locator(".menu-toggle").click();
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
 });

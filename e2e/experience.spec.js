@@ -70,7 +70,7 @@ test("reduced-motion preference disables entrance animations without hiding sect
 
 
 test("homepage private workspace exposes account access and pauses model replies", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#ai-assistant");
   const workspace = page.locator("#ai-assistant");
   await expect(workspace).toBeVisible();
   await expect(workspace).toContainText("PRIVATE CONVERSATION CONSOLE");
@@ -108,4 +108,78 @@ test("procedural tree and visual atlas respond to user interaction", async ({ pa
   await atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ }).click();
   await expect(atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ })).toHaveAttribute("aria-selected", "true");
   await expect(atlas.locator("#living-atlas-detail")).toContainText("TIZIM ARXITEKTURASI");
+});
+
+
+test("AI, Chip Lab and the algorithmic tree open as separate independent pages", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#ai-assistant")).toHaveCount(0);
+  await expect(page.locator("#algorithmic-tree")).toHaveCount(0);
+  await expect(page.getByTestId("chip-observatory")).toHaveCount(0);
+
+  const nav = page.getByRole("navigation", { name: "Asosiy navigatsiya" });
+  await expect(nav.locator(".nav-dropdown")).toHaveCount(5);
+  const header = page.locator(".site-header");
+  await expect(header).toHaveCSS("position", "sticky");
+  await nav.locator(".nav-dropdown").nth(0).locator("summary").click();
+  await expect(nav.locator("details[open]")).toHaveCount(1);
+  await nav.locator(".nav-dropdown").nth(3).locator("summary").click();
+  await expect(nav.locator("details[open]")).toHaveCount(1);
+  await expect(nav.locator(".nav-dropdown").nth(3)).toHaveAttribute("open", "");
+  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
+  await nav.getByRole("link", { name: /Chip Lab/ }).click();
+  await expect(page).toHaveURL(/#technology-observatory$/);
+  await expect(page.getByTestId("chip-observatory")).toBeVisible();
+
+  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
+  await nav.getByRole("link", { name: /Algoritmik daraxt/ }).click();
+  await expect(page).toHaveURL(/#algorithmic-tree$/);
+  await expect(page.locator("#algorithmic-tree")).toBeVisible();
+  await expect(page.locator("#living-atlas")).toBeVisible();
+
+  await nav.locator(".nav-dropdown").nth(2).locator("summary").click();
+  await nav.getByRole("link", { name: /AI yordamchi/ }).click();
+  await expect(page).toHaveURL(/#ai-assistant$/);
+  await expect(page.locator("#ai-assistant")).toBeVisible();
+  await expect(page.locator("#ai-assistant")).toContainText("INTEGRATION PAUSED");
+});
+
+
+test("homepage lab portal cards open independent modules without embedding them in the hero", async ({ page }) => {
+  await page.goto("/");
+  const directory = page.locator(".lab-directory");
+  await expect(directory).toBeVisible();
+  await expect(directory.locator(".lab-portal-card")).toHaveCount(3);
+  await expect(directory.locator("#lab-directory-title")).toContainText("O‘z sahifasida");
+  const portalBottoms = directory.locator(".lab-portal-bottom");
+  await expect(portalBottoms).toHaveCount(3);
+  for (let index = 0; index < 3; index += 1) {
+    await expect(portalBottoms.nth(index)).toContainText("ALOHIDA SAHIFANI OCHISH");
+  }
+
+  const expected = [
+    ["AI yordamchi", "#ai-assistant"],
+    ["Chip Lab", "#technology-observatory"],
+    ["Algoritmik daraxt", "#algorithmic-tree"]
+  ];
+  const cards = directory.locator(".lab-portal-card");
+  for (const [index, [label, href]] of expected.entries()) {
+    const card = cards.nth(index);
+    await expect(card).toHaveAttribute("href", href);
+    await expect(card.getByRole("heading", { name: label })).toBeVisible();
+  }
+
+  await expect(page.locator("#ai-assistant")).toHaveCount(0);
+  await expect(page.locator("#technology-observatory")).toHaveCount(0);
+  await expect(page.locator("#algorithmic-tree")).toHaveCount(0);
+
+  for (const width of [320, 360, 390, 768, 900, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(directory).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document, "lab portal overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
 });
