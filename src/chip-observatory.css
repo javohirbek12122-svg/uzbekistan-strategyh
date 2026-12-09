@@ -10,7 +10,7 @@
   border-radius: clamp(22px, 2.5vw, 34px);
   background:
     radial-gradient(ellipse at 82% 24%, rgba(31, 139, 147, .2), transparent 39%),
-    radial-gradient(ellipse at 6% 93%, rgba(215, 247, 106, .075), transparent 36%),
+    radial-gradient(ellipse at 6% 93%, rgba(168,232,255, .075), transparent 36%),
     linear-gradient(135deg, #0b1717 0%, #0a1112 49%, #0d1713 100%);
   box-shadow: 0 32px 100px rgba(0, 0, 0, .28), inset 0 1px rgba(255,255,255,.035);
 }
