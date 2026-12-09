@@ -245,6 +245,7 @@ test("tablet header switches to the compact menu before navigation becomes crowd
   await expect(menu).toBeVisible();
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).getByText("RESURSLAR", { exact: true }).click();
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
   await expect(page.locator('[data-space="media"]')).toBeVisible();
