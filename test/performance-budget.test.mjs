@@ -19,9 +19,9 @@ function extractAssetNames(html, expression) {
 test("critical homepage assets stay within the compressed transfer budget", async () => {
   const html = (await readDist("index.html")).toString("utf8");
   const names = new Set([
-    ...extractAssetNames(html, /<script\\b[^>]*src="([^"]+\\.js)"/g),
-    ...extractAssetNames(html, /<link\\b[^>]*rel="modulepreload"[^>]*href="([^"]+\\.js)"/g),
-    ...extractAssetNames(html, /<link\\b[^>]*rel="stylesheet"[^>]*href="([^"]+\\.css)"/g)
+    ...extractAssetNames(html, /<script\b[^>]*src="([^"]+\.js)"/g),
+    ...extractAssetNames(html, /<link\b[^>]*rel="modulepreload"[^>]*href="([^"]+\.js)"/g),
+    ...extractAssetNames(html, /<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+\.css)"/g)
   ]);
 
   assert.ok(names.size >= 2, "homepage entry, vendor and stylesheet assets are present");
@@ -56,7 +56,7 @@ test("large globe imagery is optional and the initial procedural texture is smal
   const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
   const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
 
-  assert.match(hero, /canvas\\.width = 1024;\\s*canvas\\.height = 512;/);
+  assert.match(hero, /canvas\.width = 1024;\s*canvas\.height = 512;/);
   assert.ok(!hero.includes("highResolutionTextureTimer"));
   assert.ok(!hero.includes("highResolutionTextureIdle"));
   assert.ok(hero.includes("loadHistoricalEarthTexture();"));
