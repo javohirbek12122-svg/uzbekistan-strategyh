@@ -451,19 +451,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .site-footer > div { display: flex; gap: 22px; }
 .back-to-top { position: fixed; z-index: 30; right: 24px; bottom: 24px; width: 40px; height: 40px; border: 1px solid rgba(168,232,255,.4); border-radius: 50%; display: grid; place-items: center; color: var(--acid); background: rgba(8,10,8,.7); backdrop-filter: blur(8px); transition: transform .2s ease, background .2s ease; }
 .back-to-top:hover { transform: translateY(-4px); background: rgba(168,232,255,.1); }
-.page-grain { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .035; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
-
-/* Breakpoints */
-@media (max-width: 1100px) {
-  .section-wrap, .site-header { width: min(100% - 64px, 1440px); }
-  .hero { grid-template-columns: 1fr .85fr; min-height: 690px; }
-  .hero-title { font-size: clamp(62px, 9vw, 112px); }
-  .hero-art { min-height: 480px; }
-  .hero-scene { height: 440px; }
-  .project-visual { height: clamp(250px, 35vw, 370px); }
-  .playground-controls { padding: 26px; }
-  .brief-grid, .faq-grid { gap: 5%; }
-}
+.page-grain { display: none; } /* The old full-screen SVG turbulence filter was costly to repaint. */
 @media (max-width: 800px) {
   .section-wrap, .site-header { width: calc(100% - 44px); }
   .site-header { height: 74px; }
