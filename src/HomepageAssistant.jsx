@@ -484,8 +484,8 @@ export default function HomepageAssistant() {
                       onClick={exportCurrentConversation}
                       disabled={!messages.length || !currentId || busy || exporting || messagesLoading}
                       aria-busy={exporting}
-                      aria-label="Joriy suhbatni Markdown fayli sifatida yuklab olish"
-                      title="Suhbatni Markdown formatida eksport qilish"
+                      aria-label="Joriy suhbatning barcha xabarlarini Markdown fayli sifatida yuklab olish"
+                      title="Butun suhbat tarixini Markdown formatida eksport qilish"
                     >{exporting ? "YUKLANMOQDA…" : "EKSPORT"}</button>
                     <button type="button" onClick={signOut} disabled={exporting}>CHIQISH</button>
                   </>
