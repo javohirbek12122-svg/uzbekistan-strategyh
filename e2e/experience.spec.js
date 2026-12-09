@@ -151,7 +151,11 @@ test("homepage lab portal cards open independent modules without embedding them 
   await expect(directory).toBeVisible();
   await expect(directory.locator(".lab-portal-card")).toHaveCount(3);
   await expect(directory.locator("#lab-directory-title")).toContainText("O‘z sahifasida");
-  await expect(directory.locator(".lab-portal-bottom")).toContainText("ALOHIDA SAHIFANI OCHISH");
+  const portalBottoms = directory.locator(".lab-portal-bottom");
+  await expect(portalBottoms).toHaveCount(3);
+  for (let index = 0; index < 3; index += 1) {
+    await expect(portalBottoms.nth(index)).toContainText("ALOHIDA SAHIFANI OCHISH");
+  }
 
   const expected = [
     ["AI yordamchi", "#ai-assistant"],
