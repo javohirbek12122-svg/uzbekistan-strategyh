@@ -104,7 +104,7 @@ test("procedural tree and visual atlas respond to user interaction", async ({ pa
   await expect(atlas.locator(".living-atlas-card")).toHaveCount(4);
   await expect(atlas.locator(".living-atlas-image")).toBeVisible();
   await expect(atlas.locator(".living-atlas-image")).toHaveAttribute("aria-label", /TALQERIN/);
-  await expect(atlas.locator(".living-atlas-image")).toHaveCSS("background-image", /talqerin-visual-atlas\\.webp/);
+  await expect(atlas.locator(".living-atlas-image")).toHaveCSS("background-image", /talqerin-visual-atlas\.webp/);
   await atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ }).click();
   await expect(atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ })).toHaveAttribute("aria-selected", "true");
   await expect(atlas.locator("#living-atlas-detail")).toContainText("TIZIM ARXITEKTURASI");
