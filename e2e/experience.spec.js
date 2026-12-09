@@ -67,3 +67,45 @@ test("reduced-motion preference disables entrance animations without hiding sect
   await expect(hero).toHaveCSS("opacity", "1");
   await expect(hero).toHaveCSS("animation-name", "none");
 });
+
+
+test("homepage private workspace exposes account access and pauses model replies", async ({ page }) => {
+  await page.goto("/");
+  const workspace = page.locator("#ai-assistant");
+  await expect(workspace).toBeVisible();
+  await expect(workspace).toContainText("PRIVATE CONVERSATION CONSOLE");
+  await expect(workspace).toContainText("INTEGRATION PAUSED");
+  await expect(workspace).toContainText("Yozishmalaringiz tarixga saqlanadi");
+  await expect(workspace.getByRole("button", { name: /HISOB YARATISH/ }).first()).toBeVisible();
+  await expect(workspace.locator("#home-ai-input")).toBeDisabled();
+  await workspace.getByRole("button", { name: /HISOB YARATISH/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("Email manzil")).toBeVisible();
+  await expect(dialog.getByLabel("Parol")).toBeVisible();
+});
+
+
+test("procedural tree and visual atlas respond to user interaction", async ({ page }) => {
+  await page.goto("/#algorithmic-tree");
+  const tree = page.locator("#algorithmic-tree");
+  await expect(tree).toBeVisible();
+  await expect(tree.locator("canvas.living-tree-canvas")).toBeAttached();
+  await expect(tree).toContainText("G‘oya ildiz otadi.");
+  await expect(tree.getByRole("slider", { name: /O‘SISH DARAJASI/ })).toHaveValue("100");
+  await tree.getByRole("button", { name: "SHABADA" }).click();
+  await expect(tree.getByRole("button", { name: "SHABADA" })).toHaveAttribute("aria-pressed", "true");
+  await tree.getByRole("button", { name: /YANGI URUG‘/ }).click();
+  await expect(tree.locator(".living-tree-frame-bottom")).toContainText("Yangi algoritmik shakl");
+
+  const atlas = page.locator("#living-atlas");
+  await atlas.scrollIntoViewIfNeeded();
+  await expect(atlas).toBeVisible();
+  await expect(atlas.locator(".living-atlas-card")).toHaveCount(4);
+  await expect(atlas.locator(".living-atlas-image")).toBeVisible();
+  await expect(atlas.locator(".living-atlas-image")).toHaveAttribute("aria-label", /TALQERIN/);
+  await expect(atlas.locator(".living-atlas-image")).toHaveCSS("background-image", /talqerin-visual-atlas\.webp/);
+  await atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ }).click();
+  await expect(atlas.getByRole("tab", { name: /Ildizlarni bog‘laymiz/ })).toHaveAttribute("aria-selected", "true");
+  await expect(atlas.locator("#living-atlas-detail")).toContainText("TIZIM ARXITEKTURASI");
+});

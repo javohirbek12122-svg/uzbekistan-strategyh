@@ -9,8 +9,12 @@ const ArticlesPage = lazy(() => import("./IndependentSpaces.jsx").then((module) 
 const LibraryPage = lazy(() => import("./IndependentSpaces.jsx").then((module) => ({ default: module.LibraryPage })));
 const ProofLabPage = lazy(() => import("./ProofLabPage.jsx"));
 const CommandCenterPage = lazy(() => import("./CommandCenter.jsx"));
+const HomepageAssistant = lazy(() => import("./HomepageAssistant.jsx"));
+const AlgorithmicTree = lazy(() => import("./LivingTreeSection.jsx"));
+const LivingAtlas = lazy(() => import("./LivingTreeSection.jsx").then((module) => ({ default: module.LivingAtlas })));
 
 const ProjectWorkbench = lazy(() => import("./ProjectWorkbench.jsx"));
+const TechnologyObservatory = lazy(() => import("./TechnologyObservatory.jsx"));
 
 const HeroScene = lazy(() => import("./HeroScene.jsx"));
 
@@ -137,11 +141,13 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const homeBase = import.meta.env.BASE_URL;
   const links = [
-    { href: "#command-center", label: "Boshqaruv", route: "command-center", featured: true },
+    { href: "#ai-assistant", label: "AI yordamchi", featured: true },
+    { href: "#command-center", label: "Boshqaruv", route: "command-center" },
     { href: "#strategy", label: "Model" },
     { href: "#services", label: "Xizmatlar" },
     { href: "#work", label: "Portfolio" },
     { href: "#projects", label: "50 loyiha" },
+    { href: "#technology-observatory", label: "Chip Lab" },
     { href: "#prooflab", label: "ProofLab", route: "prooflab" },
     { href: "#media", label: "Media", route: "media" },
     { href: "#articles", label: "Maqolalar", route: "articles" },
@@ -870,6 +876,10 @@ export default function App() {
 
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
 
+        <Suspense fallback={<section className="home-ai-section section-wrap" aria-label="AI yordamchi"><span className="home-ai-overline">TALQERIN INTELLIGENCE / LOADING…</span></section>}><HomepageAssistant /></Suspense>
+        <DeferredSection component={TechnologyObservatory} anchorId="technology-observatory" label="Technology Observatory" minHeight={1060} />
+
+
         <section className="intro section-wrap" id="studio" data-enter="soft-rise">
           <SectionHeading index="01" title="Missiyamiz" note="REAL MUAMMOLAR / FOYDALI TEXNOLOGIYA" />
           <div className="intro-grid"><h2 className="intro-title reveal">Real muammolar.<br /><em>Ishlaydigan yechimlar.</em></h2><div className="intro-copy reveal"><p>TALQERIN — mustaqil raqamli innovatsiya studiyasi. Biz avval muammoni va undan foydalanadigan insonlarni tushunamiz; keyin yechimni prototipda sinab, foydasi tasdiqlangan qismini mahsulotga aylantiramiz.</p><a className="under-link" href="#strategy">TALQERIN modelini ko‘rish <Arrow /></a></div></div>
@@ -901,12 +911,14 @@ export default function App() {
         <DeferredSection component={PilotWorkspace} anchorId="pilot-workspace" label="Pilot ish maydoni" minHeight={880} />
         <DeferredSection component={ProjectLibrary} anchorId="projects" label="50 loyiha katalogi" minHeight={1080} />
         <Process />
+        <Suspense fallback={<section className="living-tree-section section-wrap" aria-label="Algoritmik daraxt"><span className="living-tree-overline">TALQERIN / GENERATIVE SYSTEM LOADING…</span></section>}><AlgorithmicTree /></Suspense>
         <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
         <section className="manifesto section-wrap" data-enter="fade-focus"><div className="manifesto-top reveal"><span className="eyebrow">11 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
 
         <Faq />
+        <Suspense fallback={<section className="living-atlas-section section-wrap" aria-label="Vizual atlas"><span className="living-tree-overline">VISUAL ATLAS / LOADING…</span></section>}><LivingAtlas /></Suspense>
 
         <section className="contact section-wrap" id="contact" data-enter="rise-wide">
           <SectionHeading index="13" title="Start a conversation" note="LET’S BUILD WITH PURPOSE" />
@@ -924,7 +936,7 @@ export default function App() {
         </section>
       </main>
       )}
-      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#command-center`}>COMMAND CENTER</a><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
+      <footer className="site-footer section-wrap"><a className="wordmark" href={import.meta.env.BASE_URL}>TALQERIN</a><span>INDEPENDENT DIGITAL INNOVATION STUDIO</span><div><a href={`${import.meta.env.BASE_URL}#command-center`}>COMMAND CENTER</a><a href={`${import.meta.env.BASE_URL}#strategy`}>MODEL</a><a href={`${import.meta.env.BASE_URL}#work`}>WORK</a><a href={`${import.meta.env.BASE_URL}#projects`}>TALQERIN LAB</a><a href={`${import.meta.env.BASE_URL}#technology-observatory`}>CHIP LAB</a><a href="#media">MEDIA</a><a href="#articles">MAQOLALAR</a><a href="#library">KUTUBXONA</a><a href="#prooflab">PROOFLAB</a><a href={`${import.meta.env.BASE_URL}#brief`}>BRIEF</a><a href={`${import.meta.env.BASE_URL}#faq`}>FAQ</a></div><span>© 2026 — FROM PROBLEM TO PRODUCT.</span></footer>
       <a className="back-to-top" href="#top" aria-label="Sahifa boshiga qaytish">↑</a>
       <div className="page-grain" aria-hidden="true" />
     </div>

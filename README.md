@@ -32,6 +32,8 @@ Full positioning, audience, operating model and a 90-day execution roadmap are d
 - **Project brief configurator** — a four-step workflow for service, outcome, scope and timeline; the result can be copied or transferred directly into the contact form.
 - **Process timeline** — discover, define, build and refine.
 - **FAQ** — native accessible disclosure elements.
+- **Living system visual layer** — a procedural Three.js tree with wind, growth, drag/zoom and branch selection controls, followed by four original interactive vector diagrams explaining discovery, architecture, prototyping and evidence.
+- **TALQERIN personal workspace** — the homepage has Supabase email/password registration and login, per-user cloud conversation history, private message saving, and row-level security. Model-generated replies are paused until a provider with terms suitable for the site audience is confirmed. The Gemini key tested during setup was removed from Supabase Vault and its Edge Function now returns a paused status.
 - **Contact workflow** — submits only to the existing Supabase table `public.nova_contact_messages`; this legacy database identifier is retained to preserve the live schema, while the public brand is TALQERIN.
 - **Independent editorial spaces** — three separate public routes, each containing 100 curated entries: Media (40 videos, 25 podcasts/audio resources, 35 visual/interactive sources), Articles (100 original Uzbek editorial notes linked to their primary sources), and Library (100 learning resources in ten categories). Third-party media and article text are not mirrored; the original publisher remains credited and linked. See docs/EDITORIAL-CATALOGUE-100.md and docs/EDITORIAL-SPACES-ARCHITECTURE.md. The catalogues render 12 items at a time with a “load more” control, and their code/data are split into route-level lazy chunks so the homepage does not load all 300 records up front.
 - **TALQERIN ProofLab V1** — browser-side experiment workspace for pre-writing a hypothesis and protocol, comparing two numeric groups, calculating descriptive statistics, an exact or seeded Monte Carlo permutation comparison, and a percentile-bootstrap interval. History stays in localStorage; JSON reports can be exported. The tool shows methodological limits and does not claim causal proof. See docs/PROOFLAB-V1.md.
@@ -128,3 +130,6 @@ The project brief builder includes an optional **Discovery / Pilot Sprint** path
 
 - Evidence standard: see the public site's “From concept to evidence” section.
 - Case-study publishing checklist: `docs/CASE-STUDY-TEMPLATE.md`.
+
+
+Homepage personal-workspace notes: `docs/HOMEPAGE-AI-ASSISTANT.md`. Never store provider credentials in Vite variables, the browser bundle, GitHub files, or user-visible chat logs.
