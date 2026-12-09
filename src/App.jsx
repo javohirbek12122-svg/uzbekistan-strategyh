@@ -682,7 +682,7 @@ function IndependentLabDirectory() {
               <p>{item.description}</p>
             </div>
             <div className="lab-portal-bottom">
-              <span>ALOHIIDA SAHIFANI OCHISH</span>
+              <span>ALOHIDA SAHIFANI OCHISH</span>
               <span aria-hidden="true">→</span>
             </div>
           </a>
