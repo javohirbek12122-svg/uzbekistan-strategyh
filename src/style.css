@@ -2882,3 +2882,32 @@ body {
   .project-card, .strategy-pillar, .service-row { transition: none !important; }
   .project-card:hover, .strategy-pillar:hover { transform: none; }
 }
+
+
+/* Persistent navigation and reliable section targeting */
+html { scroll-padding-top: 104px; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  min-height: 86px;
+}
+section[id], main[id], footer[id] { scroll-margin-top: 104px; }
+.nav-dropdown[open] { z-index: 2; }
+.nav-dropdown-panel { max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
+.nav-dropdown-panel::-webkit-scrollbar { width: 5px; }
+.nav-dropdown-panel::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(168,232,255,.25);
+}
+@media (max-width:1080px) {
+  html { scroll-padding-top: 88px; }
+  section[id], main[id], footer[id] { scroll-margin-top: 88px; }
+  .site-header { min-height: 82px; }
+  .site-header .main-nav { z-index: 82; }
+}
+@media (max-width:560px) {
+  html { scroll-padding-top: 74px; }
+  section[id], main[id], footer[id] { scroll-margin-top: 74px; }
+  .site-header { min-height: 68px; }
+}
