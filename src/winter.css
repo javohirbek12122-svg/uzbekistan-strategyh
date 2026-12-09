@@ -26,7 +26,7 @@ html[data-season="winter"] body {
     radial-gradient(ellipse at 82% 10%, rgba(73, 151, 195, .14), transparent 36%),
     radial-gradient(ellipse at 8% 42%, rgba(83, 132, 174, .11), transparent 34%),
     linear-gradient(180deg, #071522 0%, #081a2a 55%, #071522 100%);
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 
 html[data-season="winter"] #root {
@@ -1687,4 +1687,22 @@ html[data-season="winter"] .portfolio-sort select:focus {
     opacity: .22;
     will-change: auto;
   }
+}
+
+
+/* Keep the winter atmosphere from animating when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="winter"] body::before {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+/* The homepage glass panels keep their appearance with a cheaper blur radius. */
+html[data-season="winter"] .site-header,
+html[data-season="winter"] .earth-observatory-panel,
+html[data-season="winter"] .header-cta,
+html[data-season="winter"] .button-acid {
+  -webkit-backdrop-filter: blur(9px) saturate(120%);
+  backdrop-filter: blur(9px) saturate(120%);
 }
