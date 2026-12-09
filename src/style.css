@@ -2493,8 +2493,8 @@ body {
   .site-header { min-height: 68px; }
   .wordmark { min-width: 122px; font-size: 23px; }
   .wordmark small { font-size: 6px; }
-  .site-header .main-nav { top: 68px; }
-  .nav-scrim { top: 68px; }
+  .site-header .main-nav { top: 74px; }
+  .nav-scrim { top: 74px; }
   .hero { padding-top: 42px; padding-bottom: 58px; }
   .hero-kicker { font-size: 7px; line-height: 1.55; margin-bottom: 22px; }
   .hero-title { font-size: clamp(39px,12vw,66px); }
