@@ -1675,3 +1675,16 @@ html[data-season="winter"] .portfolio-sort select:focus {
     transition: none !important;
   }
 }
+
+
+/* Keep touch-device winter effects inexpensive after the seasonal layer loads. */
+@media (pointer: coarse) {
+  html[data-season="winter"] body {
+    background-attachment: scroll !important;
+  }
+  html[data-season="winter"] body::before {
+    animation: none !important;
+    opacity: .22;
+    will-change: auto;
+  }
+}
