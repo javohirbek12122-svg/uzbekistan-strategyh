@@ -151,7 +151,7 @@ test("project library and pilot workspace are lazy and deferred below the fold",
   assert.ok(app.includes('const ProjectLibrary = lazy(() => import("./ProjectLibrary.jsx"))'));
   assert.ok(app.includes('const PilotWorkspace = lazy(() => import("./PilotWorkspace.jsx"))'));
   assert.ok(app.includes("function DeferredSection"));
-  assert.ok(app.includes('rootMargin: "1100px 0px"'));
+  assert.ok(app.includes('rootMargin: "650px 0px"'));
   assert.ok(app.includes('anchorId="projects"'));
   assert.ok(app.includes('anchorId="pilot-workspace"'));
   assert.ok(app.includes('<div id={anchorId} ref={hostRef}'));
@@ -166,13 +166,19 @@ test("hero 3D work is deferred and adapted for low-power devices", async () => {
   const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 
-  assert.match(app, /requestIdleCallback\(activate, \{ timeout: 2800 \}\)/);
+  assert.match(app, /requestIdleCallback\(activate, \{ timeout: 1400 \}\)/);
+  assert.match(app, /}, 4200\);/);
   assert.match(app, /connection\?\.saveData === true/);
   assert.match(app, /deviceMemory > 0 && deviceMemory <= 4/);
   assert.match(app, /3D globusni yuklash/);
   assert.match(hero, /maxFps: lowPower \? 20 : 30/);
   assert.match(hero, /particleCount: lowPower \? 120 : \(isMobile \? 220 : 420\)/);
   assert.match(hero, /loadHistoricalEarthTexture/);
+  assert.match(hero, /canvas\.width = 1024;\s*canvas\.height = 512;/);
+  assert.ok(!hero.includes("highResolutionTextureTimer"));
+  assert.ok(!hero.includes("highResolutionTextureIdle"));
+  assert.match(hero, /antialias: false/);
+  assert.match(hero, /slow-2g/);
   assert.match(hero, /if \(!lowPower && \(!connection\?\.effectiveType/);
   assert.match(styles, /\.scene-deferred-button/);
   assert.doesNotMatch(styles, /url\(["']https:\/\/assets\.science\.nasa\.gov/);
