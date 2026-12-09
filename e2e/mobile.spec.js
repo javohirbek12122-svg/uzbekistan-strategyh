@@ -137,6 +137,9 @@ test("all three 100-item editorial spaces paginate and fit the mobile viewport",
 
   await page.locator(".menu-toggle").click();
   await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "true");
+  const headerBox = await page.locator(".site-header").boundingBox();
+  const menuBox = await page.locator("#main-navigation").boundingBox();
+  expect(menuBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1);
   await page.getByRole("navigation", { name: "Asosiy navigatsiya" }).locator(".nav-dropdown").nth(3).locator("summary").click();
   await page.locator('.main-nav a[href="#media"]').click();
   await expect(page).toHaveURL(/#media$/);
