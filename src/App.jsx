@@ -641,7 +641,7 @@ function IndependentLabDirectory() {
       category: "TECHNOLOGY OBSERVATORY",
       description: "Mikrochip qanday tuzilishi va ishlab chiqarilishini bosqichma-bosqich o‘rganing.",
       href: "#technology-observatory",
-      symbol: "⌘",
+      symbol: "▦",
       tone: "chip"
     },
     {
@@ -650,7 +650,7 @@ function IndependentLabDirectory() {
       category: "GENERATIVE SYSTEMS",
       description: "Jonli 3D generativ daraxt va vizual jarayonlar atlasini kuzating.",
       href: "#algorithmic-tree",
-      symbol: "⌘",
+      symbol: "✥",
       tone: "tree"
     }
   ];
@@ -658,7 +658,7 @@ function IndependentLabDirectory() {
   return (
     <section className="lab-directory section-wrap" aria-labelledby="lab-directory-title">
       <div className="lab-directory-topline">
-        <span>04 / INTERACTIVE SPACES</span>
+        <span>LAB / INTERACTIVE SPACES</span>
         <span>THREE INDEPENDENT EXPERIENCES</span>
       </div>
       <div className="lab-directory-heading">
