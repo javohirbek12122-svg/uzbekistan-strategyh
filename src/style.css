@@ -2449,9 +2449,9 @@ body {
 
 /* Tablet and mobile composition */
 @media (max-width: 1080px) {
-  .site-header { min-height: 82px; }
+  .site-header { height: 86px; min-height: 86px; }
   .site-header .main-nav {
-    top: 82px;
+    top: 86px;
     background:
       radial-gradient(ellipse at 100% 0%, rgba(43,128,163,.13), transparent 52%),
       rgba(5,15,23,.985);
@@ -2469,13 +2469,16 @@ body {
     background: rgba(76,147,177,.04);
   }
   .site-header .nav-dropdown-panel a:hover { border-color: rgba(168,232,255,.28); }
-  .nav-scrim { top: 82px; }
+  .nav-scrim { top: 86px; }
   .hero {
     min-height: 0;
     padding-top: 52px;
   }
 }
 @media (max-width: 800px) {
+  .site-header { height: 74px; min-height: 74px; }
+  .site-header .main-nav { top: 74px; }
+  .nav-scrim { top: 74px; }
   .hero-art {
     min-height: 440px;
     border-radius: 22px;
@@ -2490,11 +2493,11 @@ body {
   .lab-portal-card:last-child { grid-column: 1 / -1; min-height: 260px; }
 }
 @media (max-width: 560px) {
-  .site-header { min-height: 68px; }
+  .site-header { height: 68px; min-height: 68px; }
   .wordmark { min-width: 122px; font-size: 23px; }
   .wordmark small { font-size: 6px; }
-  .site-header .main-nav { top: 74px; }
-  .nav-scrim { top: 74px; }
+  .site-header .main-nav { top: 68px; }
+  .nav-scrim { top: 68px; }
   .hero { padding-top: 42px; padding-bottom: 58px; }
   .hero-kicker { font-size: 7px; line-height: 1.55; margin-bottom: 22px; }
   .hero-title { font-size: clamp(39px,12vw,66px); }
