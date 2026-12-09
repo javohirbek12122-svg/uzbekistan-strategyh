@@ -1,4 +1,4 @@
-const CACHE_NAME = "talqerin-static-v23";
+const CACHE_NAME = "talqerin-static-v24";
 const SCOPE_URL = self.registration.scope;
 const APP_SHELL = [
   new URL("./", SCOPE_URL).href,
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
       const isPartnerDesk = requestUrl.pathname.startsWith(partnerDeskPath);
       const cacheKey = isPartnerDesk ? request : shellUrl;
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: "no-cache" });
         if (response.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(cacheKey, response.clone());
