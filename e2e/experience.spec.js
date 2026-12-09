@@ -137,3 +137,37 @@ test("AI, Chip Lab and the algorithmic tree open as separate independent pages",
   await expect(page.locator("#ai-assistant")).toBeVisible();
   await expect(page.locator("#ai-assistant")).toContainText("INTEGRATION PAUSED");
 });
+
+
+test("homepage lab portal cards open independent modules without embedding them in the hero", async ({ page }) => {
+  await page.goto("/");
+  const directory = page.locator(".lab-directory");
+  await expect(directory).toBeVisible();
+  await expect(directory.locator(".lab-portal-card")).toHaveCount(3);
+  await expect(directory.locator("#lab-directory-title")).toContainText("O‘z sahifasida");
+
+  const expected = [
+    ["AI yordamchi", "#ai-assistant"],
+    ["Chip Lab", "#technology-observatory"],
+    ["Algoritmik daraxt", "#algorithmic-tree"]
+  ];
+  for (const [label, href] of expected) {
+    const card = directory.locator(".lab-portal-card").filter({ has: page.getByRole("heading", { name: label }) });
+    await expect(card).toHaveAttribute("href", href);
+    await expect(card.getByRole("heading", { name: label })).toBeVisible();
+  }
+
+  await expect(page.locator("#ai-assistant")).toHaveCount(0);
+  await expect(page.locator("#technology-observatory")).toHaveCount(0);
+  await expect(page.locator("#algorithmic-tree")).toHaveCount(0);
+
+  for (const width of [320, 360, 390, 768, 900, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(directory).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document, "lab portal overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+});
