@@ -484,3 +484,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .hero-scene { height:clamp(470px,45vw,590px)!important; min-height:420px!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
 @media(max-width:800px) { .hero-art { min-height:0!important; } .hero-scene { height:clamp(390px,72vw,500px)!important; min-height:380px!important; } }
 @media(max-width:560px) { .hero-art { min-height:0!important; padding:0!important; } .hero-scene { height:clamp(350px,92vw,430px)!important; min-height:350px!important; } }
+
+/* The hero Earth is a frameless, single-subject visual. */
+.hero-art { min-height:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; padding:0!important; }
+.hero-art::before, .hero-art::after { content:none!important; display:none!important; }
+.hero-scene { height:clamp(470px,45vw,590px)!important; min-height:420px!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
+@media(max-width:800px) { .hero-art { min-height:0!important; } .hero-scene { height:clamp(390px,72vw,500px)!important; min-height:380px!important; } }
+@media(max-width:560px) { .hero-art { min-height:0!important; padding:0!important; } .hero-scene { height:clamp(350px,92vw,430px)!important; min-height:350px!important; } }
