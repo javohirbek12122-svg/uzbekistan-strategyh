@@ -38,7 +38,8 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(scene.locator(".earth-control-dock")).toBeVisible();
   await expect(scene.locator(".earth-hud, .earth-observatory-panel, .earth-panel-group, .hero-poster-fallback, .hero-math-fallback, .hero-math-network, .hero-equation-field")).toHaveCount(0);
   await expect(page.locator(".hero-art .art-label, .hero-art .art-cross")).toHaveCount(0);
-  await expect(scene).toHaveCSS("border", "0px none rgb(0, 0, 0)");
+  await expect(scene).toHaveCSS("border-width", "0px");
+  await expect(scene).toHaveCSS("border-style", "none");
   await expect(page.locator(".hero-art")).toHaveCSS("box-shadow", "none");
 
   expect(pageErrors).toEqual([]);
