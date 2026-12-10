@@ -13,7 +13,13 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(page.locator(".hero-title")).toBeVisible();
   await expect(page.locator(".hero-description")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Asosiy navigatsiya" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Bog‘lanish" })).toHaveAttribute("href", "#contact");
+  const accountEntry = page.getByRole("link", { name: "Kirish" });
+  await expect(accountEntry).toHaveAttribute("href", "#ai-assistant");
+  await expect(page.locator(".hero-description")).toContainText("TALQERIN");
+  await expect(page.locator(".hero-description")).toContainText("web-platformalar");
+  await expect(page.locator(".hero-deliverables")).toContainText("AMALIY PILOTLAR");
+  await expect(page.getByRole("link", { name: "Loyihani boshlash" })).toHaveAttribute("href", "#brief");
+  await expect(page.getByRole("link", { name: "Ish namunalarini ko‘rish" })).toHaveAttribute("href", "#work");
   await expect(page.locator("#services .service-row")).toHaveCount(4);
   await expect(page.locator("#work .project-card")).toHaveCount(4);
   await expect(page.locator("#lab")).toHaveCount(0);
@@ -36,6 +42,20 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(page.locator(".hero-art")).toHaveCSS("box-shadow", "none");
 
   expect(pageErrors).toEqual([]);
+});
+
+test("header entry opens the existing secure sign-in and registration flow", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Kirish" }).click();
+  await expect(page).toHaveURL(/#ai-assistant$/);
+  const dialog = page.getByRole("dialog", { name: "Hisobingizga kiring" });
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.getByLabel("Email manzil")).toBeVisible();
+  await expect(dialog.getByLabel("Parol")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Hisob yaratish" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Parolni unutdingizmi?" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Hisob yaratish" }).click();
+  await expect(page.getByRole("dialog", { name: "Yangi hisob yarating" })).toBeVisible();
 });
 
 test("keyboard users can skip to the main content", async ({ page }) => {
