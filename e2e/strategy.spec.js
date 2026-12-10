@@ -5,10 +5,12 @@ test("the home page explains TALQERIN's mission and three-pillar model", async (
   await expect(page.locator(".hero-kicker")).toContainText("MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI");
   await expect(page.locator(".hero-title")).toContainText("MUAMMODAN");
   await expect(page.locator(".hero-title")).toContainText("YECHIMGACHA");
-  await expect(page.locator(".hero-description")).toContainText("Real muammolarni");
+  await expect(page.locator(".hero-description")).toContainText("TALQERIN — ta’lim, yoshlar, biznes va tashkilotlar");
+  await expect(page.locator(".hero-description")).toContainText("web-platformalar");
   await expect(page.locator(".hero-audience")).toContainText("Ta’lim va yoshlar");
   await expect(page.locator(".hero-audience")).toContainText("Biznes va startaplar");
-  await expect(page.getByRole("link", { name: "Loyiha haqida gaplashish" })).toHaveAttribute("href", "#contact");
+  await expect(page.getByRole("link", { name: "Loyihani boshlash" })).toHaveAttribute("href", "#brief");
+  await expect(page.getByRole("link", { name: "Ish namunalarini ko‘rish" })).toHaveAttribute("href", "#work");
 
   const strategy = page.locator("#strategy");
   await expect(strategy).toBeVisible();

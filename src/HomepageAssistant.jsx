@@ -244,9 +244,11 @@ function MessageBubble({ message, isLast }) {
   );
 }
 
-export default function HomepageAssistant() {
+export default function HomepageAssistant({ promptAuthOnOpen = false }) {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
+  const [sessionRead, setSessionRead] = useState(false);
+  const authPromptedRef = useRef(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [authMode, setAuthMode] = useState("signin");
@@ -268,6 +270,7 @@ export default function HomepageAssistant() {
   useEffect(() => {
     if (!supabase) {
       setAuthReady(true);
+      setSessionRead(true);
       return undefined;
     }
     let active = true;
@@ -279,11 +282,13 @@ export default function HomepageAssistant() {
       }
       setSession(data?.session || null);
       setAuthReady(true);
+      setSessionRead(true);
     }).catch((sessionError) => {
       if (!active) return;
       console.error("TALQERIN Auth session request failed:", sessionError);
       setSession(null);
       setAuthReady(true);
+      setSessionRead(true);
       setError("Sessiyani tekshirib bo‘lmadi. Internetga ulanishni tekshirib, qayta urinib ko‘ring.");
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
@@ -301,6 +306,13 @@ export default function HomepageAssistant() {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!promptAuthOnOpen || !sessionRead || user || authPromptedRef.current) return;
+    authPromptedRef.current = true;
+    setAuthMode("signin");
+    setAuthOpen(true);
+  }, [promptAuthOnOpen, sessionRead, user]);
 
   const loadConversations = useCallback(async (preferId = currentId) => {
     if (!supabase || !user) {

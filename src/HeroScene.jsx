@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three/webgpu";
-import { generateFibonacciShell } from "./engine/fibonacci";
-import { generateParticleField } from "./engine/particleField";
 import { equirectangularTextureOffsetForCenterLongitude } from "./lib/earthProjection";
 import { findCountryAtPoint, preloadCountryBoundaries } from "./lib/countryAtPoint.js";
 import { buildGoogleMapsDirectionsUrl } from "./lib/googleMaps.js";
@@ -25,17 +23,10 @@ import {
 const EARTH_TEXTURE_URL = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg";
 const EARTH_TEXTURE_OFFSET_X = equirectangularTextureOffsetForCenterLongitude(69.28);
 
-const EARTH_CITIES = [
-  { name: "Toshkent", lat: 41.31, lon: 69.28 },
-  { name: "Samarqand", lat: 39.65, lon: 66.97 },
-  { name: "Buxoro", lat: 39.77, lon: 64.42 },
-  { name: "Xiva", lat: 41.38, lon: 60.36 },
-  { name: "Nukus", lat: 42.46, lon: 59.61 }
-];
-
 function formatCoordinate(value, positive, negative) {
   return Math.abs(value).toFixed(2) + "° " + (value >= 0 ? positive : negative);
 }
+
 
 function createCloudTexture(size = 512) {
   const width = size;
@@ -194,100 +185,6 @@ function createFallbackEarthTexture() {
   return texture;
 }
 
-function createEarthGraticule(radius) {
-  const group = new THREE.Group();
-  const material = new THREE.LineBasicMaterial({
-    color: 0xb9e8eb,
-    transparent: true,
-    opacity: 0.19,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  });
-  const segments = 160;
-
-  for (let latitude = -75; latitude <= 75; latitude += 15) {
-    const angle = THREE.MathUtils.degToRad(latitude);
-    const points = [];
-    for (let index = 0; index < segments; index += 1) {
-      const longitude = (index / segments) * Math.PI * 2;
-      points.push(new THREE.Vector3(
-        -radius * Math.cos(angle) * Math.sin(longitude),
-        radius * Math.sin(angle),
-        radius * Math.cos(angle) * Math.cos(longitude)
-      ));
-    }
-    const geometry = new THREE.BufferGeometry().setFromPoints(points);
-    group.add(new THREE.LineLoop(geometry, material));
-  }
-
-  for (let longitude = -180; longitude < 180; longitude += 20) {
-    const angle = THREE.MathUtils.degToRad(longitude);
-    const points = [];
-    for (let index = 0; index <= 80; index += 1) {
-      const latitude = -Math.PI / 2 + (index / 80) * Math.PI;
-      points.push(new THREE.Vector3(
-        -radius * Math.cos(latitude) * Math.sin(angle),
-        radius * Math.sin(latitude),
-        radius * Math.cos(latitude) * Math.cos(angle)
-      ));
-    }
-    const geometry = new THREE.BufferGeometry().setFromPoints(points);
-    group.add(new THREE.Line(geometry, material));
-  }
-
-  return group;
-}
-
-function createEarthMarkers() {
-  const group = new THREE.Group();
-  const locations = [
-    { lat: 41.31, lon: 69.28, primary: true },
-    { lat: 39.65, lon: 66.97, local: true },
-    { lat: 39.77, lon: 64.42, local: true },
-    { lat: 41.38, lon: 60.36, local: true },
-    { lat: 42.46, lon: 59.61, local: true },
-    { lat: 51.51, lon: -0.12 },
-    { lat: 40.71, lon: -74.01 },
-    { lat: 35.68, lon: 139.69 },
-    { lat: -33.87, lon: 151.21 }
-  ];
-  const dotMaterial = new THREE.MeshBasicMaterial({ color: 0xbdeeff });
-  const primaryMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const haloMaterial = new THREE.MeshBasicMaterial({
-    color: 0x9ee5ff,
-    transparent: true,
-    opacity: 0.7,
-    blending: THREE.AdditiveBlending
-  });
-
-  locations.forEach((location) => {
-    const latitude = THREE.MathUtils.degToRad(location.lat);
-    const longitude = THREE.MathUtils.degToRad(location.lon);
-    const normal = new THREE.Vector3(
-      -Math.cos(latitude) * Math.sin(longitude),
-      Math.sin(latitude),
-      Math.cos(latitude) * Math.cos(longitude)
-    ).normalize();
-
-    const dot = new THREE.Mesh(
-      new THREE.SphereGeometry(location.primary ? 0.025 : location.local ? 0.018 : 0.016, 12, 12),
-      location.primary ? primaryMaterial : dotMaterial
-    );
-    dot.position.copy(normal.clone().multiplyScalar(1.145));
-    group.add(dot);
-
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(location.primary ? 0.052 : location.local ? 0.039 : 0.034, 0.0025, 5, 32),
-      haloMaterial
-    );
-    halo.position.copy(normal.clone().multiplyScalar(1.15));
-    halo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
-    group.add(halo);
-  });
-
-  return group;
-}
-
 function createNodeMaterial(pointerUniform) {
   const timeUniform = uniform(0);
   const uvNode = uv();
@@ -363,11 +260,6 @@ function createLegacyMaterial(legacy, earthTexture) {
 
 export default function HeroScene() {
   const hostRef = useRef(null);
-  const [layerVisibility, setLayerVisibility] = useState({
-    clouds: true, graticule: true, cities: true, atmosphere: true, orbits: true
-  });
-  const layerVisibilityRef = useRef(layerVisibility);
-  layerVisibilityRef.current = layerVisibility;
   const [autoRotate, setAutoRotate] = useState(true);
   const autoRotateRef = useRef(autoRotate);
   autoRotateRef.current = autoRotate;
@@ -378,9 +270,7 @@ export default function HeroScene() {
   const [selectedPoint, setSelectedPoint] = useState({
     lat: 41.31, lon: 69.28, source: "Toshkent", countryName: "O‘zbekiston", countryCode: "UZ"
   });
-  const [focusedCity, setFocusedCity] = useState("Toshkent");
   const countryLookupRef = useRef(0);
-  const earthObjectsRef = useRef(null);
   const sceneActionsRef = useRef(null);
 
   useEffect(() => {
@@ -391,7 +281,6 @@ export default function HeroScene() {
       const coordinates = event.detail;
       const lookupId = ++countryLookupRef.current;
       setSelectedPoint({ ...coordinates, source: "GLOBUSDAN TANLANDI", countryName: "Davlat aniqlanmoqda…" });
-      setFocusedCity("");
       findCountryAtPoint(coordinates.lat, coordinates.lon, import.meta.env.BASE_URL)
         .then((country) => {
           if (lookupId !== countryLookupRef.current) return;
@@ -414,19 +303,6 @@ export default function HeroScene() {
     };
   }, []);
 
-  useEffect(() => {
-    const objects = earthObjectsRef.current;
-    if (!objects) return;
-    objects.clouds.visible = layerVisibility.clouds && !objects.satelliteActive();
-    objects.graticule.visible = layerVisibility.graticule;
-    objects.cities.visible = layerVisibility.cities;
-    objects.atmosphere.visible = layerVisibility.atmosphere;
-    objects.orbits.forEach((ring) => { ring.visible = layerVisibility.orbits; });
-  }, [layerVisibility]);
-
-  const toggleLayer = (key) => {
-    setLayerVisibility((current) => ({ ...current, [key]: !current[key] }));
-  };
   const toggleAutoRotate = () => {
     autoRotateRef.current = !autoRotateRef.current;
     setAutoRotate(autoRotateRef.current);
@@ -436,15 +312,6 @@ export default function HeroScene() {
     setSatelliteMode(next);
     sceneActionsRef.current?.setSatelliteMode?.(next);
   };
-  const focusCity = (city) => {
-    setFocusedCity(city.name);
-    countryLookupRef.current += 1;
-    setSelectedPoint({ lat: city.lat, lon: city.lon, source: city.name, countryName: "O‘zbekiston", countryCode: "UZ" });
-    autoRotateRef.current = false;
-    setAutoRotate(false);
-    sceneActionsRef.current?.focusCity?.(city);
-  };
-
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -458,8 +325,6 @@ export default function HeroScene() {
     let disposed = false;
     let inView = true;
     let highResolutionTextureLoading = false;
-    let particleUpgradeTimer = 0;
-    let particleUpgradeIdle = 0;
     let pageVisible = !document.hidden;
     let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -477,14 +342,12 @@ export default function HeroScene() {
     // Prefer a stable frame rate over maximum detail on constrained hardware.
     const graphicsProfile = {
       pixelRatioCap: lowPower ? (isMobile ? 0.88 : 0.92) : 1.15,
-      particleCount: lowPower ? 96 : 320,
       sphereSegments: lowPower ? 48 : 72,
-      ringSegments: lowPower ? 64 : 112,
-      mathParticleCount: lowPower ? 48 : 112,
       maxFps: lowPower ? 20 : 30
     };
     host.dataset.graphicsProfile = lowPower ? "low-power" : "standard";
     host.dataset.renderMaxFps = String(graphicsProfile.maxFps);
+    host.dataset.globeScene = "minimal-earth";
     const pixelRatio = () => Math.min(
       window.devicePixelRatio || 1,
       graphicsProfile.pixelRatioCap
@@ -497,7 +360,7 @@ export default function HeroScene() {
       0.1,
       100
     );
-    camera.position.set(0, 0, 4.8);
+    camera.position.set(0, 0, 4.42);
 
     const core = new THREE.Group();
     scene.add(core);
@@ -555,11 +418,6 @@ export default function HeroScene() {
     );
     core.add(atmosphere);
 
-    const wireSphere = createEarthGraticule(1.124);
-    core.add(wireSphere);
-    const earthMarkers = createEarthMarkers();
-    core.add(earthMarkers);
-
     // A single lightweight selection marker highlights the chosen globe point.
     const selectedMarker = new THREE.Group();
     const selectedMarkerDot = new THREE.Mesh(
@@ -586,6 +444,7 @@ export default function HeroScene() {
       selectedMarker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction);
       selectedMarker.visible = true;
     };
+    setSelectionMarker(41.31, 69.28);
 
     const raycaster = new THREE.Raycaster();
     const raycastPoint = new THREE.Vector2();
@@ -605,7 +464,7 @@ export default function HeroScene() {
     const restoreHistoricalTexture = () => {
       satelliteActive = false;
       satelliteRequestId += 1;
-      cloudLayer.visible = layerVisibilityRef.current.clouds;
+      cloudLayer.visible = !satelliteActive;
       if (gibsEarthTexture) {
         gibsEarthTexture.dispose();
         gibsEarthTexture = null;
@@ -640,7 +499,7 @@ export default function HeroScene() {
           return;
         }
         satelliteActive = false;
-        cloudLayer.visible = layerVisibilityRef.current.clouds;
+        cloudLayer.visible = !satelliteActive;
         applyEarthTexture(nasaEarthTexture || fallbackEarthTexture);
         emitSatelliteStatus({
           status: nasaEarthTexture ? "unavailable" : "fallback",
@@ -699,7 +558,7 @@ export default function HeroScene() {
         dates = getRecentGibsDates(new Date(), [2, 3, 4, 5, 6]);
       } catch (error) {
         satelliteActive = false;
-        cloudLayer.visible = layerVisibilityRef.current.clouds;
+        cloudLayer.visible = !satelliteActive;
         emitSatelliteStatus({ status: "unavailable", date: null, message: "DATE SERVICE UNAVAILABLE" });
         console.warn("NASA GIBS date selection failed.", error);
         return;
@@ -708,8 +567,6 @@ export default function HeroScene() {
     };
 
     host.dataset.earthTextureStatus = "loading-high-resolution";
-    const initialSourceLabel = host.querySelector(".earth-hud-source");
-    if (initialSourceLabel) initialSourceLabel.textContent = "NASA BLUE MARBLE / LOADING";
 
     const loadHistoricalEarthTexture = () => {
       if (disposed || nasaEarthTexture || highResolutionTextureLoading || satelliteActive) return;
@@ -783,8 +640,6 @@ export default function HeroScene() {
               nasaEarthTexture = texture;
               if (!satelliteActive) {
                 applyEarthTexture(texture);
-                const sourceLabel = host.querySelector(".earth-hud-source");
-                if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
                 emitSatelliteStatus({
                   status: "historical",
                   date: "2004-01",
@@ -804,8 +659,6 @@ export default function HeroScene() {
               if (disposed) return;
               host.dataset.earthTextureStatus = "procedural-fallback";
               if (!nasaEarthTexture && !satelliteActive) {
-                const sourceLabel = host.querySelector(".earth-hud-source");
-                if (sourceLabel) sourceLabel.textContent = "PROCEDURAL / FAST MODE";
                 emitSatelliteStatus({
                   status: "fallback",
                   date: null,
@@ -825,8 +678,6 @@ export default function HeroScene() {
           if (disposed) return;
           host.dataset.earthTextureStatus = "procedural-fallback";
           if (!nasaEarthTexture && !satelliteActive) {
-            const sourceLabel = host.querySelector(".earth-hud-source");
-            if (sourceLabel) sourceLabel.textContent = "PROCEDURAL / FAST MODE";
             emitSatelliteStatus({
               status: "fallback",
               date: null,
@@ -837,228 +688,6 @@ export default function HeroScene() {
         }
       );
     };
-
-    const ringSpecs = [
-      { radius: 1.47, tube: 0.008, color: 0xb9eaff, opacity: 0.72, rotation: [0.85, 0.2, 0.25] },
-      { radius: 1.65, tube: 0.005, color: 0xe7f1d2, opacity: 0.25, rotation: [1.18, -0.48, 0.78] },
-      { radius: 1.82, tube: 0.004, color: 0xb9eaff, opacity: 0.22, rotation: [0.22, 1.15, -0.38] }
-    ];
-
-    const rings = ringSpecs.map((spec) => {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(spec.radius, spec.tube, 5, graphicsProfile.ringSegments),
-        new THREE.MeshBasicMaterial({
-          color: spec.color,
-          transparent: true,
-          opacity: spec.opacity,
-          blending: THREE.AdditiveBlending
-        })
-      );
-      ring.rotation.set(...spec.rotation);
-      core.add(ring);
-      return ring;
-    });
-
-    earthObjectsRef.current = {
-      clouds: cloudLayer,
-      graticule: wireSphere,
-      cities: earthMarkers,
-      atmosphere,
-      orbits: rings,
-      satelliteActive: () => satelliteActive
-    };
-    const initialVisibility = layerVisibilityRef.current;
-    cloudLayer.visible = initialVisibility.clouds;
-    wireSphere.visible = initialVisibility.graticule;
-    earthMarkers.visible = initialVisibility.cities;
-    atmosphere.visible = initialVisibility.atmosphere;
-    rings.forEach((ring) => { ring.visible = initialVisibility.orbits; });
-
-    const particleCount = graphicsProfile.particleCount;
-    const particleSeed = 0x54414c51;
-    const particleRadius = 2.8;
-    // Paint a deterministic TypeScript baseline immediately; the worker then
-    // upgrades it with the identical Rust/WASM kernel when available.
-    const particlePositions = generateFibonacciShell(
-      particleCount,
-      particleSeed,
-      particleRadius
-    );
-    const referenceParticlePositions = particlePositions.slice();
-
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(particlePositions, 3)
-    );
-    const particleMaterial = new THREE.PointsMaterial({
-      color: 0xa4e6ff,
-      size: 0.012,
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 0.68,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-    const particles = new THREE.Points(particleGeometry, particleMaterial);
-    scene.add(particles);
-
-    // A second, lighter mathematical flow field sits behind the central form.
-    // The pointer repulsion is bounded and damped, so particles return smoothly.
-    const mathField = new THREE.Group();
-    mathField.position.z = -1.05;
-    scene.add(mathField);
-
-    const mathParticleCount = graphicsProfile.mathParticleCount;
-    const mathGoldenAngle = Math.PI * (3 - Math.sqrt(5));
-    const mathBasePositions = new Float32Array(mathParticleCount * 3);
-    const mathPositions = new Float32Array(mathParticleCount * 3);
-
-    for (let index = 0; index < mathParticleCount; index += 1) {
-      const angle = index * mathGoldenAngle;
-      const radius = 0.22 + Math.sqrt((index + 0.5) / mathParticleCount) * 2.05;
-      const offset = index * 3;
-      mathBasePositions[offset] = Math.cos(angle) * radius;
-      mathBasePositions[offset + 1] = Math.sin(angle) * radius * 0.72;
-      mathBasePositions[offset + 2] = Math.sin(angle * 1.7) * 0.12;
-      mathPositions.set(mathBasePositions.subarray(offset, offset + 3), offset);
-    }
-
-    const mathGeometry = new THREE.BufferGeometry();
-    mathGeometry.setAttribute("position", new THREE.BufferAttribute(mathPositions, 3));
-    const mathMaterial = new THREE.PointsMaterial({
-      color: 0x89d5f4,
-      size: lowPower ? 0.012 : 0.015,
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 0.48,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
-    const mathPoints = new THREE.Points(mathGeometry, mathMaterial);
-    mathPoints.renderOrder = 1;
-    mathField.add(mathPoints);
-    host.dataset.mathField = "active";
-    host.dataset.mathParticles = String(mathParticleCount);
-
-    // Lissajous, rose-curve and spirograph paths provide readable mathematical
-    // structure without introducing a large shader or simulation dependency.
-    const equationLines = new THREE.Group();
-    equationLines.position.z = -0.92;
-    scene.add(equationLines);
-
-    function createEquationLine(sample, tint, opacity) {
-      const samples = lowPower ? 72 : 120;
-      const positions = new Float32Array(samples * 3);
-      for (let index = 0; index < samples; index += 1) {
-        const t = (index / (samples - 1)) * Math.PI * 2;
-        const [x, y] = sample(t);
-        const offset = index * 3;
-        positions[offset] = x;
-        positions[offset + 1] = y;
-        positions[offset + 2] = Math.sin(t * 2.0) * 0.018;
-      }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-      const material = new THREE.LineBasicMaterial({
-        color: tint,
-        transparent: true,
-        opacity,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending
-      });
-      return new THREE.Line(geometry, material);
-    }
-
-    equationLines.add(createEquationLine(
-      (t) => [1.72 * Math.sin(3 * t), 1.12 * Math.sin(2 * t + 0.42)],
-      0xb9eaff,
-      0.16
-    ));
-    equationLines.add(createEquationLine(
-      (t) => {
-        const radius = 1.34 * Math.cos(2.5 * t);
-        return [radius * Math.cos(2 * t), radius * Math.sin(2 * t)];
-      },
-      0xb0e6f7,
-      0.11
-    ));
-    equationLines.add(createEquationLine(
-      (t) => [
-        0.94 * Math.sin(5 * t) + 0.27 * Math.sin(7 * t),
-        0.94 * Math.cos(5 * t) - 0.27 * Math.cos(7 * t)
-      ],
-      0x69bfe9,
-      0.14
-    ));
-    equationLines.renderOrder = 0;
-
-    // TALQERIN's own Studio / Lab / Products identity is displayed as a floating 3D card.
-    // The original vector artwork is a texture on a beveled physical card, not a flat DOM overlay.
-    const posterGroup = new THREE.Group();
-    // Keep the card inside the viewport on narrow and wide hero canvases.
-    const posterBaseX = isMobile ? 0.70 : 0.80;
-    posterGroup.position.set(posterBaseX, -0.43, 1.18);
-    posterGroup.rotation.set(0.045, -0.16, -0.04);
-    posterGroup.scale.setScalar(isMobile ? 0.82 : 1);
-    scene.add(posterGroup);
-
-    const posterFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(0.67, 0.84, 0.042),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x102b43,
-        metalness: 0.76,
-        roughness: 0.24,
-        clearcoat: 0.72,
-        clearcoatRoughness: 0.2
-      })
-    );
-    posterGroup.add(posterFrame);
-
-    const posterFaceMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      side: THREE.DoubleSide
-    });
-    const posterFace = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.642, 0.803),
-      posterFaceMaterial
-    );
-    posterFace.position.z = 0.022;
-    posterGroup.add(posterFace);
-
-    const posterBorder = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.682, 0.852, 0.05)),
-      new THREE.LineBasicMaterial({
-        color: 0xb9eaff,
-        transparent: true,
-        opacity: 0.58
-      })
-    );
-    posterGroup.add(posterBorder);
-
-    let posterTexture = null;
-    const posterTextureLoader = new THREE.TextureLoader();
-    posterTextureLoader.load(
-      `${import.meta.env.BASE_URL}talqerin-studio-card.svg`,
-      (texture) => {
-        if (disposed) {
-          texture.dispose();
-          return;
-        }
-        posterTexture = texture;
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 4, 8);
-        posterFaceMaterial.map = texture;
-        posterFaceMaterial.needsUpdate = true;
-        host.dataset.posterStatus = "loaded";
-      },
-      undefined,
-      (error) => {
-        host.dataset.posterStatus = "css-fallback";
-        host.classList.add("poster-texture-fallback");
-        console.warn("The TALQERIN studio card texture could not be loaded; using its image fallback.", error);
-      }
-    );
 
     scene.add(new THREE.HemisphereLight(0xb8d8f5, 0x101c22, 0.48));
     const sunlight = new THREE.DirectionalLight(0xffe8ce, 2.35);
@@ -1083,85 +712,11 @@ export default function HeroScene() {
 
     const canAnimate = () => !disposed && inView && pageVisible;
 
-    function updateMathematicalField(elapsed, motionScale) {
-      const positionAttribute = mathGeometry.attributes.position;
-      const targetDistance = camera.position.z - mathField.position.z;
-      const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * targetDistance;
-      const halfWidth = halfHeight * camera.aspect;
-      const pointerX = smoothPointer.x * halfWidth;
-      const pointerY = smoothPointer.y * halfHeight;
-      const repulsionRadius = isMobile ? 0.48 : 0.68;
-
-      for (let index = 0; index < mathParticleCount; index += 1) {
-        const offset = index * 3;
-        const phase = index * mathGoldenAngle;
-        const baseX = mathBasePositions[offset];
-        const baseY = mathBasePositions[offset + 1];
-        const waveX = Math.sin(elapsed * 0.36 + phase) * 0.042 * motionScale;
-        const waveY = Math.cos(elapsed * 0.29 + phase * 0.73) * 0.038 * motionScale;
-        const dx = baseX + waveX - pointerX;
-        const dy = baseY + waveY - pointerY;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        const influence = Math.max(0, 1 - distance / repulsionRadius);
-        const force = influence * influence * (isMobile ? 0.25 : 0.38);
-        const inverseDistance = distance > 0.0001 ? 1 / distance : 0;
-
-        const targetX = baseX + waveX + dx * inverseDistance * force;
-        const targetY = baseY + waveY + dy * inverseDistance * force;
-        const targetZ = mathBasePositions[offset + 2]
-          + Math.sin(elapsed * 0.48 + phase) * 0.026 * motionScale
-          + force * 0.08;
-
-        mathPositions[offset] += (targetX - mathPositions[offset]) * 0.14;
-        mathPositions[offset + 1] += (targetY - mathPositions[offset + 1]) * 0.14;
-        mathPositions[offset + 2] += (targetZ - mathPositions[offset + 2]) * 0.14;
-      }
-
-      positionAttribute.needsUpdate = true;
-    }
-
-    async function upgradeParticleDistribution() {
-      host.dataset.computeStatus = "running";
-      try {
-        const result = await generateParticleField(
-          particleCount,
-          particleSeed,
-          particleRadius
-        );
-        if (disposed) return;
-
-        let maxParityError = 0;
-        for (let index = 0; index < referenceParticlePositions.length; index += 1) {
-          maxParityError = Math.max(
-            maxParityError,
-            Math.abs(referenceParticlePositions[index] - result.positions[index])
-          );
-        }
-        if (maxParityError > 1e-4) {
-          throw new Error("Rust/WASM and TypeScript particle fields exceeded the parity tolerance.");
-        }
-
-        particlePositions.set(result.positions);
-        particleGeometry.attributes.position.needsUpdate = true;
-        host.dataset.computeStatus = "ready";
-        host.dataset.computeBackend = result.backend;
-        host.dataset.computePoints = String(result.count);
-        host.dataset.computeMs = result.computeMs.toFixed(3);
-        host.dataset.computeRoundTripMs = result.roundTripMs.toFixed(3);
-        host.dataset.computeParityError = maxParityError.toExponential(3);
-      } catch (error) {
-        host.dataset.computeStatus = "fallback";
-        host.dataset.computeBackend = "typescript-main";
-        console.warn("TALQERIN compute engine used its deterministic fallback.", error);
-      }
-    }
-
     function useCssFallback(error) {
       console.warn("TALQERIN GPU rendering stopped; switching to the CSS artwork.", error);
       stopLoop();
       host.classList.add("scene-webgl-unavailable");
       host.dataset.renderer = "css";
-      host.dataset.posterStatus = host.dataset.posterStatus || "css-fallback";
       renderer?.domElement?.remove();
       renderer?.dispose();
       renderer = null;
@@ -1213,22 +768,6 @@ export default function HeroScene() {
         - smoothPointer.y * 0.08 + dragOffsetX;
       if (selectedMarker.visible && !reducedMotion) selectedMarker.scale.setScalar(1 + Math.sin(elapsed * 3.1) * 0.1);
       cloudLayer.rotation.y = -elapsed * 0.018 * autoMotion;
-      rings[0].rotation.z += 0.00045 * autoMotion;
-      rings[1].rotation.y -= 0.00032 * autoMotion;
-      rings[2].rotation.x += 0.00025 * autoMotion;
-      particles.rotation.y = elapsed * 0.012 * autoMotion;
-      particles.rotation.x = Math.sin(elapsed * 0.11) * 0.07 * autoMotion;
-
-      updateMathematicalField(elapsed, motionScale);
-      equationLines.rotation.z = elapsed * 0.018 * motionScale;
-      equationLines.rotation.x = Math.sin(elapsed * 0.16) * 0.035 * motionScale;
-      posterGroup.position.x = posterBaseX + smoothPointer.x * 0.035;
-      posterGroup.position.y = -0.43 + Math.sin(elapsed * 0.72) * 0.026 * autoMotion
-        + smoothPointer.y * 0.025;
-      posterGroup.rotation.y = -0.16 + Math.sin(elapsed * 0.34) * 0.024 * autoMotion
-        - smoothPointer.x * 0.018;
-      posterGroup.rotation.z = -0.04 + Math.cos(elapsed * 0.27) * 0.012 * autoMotion;
-
       if (!renderSafely()) return;
       if (!reducedMotion) rafId = requestAnimationFrame(renderFrame);
     };
@@ -1239,20 +778,11 @@ export default function HeroScene() {
       shaderMaterial.userData.pointerUniform.value.copy(pointer);
       core.rotation.y = initialEarthLongitude + smoothPointer.x * 0.13 + dragOffsetY;
       core.rotation.x = initialEarthLatitude - smoothPointer.y * 0.08 + dragOffsetX;
-      updateMathematicalField(clock.getElapsedTime(), 0);
       renderSafely();
     }
 
-    const focusCityInScene = (city) => {
-      dragOffsetY = THREE.MathUtils.degToRad(city.lon - 69.28);
-      dragOffsetX = THREE.MathUtils.degToRad(city.lat - 41.31);
-      setSelectionMarker(city.lat, city.lon);
-      pointer.set(0, 0);
-      renderOnce();
-    };
     sceneActionsRef.current = {
       setSatelliteMode: setSatelliteLayer,
-      focusCity: focusCityInScene,
       renderOnce
     };
 
@@ -1277,7 +807,7 @@ export default function HeroScene() {
     };
 
     const onPointerDown = (event) => {
-      if (event.target.closest?.(".earth-observatory-panel")) return;
+      if (event.target.closest?.(".earth-control-dock")) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
       if (event.target.closest?.(".hero-canvas")) {
         void preloadCountryBoundaries(import.meta.env.BASE_URL).catch(() => undefined);
@@ -1431,7 +961,6 @@ export default function HeroScene() {
           console.warn("No supported GPU renderer was found; using the CSS fallback.", fallbackError);
           host.classList.add("scene-webgl-unavailable");
           host.dataset.renderer = "css";
-          host.dataset.posterStatus = "css-fallback";
           return;
         }
       }
@@ -1465,33 +994,10 @@ export default function HeroScene() {
 
     };
 
-    // Keep worker/WASM initialization out of the first interactive window.
-    // Constrained devices keep the deterministic TypeScript baseline and do no extra work.
-    if (lowPower) {
-      host.dataset.computeStatus = "ready";
-      host.dataset.computeBackend = "typescript-baseline";
-      host.dataset.computePoints = String(particleCount);
-      host.dataset.computeMs = "0.000";
-      host.dataset.computeRoundTripMs = "0.000";
-    } else {
-      const upgradeWhenIdle = () => {
-        if (disposed) return;
-        void upgradeParticleDistribution();
-      };
-      particleUpgradeTimer = window.setTimeout(() => {
-        if ("requestIdleCallback" in window) {
-          particleUpgradeIdle = window.requestIdleCallback(upgradeWhenIdle, { timeout: 3200 });
-        } else {
-          upgradeWhenIdle();
-        }
-      }, 1100);
-    }
     init();
 
     return () => {
       disposed = true;
-      window.clearTimeout(particleUpgradeTimer);
-      if (particleUpgradeIdle) window.cancelIdleCallback?.(particleUpgradeIdle);
       stopLoop();
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
@@ -1505,11 +1011,9 @@ export default function HeroScene() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotionQuery.removeEventListener?.("change", onMotionPreferenceChange);
 
-      posterTexture?.dispose();
       fallbackEarthTexture?.dispose();
       nasaEarthTexture?.dispose();
       gibsEarthTexture?.dispose();
-      earthObjectsRef.current = null;
       sceneActionsRef.current = null;
       cloudTexture.dispose();
       scene.traverse((object) => {
@@ -1527,97 +1031,40 @@ export default function HeroScene() {
 
   const selectedCoordinate = formatCoordinate(selectedPoint.lat, "N", "S")
     + " / " + formatCoordinate(selectedPoint.lon, "E", "W");
-  const satelliteStatusText = satelliteMeta.status === "ready"
-    ? "DAILY COMPOSITE / " + satelliteMeta.date + " UTC"
+
+  const satelliteStatusLabel = satelliteMeta.status === "ready"
+    ? "NASA MODIS / " + satelliteMeta.date
     : satelliteMeta.status === "loading"
-      ? "NASA GIBS / SO‘ROV BAJARILMOQDA"
+      ? "NASA MODIS / YUKLANMOQDA"
       : satelliteMeta.status === "loading-historical"
         ? "NASA BLUE MARBLE / YUKLANMOQDA"
         : satelliteMeta.status === "unavailable"
-        ? "NASA GIBS / MAVJUD EMAS"
-        : satelliteMeta.status === "fallback"
-          ? "PROCEDURAL / TEZKOR REJIM"
-          : "HISTORICAL / JAN 2004";
+          ? "NASA MODIS / MAVJUD EMAS"
+          : satelliteMeta.status === "fallback"
+            ? "ZAXIRA TASVIR"
+            : "NASA BLUE MARBLE / 2004";
 
   return (
-    <div className="hero-scene" ref={hostRef} aria-label="NASA Earth Observatory: xarita qatlamlari, shaharlar va koordinatalarni interaktiv o‘rganish." role="group">
+    <div className="hero-scene" ref={hostRef} aria-label="NASA Blue Marble asosidagi interaktiv Yer globusi. Globusni aylantiring, nuqtani tanlang va Google Maps yo‘nalishini oching." role="group">
       <span className="earth-css-fallback" aria-hidden="true" />
-      <div className="earth-hud" aria-hidden="true">
-        <div className="earth-hud-top">
-          <span className="earth-hud-mark"><i />PLANETARY DATA / 001</span>
-          <span className="earth-hud-source">CONNECTING TO BLUE MARBLE</span>
+      <div className="earth-control-dock" aria-label="Yer globusi boshqaruvlari" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
+        <div className="earth-dock-location" aria-live="polite">
+          <span className="earth-dock-status" aria-hidden="true" />
+          <div className="earth-dock-copy">
+            <strong>{selectedPoint.countryName || "Globusdan nuqta tanlang"}</strong>
+            <span>{selectedCoordinate}</span>
+            <small>{satelliteStatusLabel}</small>
+          </div>
         </div>
-        <div className="earth-hud-bottom">
-          <div><span>ORIGIN / TASHKENT</span><strong>41.31° N <i>·</i> 69.28° E</strong></div>
-          <div><span>REFERENCE / EARTH</span><strong>RADIUS 6,371 KM</strong></div>
-        </div>
-        <span className="earth-hud-drag">DRAG TO ROTATE <b>↗</b></span>
-      </div>
-      <div className="earth-observatory-panel" aria-label="Earth Observatory boshqaruv paneli" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
-        <div className="earth-panel-head">
-          <span className="earth-panel-kicker"><i />EARTH OBSERVATORY / 001</span>
-          <span className="earth-panel-live">{satelliteMeta.status === "ready" || satelliteMeta.status === "historical" ? "DATA READY" : satelliteMeta.status === "loading" || satelliteMeta.status === "loading-historical" ? "CONNECTING" : "LAYER CONTROL"}</span>
-        </div>
-        <div className="earth-panel-primary">
-          <button className="earth-panel-mode" type="button" aria-label="NASA MODIS kunlik tasviri" aria-pressed={satelliteMode} onClick={toggleSatelliteMode}>
-            <span className="earth-panel-mode-dot" />
-            <span><strong>{satelliteMode ? "MODIS TRUE COLOR" : "BLUE MARBLE"}</strong><small>{satelliteStatusText}</small></span>
-            <b>{satelliteMode ? "NRT" : "2004"}</b>
+        <div className="earth-dock-actions">
+          <button className="earth-dock-mode" type="button" aria-label="NASA MODIS kunlik tasviri" aria-pressed={satelliteMode} onClick={toggleSatelliteMode}>
+            {satelliteMode ? "NASA LIVE" : "BLUE MARBLE"}
           </button>
           <button className="earth-rotate-toggle" type="button" aria-label="Avtomatik aylanish" aria-pressed={autoRotate} onClick={toggleAutoRotate}>
-            <span>{autoRotate ? "Ⅱ" : "↻"}</span>{autoRotate ? "PAUSE" : "ROTATE"}
+            <span>{autoRotate ? "Ⅱ" : "↻"}</span>
           </button>
+          <a className="earth-map-link" href={buildGoogleMapsDirectionsUrl(selectedPoint.lat, selectedPoint.lon)} target="_blank" rel="noopener noreferrer" aria-label="Tanlangan koordinatani Google Maps’da ochish">MAPS ↗</a>
         </div>
-        <div className="earth-panel-group">
-          <span className="earth-panel-label">LAYERS / QATLAMLAR</span>
-          <div className="earth-layer-chips">
-            <button type="button" aria-label="Bulutlar qatlami" aria-pressed={layerVisibility.clouds} onClick={() => toggleLayer("clouds")}>CLOUDS</button>
-            <button type="button" aria-label="Koordinata to‘ri" aria-pressed={layerVisibility.graticule} onClick={() => toggleLayer("graticule")}>GRID</button>
-            <button type="button" aria-label="Shahar markerlari" aria-pressed={layerVisibility.cities} onClick={() => toggleLayer("cities")}>CITIES</button>
-            <button type="button" aria-label="Atmosfera qatlami" aria-pressed={layerVisibility.atmosphere} onClick={() => toggleLayer("atmosphere")}>ATMOS</button>
-            <button type="button" aria-label="Orbital yo‘llar" aria-pressed={layerVisibility.orbits} onClick={() => toggleLayer("orbits")}>ORBIT</button>
-          </div>
-        </div>
-        <div className="earth-panel-group">
-          <span className="earth-panel-label">FOCUS / O‘ZBEKISTON</span>
-          <div className="earth-city-list">
-            {EARTH_CITIES.map((city) => (
-              <button key={city.name} type="button" aria-label={city.name + "ni globus markaziga olish"} aria-pressed={focusedCity === city.name} onClick={() => focusCity(city)}>{city.name}</button>
-            ))}
-          </div>
-        </div>
-        <div className="earth-panel-coordinate">
-          <span><i />{selectedPoint.source}</span>
-          <strong>{selectedCoordinate}</strong>
-          <small className="earth-panel-country">{selectedPoint.countryName || "Davlatni tanlash uchun globusni bosing"}</small>
-          <a className="earth-map-link" href={buildGoogleMapsDirectionsUrl(selectedPoint.lat, selectedPoint.lon)} target="_blank" rel="noopener noreferrer">ROUTE IN GOOGLE MAPS ↗</a>
-        </div>
-        <div className="earth-panel-attribution">
-          <span>{satelliteMeta.status === "ready" ? "NASA GIBS / DAILY MODIS" : satelliteMeta.status === "historical" || satelliteMeta.status === "loading-historical" ? "NASA EARTH OBSERVATORY / BLUE MARBLE" : "LOCAL PROCEDURAL EARTH / FAST MODE"}</span>
-          <a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer">SOURCE ↗</a>
-        </div>
-      </div>
-      <span className="hero-poster-fallback" aria-hidden="true">
-        <img
-          src={`${import.meta.env.BASE_URL}talqerin-studio-card.svg`}
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
-      </span>
-      <span className="hero-math-fallback" aria-hidden="true">
-        <i>∑</i><i>∫</i><i>∂t</i><i>φ(x,y)</i><i>∇</i><i>πr²</i>
-      </span>
-      <div className="hero-equation-field" aria-hidden="true">
-        <span className="equation-node equation-a">φ(n) = n · 137.5°</span>
-        <span className="equation-node equation-b">∇ × F = 0</span>
-        <span className="equation-node equation-c">r = √(x² + y²)</span>
-        <span className="equation-node equation-d">e<sup>iπ</sup> + 1 = 0</span>
-        <span className="equation-node equation-e">O(n log n)</span>
-        <span className="equation-node equation-f">θ(t) = ωt + φ</span>
-        <span className="equation-node equation-g">Σ xᵢ · wᵢ</span>
-        <span className="equation-node equation-h">∂u / ∂t = α∇²u</span>
-        <span className="equation-node equation-i">41.31° N / 69.28° E</span>
       </div>
     </div>
   );
