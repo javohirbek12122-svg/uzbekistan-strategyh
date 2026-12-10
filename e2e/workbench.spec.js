@@ -165,19 +165,19 @@ test("REA source manifest traversal paths are rejected without changing the curr
   await expect(page.locator(".workbench-file")).toHaveCount(4);
 });
 
-test("workbench routes expose a focusable main landmark for skip navigation", async ({ page }) => {
-  await page.goto("/#studio/050");
-  const main = page.locator("main#main-content");
-  await expect(main).toHaveCount(1);
-  await expect(main).toHaveAttribute("tabindex", "-1");
+test("skip navigation focuses the current page without changing its SPA route", async ({ page }) => {
+  for (const route of ["#studio/050", "#media", "#studio/999"]) {
+    await page.goto("/" + route);
 
-  const skipLink = page.getByRole("link", { name: "Asosiy qismga o‘tish" });
-  await skipLink.focus();
-  await skipLink.click();
-  await expect(main).toBeFocused();
+    const main = page.locator("main#main-content");
+    await expect(main).toHaveCount(1);
+    await expect(main).toHaveAttribute("tabindex", "-1");
 
-  await page.goto("/#studio/999");
-  const notFoundMain = page.locator("main#main-content");
-  await expect(notFoundMain).toHaveCount(1);
-  await expect(notFoundMain).toHaveAttribute("tabindex", "-1");
+    const skipLink = page.getByRole("link", { name: "Asosiy qismga o‘tish" });
+    await skipLink.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(main).toBeFocused();
+    await expect.poll(() => new URL(page.url()).hash).toBe(route);
+  }
 });
