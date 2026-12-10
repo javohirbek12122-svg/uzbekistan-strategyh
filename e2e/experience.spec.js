@@ -68,20 +68,20 @@ test("reduced-motion preference disables entrance animations without hiding sect
 });
 
 
-test("homepage private workspace exposes account access and pauses model replies", async ({ page }) => {
+test("homepage private workspace opens account access and clearly pauses model replies", async ({ page }) => {
   await page.goto("/#ai-assistant");
   const workspace = page.locator("#ai-assistant");
   await expect(workspace).toBeVisible();
   await expect(workspace).toContainText("PRIVATE CONVERSATION CONSOLE");
   await expect(workspace).toContainText("INTEGRATION PAUSED");
   await expect(workspace).toContainText("Yozishmalaringiz tarixga saqlanadi");
-  await expect(workspace.getByRole("button", { name: /HISOB YARATISH/ }).first()).toBeVisible();
   await expect(workspace.locator("#home-ai-input")).toBeDisabled();
-  await workspace.getByRole("button", { name: /HISOB YARATISH/ }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: "Hisobingizga kiring" });
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
   await expect(dialog.getByLabel("Email manzil")).toBeVisible();
   await expect(dialog.getByLabel("Parol")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Hisob yaratish" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Parolni unutdingizmi?" })).toBeVisible();
 });
 
 
