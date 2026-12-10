@@ -676,7 +676,20 @@ export default function ProjectWorkbench({ id }) {
         {session ? (
           <>
             <span className="workbench-auth-state">Signed in: {session.user.email}</span>
-            <button type="button" onClick={() => supabase.auth.signOut()}>Sign out</button>
+            <button type="button" disabled={busy==="signout"} onClick={async () => {
+              setBusy("signout");
+              setAuthMessage("");
+              try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                setAuthMessage("Tizimdan chiqildi.");
+              } catch (error) {
+                console.warn("TALQERIN workbench sign-out failed:", error);
+                setAuthMessage("Tizimdan chiqib bo‘lmadi. Qayta urinib ko‘ring.");
+              } finally {
+                setBusy("");
+              }
+            }}>{busy==="signout" ? "Chiqilmoqda..." : "Sign out"}</button>
           </>
         ) : (
           <form className="workbench-auth-form" onSubmit={sendMagicLink}>
@@ -887,7 +900,15 @@ export default function ProjectWorkbench({ id }) {
         </aside>
 
         <section className="workbench-editor-panel">
-          <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(activeContent.length/1024).toFixed(1)} KB</span><button type="button" onClick={()=>navigator.clipboard?.writeText(activeContent)}>Copy file</button></div></div>
+          <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(activeContent.length/1024).toFixed(1)} KB</span><button type="button" onClick={async () => {
+             try {
+               if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+               await navigator.clipboard.writeText(activeContent);
+               setStatus("Fayl clipboard’ga nusxalandi.");
+             } catch {
+               setStatus("Clipboard ruxsati yo‘q. Matnni editor ichida qo‘lda belgilang.");
+             }
+           }}>Copy file</button></div></div>
           <Suspense fallback={<div className="workbench-editor-loading">CODE EDITOR LOADING…</div>}>
             <WorkbenchCodeEditor
               value={activeContent}
