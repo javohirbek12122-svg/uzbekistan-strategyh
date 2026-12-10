@@ -661,8 +661,6 @@ export default function HeroScene() {
     };
 
     host.dataset.earthTextureStatus = "loading-high-resolution";
-    const initialSourceLabel = host.querySelector(".earth-hud-source");
-    if (initialSourceLabel) initialSourceLabel.textContent = "NASA BLUE MARBLE / LOADING";
 
     const loadHistoricalEarthTexture = () => {
       if (disposed || nasaEarthTexture || highResolutionTextureLoading || satelliteActive) return;
@@ -736,8 +734,6 @@ export default function HeroScene() {
               nasaEarthTexture = texture;
               if (!satelliteActive) {
                 applyEarthTexture(texture);
-                const sourceLabel = host.querySelector(".earth-hud-source");
-                if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
                 emitSatelliteStatus({
                   status: "historical",
                   date: "2004-01",
@@ -757,8 +753,6 @@ export default function HeroScene() {
               if (disposed) return;
               host.dataset.earthTextureStatus = "procedural-fallback";
               if (!nasaEarthTexture && !satelliteActive) {
-                const sourceLabel = host.querySelector(".earth-hud-source");
-                if (sourceLabel) sourceLabel.textContent = "PROCEDURAL / FAST MODE";
                 emitSatelliteStatus({
                   status: "fallback",
                   date: null,
@@ -778,8 +772,6 @@ export default function HeroScene() {
           if (disposed) return;
           host.dataset.earthTextureStatus = "procedural-fallback";
           if (!nasaEarthTexture && !satelliteActive) {
-            const sourceLabel = host.querySelector(".earth-hud-source");
-            if (sourceLabel) sourceLabel.textContent = "PROCEDURAL / FAST MODE";
             emitSatelliteStatus({
               status: "fallback",
               date: null,
