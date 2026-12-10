@@ -45,7 +45,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .wordmark { font-size: 28px; font-weight: 700; letter-spacing: -.1em; line-height: 1; }
 .wordmark span { color: var(--acid); font: 11px var(--mono); vertical-align: top; margin-left: 4px; letter-spacing: 0; }
 .main-nav { display: flex; gap: 34px; align-items: center; }
-.main-nav a, .header-cta, .eyebrow, .section-note, .hero-kicker, .art-label, .hero-foot, .project-year, .service-number, .service-tag, .manifesto-bottom, .site-footer, .visual-index, .visual-coordinate, .control-heading, .range-labels, .brief-progress-top, .step-labels, .results-count {
+.main-nav a, .header-cta, .eyebrow, .section-note, .hero-kicker, .art-label, .hero-foot, .project-year, .service-number, .service-tag, .manifesto-bottom, .site-footer, .visual-index, .visual-coordinate, .brief-progress-top, .step-labels, .results-count {
   font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase;
 }
 .main-nav a { color: #c4caba; transition: color .25s; }
@@ -502,7 +502,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .process-card h3 { font-size: 24px; }
   .process-card p { font-size: 11px; }
   .process-card-top { font-size: 7px; }
-mobile playground rules  .brief-section { padding-bottom: 80px; }
+  .brief-section { padding-bottom: 80px; }
   .brief-grid { padding-top: 43px; }
   .brief-builder { padding: 20px 16px; min-height: 0; }
   .brief-progress-top { font-size: 8px; }
