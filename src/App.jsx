@@ -248,7 +248,20 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
   }, [menuOpen]);
   return (
     <>
-      <a className="skip-link" href="#main-content">Asosiy qismga o‘tish</a>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          const mainContent = document.getElementById("main-content");
+          if (!mainContent) return;
+          event.preventDefault();
+          mainContent.focus({ preventScroll: true });
+          mainContent.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start"
+          });
+        }}
+      >Asosiy qismga o‘tish</a>
       <header className="site-header">
         <a className="wordmark" href={standalonePage ? homeBase : "#top"} aria-label="TALQERIN bosh sahifa"><b>TALQERIN</b><sup>®</sup><small>INDEPENDENT DIGITAL STUDIO</small></a>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Asosiy navigatsiya">
