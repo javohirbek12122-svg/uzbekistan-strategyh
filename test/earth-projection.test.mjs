@@ -34,3 +34,21 @@ test("longitude outside the geographic range is rejected", () => {
     assert.throws(() => equirectangularTextureOffsetForCenterLongitude(value), RangeError);
   }
 });
+
+
+test("Google Maps route links use the selected globe coordinate", async () => {
+  const { buildGoogleMapsDirectionsUrl } = await import("../src/lib/googleMaps.js");
+  const url = new URL(buildGoogleMapsDirectionsUrl(41.3111, 69.2797));
+  assert.equal(url.origin, "https://www.google.com");
+  assert.equal(url.pathname, "/maps/dir/");
+  assert.equal(url.searchParams.get("api"), "1");
+  assert.equal(url.searchParams.get("destination"), "41.3111,69.2797");
+  assert.equal(url.searchParams.get("travelmode"), "driving");
+});
+
+test("Google Maps route links reject invalid globe coordinates", async () => {
+  const { buildGoogleMapsDirectionsUrl } = await import("../src/lib/googleMaps.js");
+  for (const [latitude, longitude] of [[91, 0], [0, 181], [NaN, 0], [0, Infinity]]) {
+    assert.throws(() => buildGoogleMapsDirectionsUrl(latitude, longitude), RangeError);
+  }
+});
