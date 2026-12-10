@@ -222,6 +222,22 @@ test("winter control system covers specialist workspaces and catalogue routes", 
 });
 
 
+test("the first screen explains TALQERIN and routes each primary action to its purpose", async () => {
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const assistant = await readFile(new URL("../src/HomepageAssistant.jsx", import.meta.url), "utf8");
+  assert.match(app, /aria-label="Shaxsiy hisobga kirish yoki yangi hisob yaratish">Kirish/);
+  assert.match(app, /href="#ai-assistant"/);
+  assert.match(app, /href="#brief">Loyihani boshlash/);
+  assert.match(app, /href="#work">Ish namunalarini ko‘rish/);
+  assert.match(app, /TALQERIN — ta’lim, yoshlar, biznes va tashkilotlar uchun web-platformalar/);
+  assert.match(app, /<HomepageAssistant promptAuthOnOpen \/>/);
+  assert.match(assistant, /promptAuthOnOpen = false/);
+  assert.match(assistant, /setAuthOpen\(true\)/);
+  assert.match(assistant, /signInWithPassword/);
+  assert.match(assistant, /auth\.signUp/);
+  assert.match(assistant, /resetPasswordForEmail/);
+});
+
 test("the hero globe contains no promotional card or decorative orbit artwork", async () => {
   const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
   const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
