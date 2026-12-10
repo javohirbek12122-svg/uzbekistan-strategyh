@@ -901,6 +901,6 @@ export default function ProjectWorkbench({ id }) {
         <div><span className="eyebrow">PROJECT GOAL</span><p>{project.goal}</p></div>
         <a href={`#projects/${id}`}>PROJECT BRIEF’GA QAYTISH ↗</a>
       </div>
-    </section>
+    </main>
   );
 }
