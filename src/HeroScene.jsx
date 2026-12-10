@@ -373,7 +373,7 @@ export default function HeroScene() {
   autoRotateRef.current = autoRotate;
   const [satelliteMode, setSatelliteMode] = useState(false);
   const [satelliteMeta, setSatelliteMeta] = useState({
-    status: "fallback", date: null, message: "PROCEDURAL EARTH / FAST MODE"
+    status: "loading-historical", date: "2004-01", message: "NASA BLUE MARBLE / LOADING"
   });
   const [selectedPoint, setSelectedPoint] = useState({
     lat: 41.31, lon: 69.28, source: "Toshkent", countryName: "O‘zbekiston", countryCode: "UZ"
@@ -624,8 +624,7 @@ export default function HeroScene() {
           date: null,
           message: "PROCEDURAL EARTH / FAST MODE"
         });
-        // The historical high-resolution texture is fetched only after the user
-        // switches back from live imagery, never during the initial page load.
+        // The initial Blue Marble request is already running; avoid duplicate downloads.
         loadHistoricalEarthTexture();
       }
     };
@@ -1513,7 +1512,9 @@ export default function HeroScene() {
     ? "DAILY COMPOSITE / " + satelliteMeta.date + " UTC"
     : satelliteMeta.status === "loading"
       ? "NASA GIBS / SO‘ROV BAJARILMOQDA"
-      : satelliteMeta.status === "unavailable"
+      : satelliteMeta.status === "loading-historical"
+        ? "NASA BLUE MARBLE / YUKLANMOQDA"
+        : satelliteMeta.status === "unavailable"
         ? "NASA GIBS / MAVJUD EMAS"
         : satelliteMeta.status === "fallback"
           ? "PROCEDURAL / TEZKOR REJIM"
@@ -1536,7 +1537,7 @@ export default function HeroScene() {
       <div className="earth-observatory-panel" aria-label="Earth Observatory boshqaruv paneli" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
         <div className="earth-panel-head">
           <span className="earth-panel-kicker"><i />EARTH OBSERVATORY / 001</span>
-          <span className="earth-panel-live">{satelliteMeta.status === "ready" ? "DATA READY" : satelliteMeta.status === "loading" ? "CONNECTING" : "LAYER CONTROL"}</span>
+          <span className="earth-panel-live">{satelliteMeta.status === "ready" || satelliteMeta.status === "historical" ? "DATA READY" : satelliteMeta.status === "loading" || satelliteMeta.status === "loading-historical" ? "CONNECTING" : "LAYER CONTROL"}</span>
         </div>
         <div className="earth-panel-primary">
           <button className="earth-panel-mode" type="button" aria-label="NASA MODIS kunlik tasviri" aria-pressed={satelliteMode} onClick={toggleSatelliteMode}>
@@ -1573,7 +1574,7 @@ export default function HeroScene() {
           <a className="earth-map-link" href={buildGoogleMapsDirectionsUrl(selectedPoint.lat, selectedPoint.lon)} target="_blank" rel="noopener noreferrer">ROUTE IN GOOGLE MAPS ↗</a>
         </div>
         <div className="earth-panel-attribution">
-          <span>{satelliteMeta.status === "ready" ? "NASA GIBS / DAILY MODIS" : satelliteMeta.status === "historical" ? "NASA EARTH OBSERVATORY / BLUE MARBLE" : "LOCAL PROCEDURAL EARTH / FAST MODE"}</span>
+          <span>{satelliteMeta.status === "ready" ? "NASA GIBS / DAILY MODIS" : satelliteMeta.status === "historical" || satelliteMeta.status === "loading-historical" ? "NASA EARTH OBSERVATORY / BLUE MARBLE" : "LOCAL PROCEDURAL EARTH / FAST MODE"}</span>
           <a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer">SOURCE ↗</a>
         </div>
       </div>
