@@ -2868,7 +2868,7 @@ section[id], main[id], footer[id] { scroll-margin-top: 104px; }
 }
 
 
-/* Low-cost hero preview shown while the WebGPU scene is deferred. */
+/* Lightweight Earth preview shown only during automatic renderer startup. */
 .hero-canvas { filter: none; }
 .scene-deferred .earth-css-fallback {
   opacity: 1;
@@ -2879,50 +2879,6 @@ section[id], main[id], footer[id] { scroll-margin-top: 104px; }
     radial-gradient(ellipse at 36% 61%, rgba(117, 169, 133, .36) 0 12%, transparent 30%),
     radial-gradient(ellipse at 69% 24%, rgba(129, 187, 160, .3) 0 8%, transparent 23%),
     radial-gradient(circle at 34% 29%, #36758b 0%, #17465d 42%, #09283a 72%, #051723 100%);
-}
-.scene-deferred-caption {
-  position: absolute;
-  z-index: 4;
-  top: 8%;
-  left: 8%;
-  max-width: 55%;
-  color: rgba(198, 224, 238, .72);
-  font: 8px var(--mono);
-  letter-spacing: .12em;
-}
-.scene-deferred-button {
-  position: absolute;
-  z-index: 8;
-  left: 50%;
-  bottom: 12%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 40px;
-  max-width: calc(100% - 28px);
-  padding: 0 16px;
-  border: 1px solid rgba(174, 225, 250, .48);
-  border-radius: 999px;
-  color: #edfaff;
-  background: rgba(7, 24, 38, .9);
-  box-shadow: 0 8px 28px rgba(0, 8, 16, .3);
-  font: 10px var(--mono);
-  letter-spacing: .04em;
-  cursor: pointer;
-}
-.scene-deferred-button:hover {
-  border-color: rgba(190, 238, 255, .82);
-  background: rgba(13, 43, 63, .96);
-}
-.scene-deferred-button:focus-visible {
-  outline: 2px solid #a8e8ff;
-  outline-offset: 4px;
-}
-@media (max-width: 700px) {
-  .scene-deferred-caption { font-size: 7px; top: 6%; }
-  .scene-deferred-button { bottom: 8%; width: max-content; font-size: 9px; }
 }
 
 /* Avoid expensive full-screen and glass effects on touch-first devices. */
