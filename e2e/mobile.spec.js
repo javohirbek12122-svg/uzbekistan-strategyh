@@ -4,6 +4,16 @@ async function waitForHero3D(page) {
   await expect(page.locator(".earth-control-dock")).toBeVisible({ timeout: 20_000 });
 }
 
+test("mobile header sign-in opens the email account flow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const entry = page.getByRole("link", { name: "Kirish" });
+  await expect(entry).toBeVisible();
+  await entry.click();
+  await expect(page).toHaveURL(/#ai-assistant$/);
+  await expect(page.getByRole("dialog", { name: "Hisobingizga kiring" })).toBeVisible({ timeout: 15_000 });
+});
+
 test("mobile menu opens, navigates and closes", async ({ page }) => {
   await page.goto("/");
   const menuButton = page.locator(".menu-toggle");
