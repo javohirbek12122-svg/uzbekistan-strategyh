@@ -41,12 +41,13 @@ test("critical homepage assets stay within the compressed transfer budget", asyn
   assert.doesNotMatch(eagerNames, /three-engine|WorkbenchCodeEditor|gsap-vendor|supabase-vendor|ProjectWorkbench/i);
 });
 
-test("the homepage keeps heavyweight visual engines deferred and avoids delayed GSAP loading", async () => {
+test("the homepage keeps heavyweight visual engines lazy and loads the Earth after first paint", async () => {
   const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 
   assert.ok(app.includes('const HeroScene = lazy(() => import("./HeroScene.jsx"))'));
-  assert.match(app, /}, 4200\);/);
+  assert.match(app, /requestIdleCallback\(activate, \{ timeout: 1100 \}\)/);
+  assert.match(app, /}, 700\);/);
   assert.ok(!app.includes('import("gsap")'));
   assert.ok(!app.includes('import("gsap/Observer")'));
   assert.match(styles, /@keyframes talqerin-ticker-scroll/);
