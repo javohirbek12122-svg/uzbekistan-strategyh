@@ -181,100 +181,6 @@ function createFallbackEarthTexture() {
   return texture;
 }
 
-function createEarthGraticule(radius) {
-  const group = new THREE.Group();
-  const material = new THREE.LineBasicMaterial({
-    color: 0xb9e8eb,
-    transparent: true,
-    opacity: 0.19,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  });
-  const segments = 160;
-
-  for (let latitude = -75; latitude <= 75; latitude += 15) {
-    const angle = THREE.MathUtils.degToRad(latitude);
-    const points = [];
-    for (let index = 0; index < segments; index += 1) {
-      const longitude = (index / segments) * Math.PI * 2;
-      points.push(new THREE.Vector3(
-        -radius * Math.cos(angle) * Math.sin(longitude),
-        radius * Math.sin(angle),
-        radius * Math.cos(angle) * Math.cos(longitude)
-      ));
-    }
-    const geometry = new THREE.BufferGeometry().setFromPoints(points);
-    group.add(new THREE.LineLoop(geometry, material));
-  }
-
-  for (let longitude = -180; longitude < 180; longitude += 20) {
-    const angle = THREE.MathUtils.degToRad(longitude);
-    const points = [];
-    for (let index = 0; index <= 80; index += 1) {
-      const latitude = -Math.PI / 2 + (index / 80) * Math.PI;
-      points.push(new THREE.Vector3(
-        -radius * Math.cos(latitude) * Math.sin(angle),
-        radius * Math.sin(latitude),
-        radius * Math.cos(latitude) * Math.cos(angle)
-      ));
-    }
-    const geometry = new THREE.BufferGeometry().setFromPoints(points);
-    group.add(new THREE.Line(geometry, material));
-  }
-
-  return group;
-}
-
-function createEarthMarkers() {
-  const group = new THREE.Group();
-  const locations = [
-    { lat: 41.31, lon: 69.28, primary: true },
-    { lat: 39.65, lon: 66.97, local: true },
-    { lat: 39.77, lon: 64.42, local: true },
-    { lat: 41.38, lon: 60.36, local: true },
-    { lat: 42.46, lon: 59.61, local: true },
-    { lat: 51.51, lon: -0.12 },
-    { lat: 40.71, lon: -74.01 },
-    { lat: 35.68, lon: 139.69 },
-    { lat: -33.87, lon: 151.21 }
-  ];
-  const dotMaterial = new THREE.MeshBasicMaterial({ color: 0xbdeeff });
-  const primaryMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const haloMaterial = new THREE.MeshBasicMaterial({
-    color: 0x9ee5ff,
-    transparent: true,
-    opacity: 0.7,
-    blending: THREE.AdditiveBlending
-  });
-
-  locations.forEach((location) => {
-    const latitude = THREE.MathUtils.degToRad(location.lat);
-    const longitude = THREE.MathUtils.degToRad(location.lon);
-    const normal = new THREE.Vector3(
-      -Math.cos(latitude) * Math.sin(longitude),
-      Math.sin(latitude),
-      Math.cos(latitude) * Math.cos(longitude)
-    ).normalize();
-
-    const dot = new THREE.Mesh(
-      new THREE.SphereGeometry(location.primary ? 0.025 : location.local ? 0.018 : 0.016, 12, 12),
-      location.primary ? primaryMaterial : dotMaterial
-    );
-    dot.position.copy(normal.clone().multiplyScalar(1.145));
-    group.add(dot);
-
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(location.primary ? 0.052 : location.local ? 0.039 : 0.034, 0.0025, 5, 32),
-      haloMaterial
-    );
-    halo.position.copy(normal.clone().multiplyScalar(1.15));
-    halo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
-    group.add(halo);
-  });
-
-  return group;
-}
-
 function createNodeMaterial(pointerUniform) {
   const timeUniform = uniform(0);
   const uvNode = uv();
@@ -507,11 +413,6 @@ export default function HeroScene() {
       shaderMaterial
     );
     core.add(atmosphere);
-
-    const wireSphere = createEarthGraticule(1.124);
-    core.add(wireSphere);
-    const earthMarkers = createEarthMarkers();
-    core.add(earthMarkers);
 
     // A single lightweight selection marker highlights the chosen globe point.
     const selectedMarker = new THREE.Group();
