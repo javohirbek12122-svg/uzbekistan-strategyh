@@ -23,6 +23,10 @@ import {
 const EARTH_TEXTURE_URL = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg";
 const EARTH_TEXTURE_OFFSET_X = equirectangularTextureOffsetForCenterLongitude(69.28);
 
+function formatCoordinate(value, positive, negative) {
+  return Math.abs(value).toFixed(2) + "° " + (value >= 0 ? positive : negative);
+}
+
 
 function createCloudTexture(size = 512) {
   const width = size;
