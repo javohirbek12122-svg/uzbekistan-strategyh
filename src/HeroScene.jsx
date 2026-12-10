@@ -1312,7 +1312,7 @@ export default function HeroScene() {
         renderer = new THREE.WebGPURenderer({
           alpha: true,
           antialias: false,
-          powerPreference: "high-performance",
+          powerPreference: lowPower ? "low-power" : "high-performance",
           stencil: false,
           depth: true
         });
@@ -1334,7 +1334,7 @@ export default function HeroScene() {
           renderer = new legacyThree.WebGLRenderer({
             alpha: true,
             antialias: false,
-            powerPreference: "high-performance",
+            powerPreference: lowPower ? "low-power" : "high-performance",
             stencil: false
           });
           sphere.material.dispose();
