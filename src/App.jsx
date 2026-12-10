@@ -268,7 +268,7 @@ function Header({ onOpenUzbekistanFact, standalonePage, independentRoute }) {
         </nav>
         <div className="header-cta-wrap">
           <UzbekistanFlagButton onClick={onOpenUzbekistanFact} />
-          <a className="header-cta" href={standalonePage ? `${homeBase}#contact` : "#contact"}>Bog‘lanish <Arrow /></a>
+          <a className="header-cta" href={standalonePage ? `${homeBase}#ai-assistant` : "#ai-assistant"} aria-label="Shaxsiy hisobga kirish yoki yangi hisob yaratish">Kirish <Arrow /></a>
         </div>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button>
       </header>
@@ -973,10 +973,10 @@ export default function App() {
             number="01"
             eyebrow="TALQERIN INTELLIGENCE"
             title="AI yordamchi"
-            description="Shaxsiy suhbatlar, saqlangan tarix va g‘oyalar ustida ishlash uchun alohida ish maydoni. AI javoblari mos provayder tanlanguncha o‘chiq."
+            description="Shaxsiy TALQERIN hisobingiz shu yerda: email orqali kiring yoki yangi hisob yarating. Profil va yozishmalar tarixi hisobingizda saqlanadi; AI javoblari provayder ulanishi tasdiqlanguncha o‘chiq."
           />
           <Suspense fallback={<LabModuleLoading label="AI yordamchi" />}>
-            <HomepageAssistant />
+            <HomepageAssistant promptAuthOnOpen />
           </Suspense>
         </main>
       ) : independentRoute === "chip-lab" ? (
@@ -1032,7 +1032,8 @@ export default function App() {
           <div className="hero-copy">
             <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI <i>/</i> TOSHKENT, O‘ZBEKISTON</div>
             <h1 className="hero-title"><span className="hero-title-line">MUAMMODAN</span><span className="hero-title-line title-second">YECHIMGACHA<span className="title-period">.</span></span></h1>
-            <p className="hero-description">Real muammolarni tadqiqot va prototip orqali tekshiramiz. Ta’lim, biznes va tashkilotlar uchun ishlaydigan raqamli platformalar hamda foydali texnologiyalar yaratamiz.</p>
+            <p className="hero-description">TALQERIN — ta’lim, yoshlar, biznes va tashkilotlar uchun web-platformalar, raqamli mahsulotlar va interaktiv prototiplar yaratadigan mustaqil innovatsiya studiyasi. Muammoni aniqlaymiz, g‘oyani sinaymiz va foydali yechimni pilotga olib chiqamiz.</p>
+            <div className="hero-deliverables" aria-label="TALQERIN ishlab chiqadigan yechimlar"><span>WEB-PLATFORMALAR</span><span>INTERAKTIV PROTOTIPLAR</span><span>AMALIY PILOTLAR</span></div>
             <div className="hero-audience-block" aria-label="TALQERIN ustuvor yo‘nalishlari">
               <span className="hero-audience-label">KIMLAR UCHUN</span>
               <div className="hero-audience">
@@ -1041,7 +1042,7 @@ export default function App() {
                 <span>Tashkilotlar</span>
               </div>
             </div>
-            <div className="hero-actions"><a className="button button-acid" href="#contact">Loyiha haqida gaplashish <Arrow /></a><a className="text-link" href="#process">Qanday ishlaymiz? <span>↘</span></a></div>
+            <div className="hero-actions"><a className="button button-acid" href="#brief">Loyihani boshlash <Arrow /></a><a className="text-link" href="#work">Ish namunalarini ko‘rish <span>↘</span></a></div>
           </div>
           <div className="hero-art"><SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary></div>
         </section>
