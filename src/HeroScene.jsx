@@ -1088,7 +1088,7 @@ export default function HeroScene() {
 
     };
 
-    init();    init();
+    init();
 
     return () => {
       disposed = true;
