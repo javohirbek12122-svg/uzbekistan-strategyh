@@ -435,8 +435,6 @@ html[data-season="winter"] .project-year {
 
 html[data-season="winter"] .project-dialog,
 html[data-season="winter"] .earth-observatory-panel,
-html[data-season="winter"] .playground-stage,
-html[data-season="winter"] .playground-controls,
 html[data-season="winter"] .brief-card,
 html[data-season="winter"] .contact-form {
   color: #eaf6ff;
