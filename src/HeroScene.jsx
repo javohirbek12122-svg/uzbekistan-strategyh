@@ -440,6 +440,7 @@ export default function HeroScene() {
       selectedMarker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction);
       selectedMarker.visible = true;
     };
+    setSelectionMarker(41.31, 69.28);
 
     const raycaster = new THREE.Raycaster();
     const raycastPoint = new THREE.Vector2();
