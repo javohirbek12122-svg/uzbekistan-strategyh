@@ -121,12 +121,15 @@ test("O‘zbekiston flag knowledge layer and verified facts module are included"
   assert.match(facts, /https:\/\/whc\.unesco\.org/);
 });
 
-test("NASA GIBS Earth Observatory controls and source acknowledgement are present", async () => {
+test("the frameless Earth dock retains NASA imagery and source attribution", async () => {
   const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
   const helper = await readFile(new URL("../src/lib/nasaGibs.js", import.meta.url), "utf8");
   const docs = await readFile(new URL("../docs/EARTH-OBSERVATORY.md", import.meta.url), "utf8");
-  assert.match(hero, /EARTH OBSERVATORY/);
-  assert.match(hero, /MODIS TRUE COLOR/);
+  assert.match(hero, /earth-control-dock/);
+  assert.match(hero, /NASA BLUE MARBLE/);
+  assert.match(hero, /NASA MODIS/);
+  assert.match(hero, /buildGoogleMapsDirectionsUrl/);
+  assert.doesNotMatch(hero, /earth-observatory-panel|earth-hud|earth-panel-group|ringSpecs|posterGroup|equationLines|mathField/);
   assert.match(helper, /MODIS_Terra_CorrectedReflectance_TrueColor/);
   assert.match(docs, /NASA's Global Imagery Browse Services/);
 });
@@ -173,9 +176,9 @@ test("hero 3D Earth starts automatically and uses an adaptive low-power profile"
   assert.match(hero, /const lowPower = isMobile \|\| reducedMotion/);
   assert.match(hero, /maxFps: lowPower \? 20 : 30/);
   assert.match(hero, /pixelRatioCap: lowPower/);
-  assert.match(hero, /particleCount: lowPower \? 96 : 320/);
   assert.match(hero, /sphereSegments: lowPower \? 48 : 72/);
-  assert.match(hero, /mathParticleCount: lowPower \? 48 : 112/);
+  assert.match(hero, /host\.dataset\.globeScene = "minimal-earth"/);
+  assert.doesNotMatch(hero, /ringSpecs|generateFibonacciShell|generateParticleField|equationLines|mathField|posterGroup/);
   assert.match(hero, /powerPreference: lowPower \? "low-power" : "high-performance"/);
   assert.match(hero, /loadHistoricalEarthTexture/);
   assert.match(hero, /canvas\.width = 1024;\s*canvas\.height = 512;/);
@@ -219,17 +222,14 @@ test("winter control system covers specialist workspaces and catalogue routes", 
 });
 
 
-test("the floating hero artwork is TALQERIN-branded and contains no legacy NOVA poster", async () => {
+test("the hero globe contains no promotional card or decorative orbit artwork", async () => {
   const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
-  const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  const card = await readFile(new URL("../public/talqerin-studio-card.svg", import.meta.url), "utf8");
-  assert.ok(hero.includes("talqerin-studio-card.svg"));
-  assert.doesNotMatch(hero, /talqerin-launch-poster/);
-  assert.match(card, /TALQERIN/);
-  assert.match(card, /STUDIO/);
-  assert.match(card, /PRODUCTS/);
-  assert.ok(worker.includes("talqerin-studio-card.svg"));
-  assert.match(worker, /talqerin-static-v[0-9]+/);
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
+  assert.doesNotMatch(hero, /talqerin-studio-card\.svg|posterGroup|posterFrame|ringSpecs|equationLines|mathField/);
+  assert.doesNotMatch(app, /hero-math-network|art-label label-top|art-cross/);
+  assert.match(styles, /\.hero-art::before, \.hero-art::after \{ content:none!important/);
+  assert.match(styles, /\.earth-control-dock/);
 });
 
 
