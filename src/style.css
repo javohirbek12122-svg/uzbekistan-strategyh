@@ -2083,7 +2083,7 @@ body {
 }
 .hero-title {
   color: #f3f8fa;
-  font-size: clamp(54px, 6.55vw, 96px);
+  font-size: clamp(48px, 5.95vw, 88px);
   line-height: .86;
   letter-spacing: -.092em;
   text-wrap: balance;
