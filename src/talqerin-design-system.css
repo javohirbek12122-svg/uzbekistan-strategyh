@@ -393,6 +393,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 @media (max-width: 1080px) {
   .site-header, html[data-season="winter"] .site-header { min-height: 76px; height: 76px; }
+  html[data-season="winter"] .site-header .main-nav { top: 76px; }
+  html[data-season="winter"] .nav-scrim { top: 76px; }
   .hero { min-height: auto; padding-top: 62px; }
   .hero-title { font-size: clamp(52px,8vw,92px); }
   .hero-art { min-height: 420px; }
@@ -401,6 +403,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 @media (max-width: 800px) {
   .site-header, html[data-season="winter"] .site-header { min-height: 74px; height: 74px; }
+  html[data-season="winter"] .site-header .main-nav { top: 74px; }
+  html[data-season="winter"] .nav-scrim { top: 74px; }
   .hero { grid-template-columns: 1fr; padding-top: 58px; padding-bottom: 72px; }
   .hero-copy { padding-bottom: 0; }
   .hero-title { font-size: clamp(54px,10.5vw,90px); }
@@ -424,6 +428,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   html, html[data-season="winter"] { scroll-padding-top: 78px; }
   section[id], main[id], footer[id] { scroll-margin-top: 82px; }
   .site-header, html[data-season="winter"] .site-header { min-height: 68px; height: 68px; }
+  html[data-season="winter"] .site-header .main-nav { top: 68px; }
+  html[data-season="winter"] .nav-scrim { top: 68px; }
   .wordmark { font-size: 22px; }
   .wordmark small { max-width: 76px; font-size: 7px; }
   .header-cta { min-height: 40px; padding-inline: 12px; font-size: 8px; }
