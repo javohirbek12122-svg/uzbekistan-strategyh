@@ -1,14 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-async function activateHero3DIfDeferred(page) {
-  const activate = page.getByRole("button", { name: /3D globusni yuklash/ });
-  const panel = page.locator(".earth-observatory-panel");
-  await expect.poll(async () => (
-    await activate.isVisible().catch(() => false)
-    || await panel.isVisible().catch(() => false)
-  ), { timeout: 10_000 }).toBe(true);
-  if (await activate.isVisible().catch(() => false)) await activate.click();
-  await expect(panel).toBeVisible({ timeout: 20_000 });
+async function waitForHero3D(page) {
+  await expect(page.locator(".earth-observatory-panel")).toBeVisible({ timeout: 20_000 });
 }
 
 test("desktop landing page hydrates and renders the TALQERIN experience", async ({ page }) => {
@@ -23,7 +16,9 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   await expect(page.getByRole("link", { name: "Bog‘lanish" })).toHaveAttribute("href", "#contact");
   await expect(page.locator("#services .service-row")).toHaveCount(4);
   await expect(page.locator("#work .project-card")).toHaveCount(4);
-  await activateHero3DIfDeferred(page);
+  await expect(page.locator("#lab")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Move the variables/i })).toHaveCount(0);
+  await waitForHero3D(page);
 
   await page.waitForFunction(() => {
     const scene = document.querySelector(".hero-scene");
@@ -52,11 +47,13 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
 
 test("keyboard users can skip to the main content", async ({ page }) => {
   await page.goto("/");
+  const originalUrl = page.url();
   await page.keyboard.press("Tab");
   const skipLink = page.locator(".skip-link");
   await expect(skipLink).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#main-content$/);
+  await expect(page.locator("main#main-content")).toBeFocused();
+  await expect(page).toHaveURL(originalUrl);
 });
 
 test("portfolio filters separate TALQERIN projects from global references and opens project evidence", async ({ page }) => {
@@ -143,7 +140,7 @@ test("mobile hero keeps the 3D poster and mathematical field within the viewport
   await page.goto("/");
   const scene = page.locator(".hero-scene");
   await expect(scene).toBeVisible();
-  await activateHero3DIfDeferred(page);
+  await waitForHero3D(page);
   await expect(scene).toHaveAttribute("data-math-field", "active");
   await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
 
@@ -179,7 +176,7 @@ test("navigation flag opens random Uzbekistan facts with a verified external sou
 test("Earth Observatory toggles data layers, focuses cities and exposes coordinate tools", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".hero-scene");
-  await activateHero3DIfDeferred(page);
+  await waitForHero3D(page);
   await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
 
   const clouds = scene.getByRole("button", { name: "Bulutlar qatlami" });
