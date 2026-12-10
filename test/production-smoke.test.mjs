@@ -65,15 +65,15 @@ test("expanded studio experience sections are included in the production source"
   const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
   for (const marker of [
     'className="project-dialog"',
-    'id="lab"',
     'id="brief"',
     'id="faq"',
     'data-testid="brief-result"',
-    'className="playground-grid"',
     'className="process-grid"'
   ]) {
     assert.ok(app.includes(marker), "Expected TALQERIN feature marker: " + marker);
   }
+  assert.ok(!app.includes('id="lab"'), "The removed variables playground must not return");
+  assert.ok(!app.includes('className="playground-grid"'), "Unused playground markup must stay removed");
 });
 
 test("Rust/WASM engine exports a deterministic particle algorithm", async () => {
@@ -161,27 +161,30 @@ test("project library and pilot workspace are lazy and deferred below the fold",
 });
 
  
-test("hero 3D work is deferred and adapted for low-power devices", async () => {
+test("hero 3D Earth starts automatically and uses an adaptive low-power profile", async () => {
   const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
   const hero = await readFile(new URL("../src/HeroScene.jsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 
-  assert.match(app, /requestIdleCallback\(activate, \{ timeout: 1400 \}\)/);
-  assert.match(app, /}, 4200\);/);
-  assert.match(app, /connection\?\.saveData === true/);
-  assert.match(app, /deviceMemory > 0 && deviceMemory <= 4/);
-  assert.match(app, /3D globusni yuklash/);
+  assert.match(app, /requestIdleCallback\(activate, \{ timeout: 1100 \}\)/);
+  assert.match(app, /}, 700\);/);
+  assert.ok(app.includes('const HeroScene = lazy(() => import("./HeroScene.jsx"))'));
+  assert.doesNotMatch(app, /manualStart|scene-deferred-button|3D globusni yuklash/);
+  assert.match(hero, /const lowPower = isMobile \|\| reducedMotion/);
   assert.match(hero, /maxFps: lowPower \? 20 : 30/);
-  assert.match(hero, /particleCount: lowPower \? 120 : \(isMobile \? 220 : 420\)/);
+  assert.match(hero, /pixelRatioCap: lowPower/);
+  assert.match(hero, /particleCount: lowPower \? 96 : 320/);
+  assert.match(hero, /sphereSegments: lowPower \? 48 : 72/);
+  assert.match(hero, /mathParticleCount: lowPower \? 48 : 112/);
+  assert.match(hero, /powerPreference: lowPower \? "low-power" : "high-performance"/);
   assert.match(hero, /loadHistoricalEarthTexture/);
   assert.match(hero, /canvas\.width = 1024;\s*canvas\.height = 512;/);
-  assert.ok(!hero.includes("highResolutionTextureTimer"));
-  assert.ok(!hero.includes("highResolutionTextureIdle"));
   assert.match(hero, /antialias: false/);
   assert.match(hero, /slow-2g/);
   assert.ok(!hero.includes("highResolutionTextureTimer"));
   assert.ok(!hero.includes("highResolutionTextureIdle"));
-  assert.match(styles, /\.scene-deferred-button/);
+  assert.match(styles, /\.scene-deferred \.earth-css-fallback/);
+  assert.doesNotMatch(styles, /\.scene-deferred-button/);
   assert.doesNotMatch(styles, /url\(["']https:\/\/assets\.science\.nasa\.gov/);
 });
 
@@ -290,7 +293,6 @@ test("portfolio includes two own projects and two independent global references"
     'GLOBAL REFERENCE / NOT A TALQERIN PROJECT',
     'data-enter="rise"',
     'data-enter="slide-left"',
-    'data-enter="zoom"',
     'data-enter="mask"',
     'data-enter="fade-focus"'
   ]) assert.ok(app.includes(marker), "Missing portfolio or section motion marker: " + marker);
@@ -303,6 +305,11 @@ test("globe routes clicks to Google Maps and resolves country names", async () =
   assert.ok(hero.includes("findCountryAtPoint"));
   assert.ok(hero.includes("buildGoogleMapsDirectionsUrl"));
   assert.ok(hero.includes('window.open(buildGoogleMapsDirectionsUrl(lat, lon), "_blank"'));
+  assert.match(hero, /setupObservers\(\);\s*renderOnce\(\);\s*if \(!reducedMotion\) startLoop\(\);\s*\/\/ Blue Marble is the default surface[\s\S]{0,100}loadHistoricalEarthTexture\(\);/);
+  assert.ok(hero.includes("loadHistoricalEarthTexture();"), "NASA Blue Marble must load automatically when the 3D renderer is ready");
+  assert.ok(hero.includes("EARTH_TEXTURE_URL"), "The default globe surface must use real NASA imagery");
+  assert.ok(hero.includes("NASA BLUE MARBLE / JAN 2004"));
+  assert.ok(hero.includes("createImageBitmap"), "Large NASA imagery must be resized for device GPU limits");
   assert.ok(countryModule.includes("world-countries-110m.json"));
   assert.ok(mapsModule.includes("/maps/dir/"));
 });

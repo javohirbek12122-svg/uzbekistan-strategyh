@@ -183,11 +183,11 @@ section[id], main[id], footer[id] { scroll-margin-top: 108px; }
   line-height: 1.02; letter-spacing: -.075em;
 }
 .intro-title em, .work-heading h2 em, .services-intro h2 em,
-.process-heading h2 em, .playground-heading h2 em, .brief-intro h2 em,
+.process-heading h2 em, .brief-intro h2 em,
 .faq-heading h2 em, .contact-copy h2 em, .strategy-heading h2 em,
 .evidence-heading h2 em, .lab-directory-heading h2 em { color: #a9e6ff; }
 .intro-copy p, .work-heading > p, .services-intro > p, .process-heading > p,
-.playground-heading > p, .brief-intro > p, .faq-heading > p, .contact-copy > p {
+.brief-intro > p, .faq-heading > p, .contact-copy > p {
   color: #b7c9d5; font-size: 14px; line-height: 1.9;
 }
 .under-link { min-height: 42px; color: #c6edff; border-bottom-color: rgba(169,230,255,.42); }
@@ -198,7 +198,7 @@ section[id], main[id], footer[id] { scroll-margin-top: 108px; }
 .principle-grid p { color: #a9bdca; font-size: 12px; line-height: 1.7; }
 
 /* Strategy, services and portfolio */
-.strategy-section, .services, .work, .evidence-section, .playground,
+.strategy-section, .services, .work, .evidence-section,
 .process-section, .faq-section, .contact {
   padding-top: clamp(38px,5vw,66px); padding-bottom: clamp(90px,10vw,136px);
 }
@@ -230,7 +230,7 @@ section[id], main[id], footer[id] { scroll-margin-top: 108px; }
 .strategy-audience, .strategy-focus { border-color: rgba(180,221,242,.16); }
 .strategy-audience p, .strategy-focus p { color: #b4c7d3; line-height: 1.8; }
 .services-intro { gap: 32px; padding-block: 50px 40px; }
-.services-intro h2, .process-heading h2, .playground-heading h2,
+.services-intro h2, .process-heading h2,
 .brief-intro h2, .faq-heading h2 {
   font-size: clamp(45px,6vw,78px); line-height: .98;
 }
@@ -289,17 +289,7 @@ section[id], main[id], footer[id] { scroll-margin-top: 108px; }
 .evidence-card h3, .process-card h3, .brief-step h3 { color: #eef7fb; }
 .evidence-card p, .evidence-current p, .process-card p { color: #b4c8d4; line-height: 1.8; }
 .evidence-current { border-color: rgba(178,219,240,.18); background: rgba(129,193,222,.045); }
-.playground-heading, .process-heading { padding-block: 50px 42px; gap: 42px; }
-.playground-stage {
-  border-color: rgba(177,220,243,.2); border-radius: var(--radius-lg);
-  background-color: #0b2538;
-}
-.playground-controls {
-  border-color: rgba(177,220,243,.18); border-radius: var(--radius-lg);
-  background: linear-gradient(150deg,rgba(15,43,63,.92),rgba(7,25,40,.94));
-}
-.control-heading, .range-labels, .playground-note { color: #a9c0ce; }
-.color-choice, .choice-button { border-radius: 999px; }
+.process-heading { padding-block: 50px 42px; gap: 42px; }
 .brief-section { padding-block: clamp(82px,9vw,124px); }
 .brief-grid { gap: clamp(34px,6vw,82px); }
 .brief-intro h2 { margin-top: 18px; }
@@ -411,7 +401,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .hero-art { min-height: 360px; margin-top: 8px; }
   .hero-scene { height: 380px; min-height: 320px; }
   .intro-grid, .strategy-heading, .evidence-heading, .services-intro, .work-heading,
-  .playground-heading, .process-heading, .brief-grid, .faq-grid, .contact-grid {
+  .process-heading, .brief-grid, .faq-grid, .contact-grid {
     grid-template-columns: 1fr; display: grid;
   }
   .intro-grid { gap: 26px; }
@@ -451,7 +441,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   }
   .principle-grid > div:last-child { border-bottom: 0; }
   .strategy-heading h2, .evidence-heading h2, .services-intro h2, .work-heading h2,
-  .process-heading h2, .playground-heading h2, .brief-intro h2, .faq-heading h2 {
+  .process-heading h2, .brief-intro h2, .faq-heading h2 {
     font-size: clamp(40px,10vw,58px);
   }
   .service-row > summary { grid-template-columns: 28px minmax(0,1fr) 30px; gap: 12px; padding: 18px 4px; }
@@ -476,7 +466,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .nav-dropdown-panel, .hero-audience span, .strategy-pillar, .project-card {
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  .button, .header-cta, .filter-button, .choice-button, .brief-choice,
+  .button, .header-cta, .filter-button, .brief-choice,
   .icon-button, .menu-toggle, .nav-dropdown-panel a { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -336,7 +336,6 @@ html[data-season="winter"] .intro-copy p,
 html[data-season="winter"] .work-heading > p,
 html[data-season="winter"] .services-intro > p,
 html[data-season="winter"] .process-heading > p,
-html[data-season="winter"] .playground-heading > p,
 html[data-season="winter"] .brief-intro > p,
 html[data-season="winter"] .faq-heading > p,
 html[data-season="winter"] .contact-copy > p {
@@ -436,8 +435,6 @@ html[data-season="winter"] .project-year {
 
 html[data-season="winter"] .project-dialog,
 html[data-season="winter"] .earth-observatory-panel,
-html[data-season="winter"] .playground-stage,
-html[data-season="winter"] .playground-controls,
 html[data-season="winter"] .brief-card,
 html[data-season="winter"] .contact-form {
   color: #eaf6ff;
