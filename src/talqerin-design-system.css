@@ -27,6 +27,8 @@ html, html[data-season="winter"] {
   color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 104px;
   background: var(--bg); accent-color: var(--acid);
 }
+html[data-season="winter"] .site-header { min-height: 82px; height: 82px; }
+
 html[data-season="winter"] {
   --bg: #061522;
   --panel: #0a1d2d;
@@ -390,7 +392,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 ::selection { color: #061522; background: #c9f1ff; }
 
 @media (max-width: 1080px) {
-  .site-header { min-height: 76px; height: 76px; }
+  .site-header, html[data-season="winter"] .site-header { min-height: 76px; height: 76px; }
   .hero { min-height: auto; padding-top: 62px; }
   .hero-title { font-size: clamp(52px,8vw,92px); }
   .hero-art { min-height: 420px; }
@@ -398,7 +400,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .section-wrap, .site-header { width: min(var(--content-width),calc(100% - 48px)); }
 }
 @media (max-width: 800px) {
-  .site-header { min-height: 74px; height: 74px; }
+  .site-header, html[data-season="winter"] .site-header { min-height: 74px; height: 74px; }
   .hero { grid-template-columns: 1fr; padding-top: 58px; padding-bottom: 72px; }
   .hero-copy { padding-bottom: 0; }
   .hero-title { font-size: clamp(54px,10.5vw,90px); }
@@ -421,7 +423,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 @media (max-width: 560px) {
   html, html[data-season="winter"] { scroll-padding-top: 78px; }
   section[id], main[id], footer[id] { scroll-margin-top: 82px; }
-  .site-header { min-height: 68px; height: 68px; }
+  .site-header, html[data-season="winter"] .site-header { min-height: 68px; height: 68px; }
   .wordmark { font-size: 22px; }
   .wordmark small { max-width: 76px; font-size: 7px; }
   .header-cta { min-height: 40px; padding-inline: 12px; font-size: 8px; }
