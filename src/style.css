@@ -2900,3 +2900,39 @@ section[id], main[id], footer[id] { scroll-margin-top: 104px; }
     backdrop-filter: none !important;
   }
 }
+
+/* Minimal, frameless Earth stage — the globe is the only hero artwork. */
+.hero-art { min-height:0!important; margin-top:0; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
+.hero-art::before, .hero-art::after { content:none!important; display:none!important; border:0!important; box-shadow:none!important; }
+.hero-art .art-label, .hero-art .art-cross { display:none!important; }
+.hero-scene { width:100%; height:clamp(470px,45vw,590px)!important; min-height:420px!important; isolation:isolate; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; cursor:grab; touch-action:pan-y; }
+.hero-scene.is-dragging { cursor:grabbing; }
+.hero-canvas { display:block; width:100%; height:100%; filter:none; outline:none; }
+.earth-css-fallback { width:min(70%,390px); border:0; }
+.earth-css-fallback::after { border:0; box-shadow:none; }
+.scene-webgl-unavailable::after { content:none!important; display:none!important; }
+.hero-math-network, .hero-math-fallback, .hero-poster-fallback, .hero-equation-field, .earth-hud { display:none!important; }
+.earth-control-dock {
+  position:absolute; z-index:9; left:50%; bottom:8px; transform:translateX(-50%);
+  width:min(640px,calc(100% - 28px)); display:flex; align-items:center;
+  justify-content:space-between; gap:14px; padding:5px 2px; color:#dcecf1;
+  border:0; border-radius:0; background:transparent; box-shadow:none;
+  font-family:var(--mono); pointer-events:auto;
+}
+.earth-dock-location { display:flex; align-items:flex-start; gap:9px; min-width:0; }
+.earth-dock-status { flex:0 0 auto; width:7px; height:7px; margin-top:4px; border-radius:50%; background:#b9ef70; box-shadow:0 0 10px rgba(185,239,112,.62); }
+.earth-dock-copy { display:grid; gap:3px; min-width:0; text-shadow:0 1px 12px rgba(0,0,0,.85); }
+.earth-dock-copy strong { overflow:hidden; color:#f2f9fb; font:600 10px var(--display); text-overflow:ellipsis; white-space:nowrap; }
+.earth-dock-copy>span { color:rgba(218,237,244,.82); font:8px var(--mono); white-space:nowrap; }
+.earth-dock-copy small { color:rgba(176,211,222,.66); font:6px var(--mono); letter-spacing:.06em; white-space:nowrap; }
+.earth-dock-actions { display:flex; flex:0 0 auto; align-items:center; gap:7px; }
+.earth-dock-mode, .earth-rotate-toggle, .earth-map-link { display:inline-flex; align-items:center; justify-content:center; min-height:30px; padding:0 10px; border:1px solid rgba(184,224,239,.28); border-radius:999px; color:#e4f6fc; background:rgba(5,18,28,.28); font:7px var(--mono); letter-spacing:.04em; text-decoration:none; white-space:nowrap; cursor:pointer; transition:color .2s ease,border-color .2s ease,background .2s ease; }
+.earth-dock-mode[aria-pressed=true] { color:#061722; border-color:#c8f2ff; background:#c8f2ff; }
+.earth-rotate-toggle { width:30px; min-width:30px; padding:0; font-size:12px; }
+.earth-map-link { border-color:transparent; background:transparent; color:#c6efff; padding-inline:5px; }
+.earth-dock-mode:hover, .earth-rotate-toggle:hover, .earth-map-link:hover { color:#fff; border-color:rgba(220,246,255,.75); background:rgba(90,161,192,.24); }
+.earth-dock-mode:focus-visible, .earth-rotate-toggle:focus-visible, .earth-map-link:focus-visible { outline:2px solid #b9eaff; outline-offset:3px; }
+@media(max-width:800px) { .hero-art { min-height:0!important; } .hero-scene { height:clamp(390px,72vw,500px)!important; min-height:380px!important; } .earth-control-dock { width:calc(100% - 22px); bottom:6px; gap:8px; } .earth-dock-actions { gap:5px; } }
+@media(max-width:560px) { .hero-art { min-height:0!important; padding:0!important; } .hero-scene { height:clamp(350px,92vw,430px)!important; min-height:350px!important; } .earth-control-dock { width:calc(100% - 18px); bottom:3px; gap:5px; padding:3px 0; } .earth-dock-location { gap:6px; } .earth-dock-copy strong { font-size:9px; } .earth-dock-copy>span { font-size:7px; } .earth-dock-copy small { font-size:5px; } .earth-dock-actions { gap:3px; } .earth-dock-mode { padding-inline:7px; font-size:6px; } .earth-rotate-toggle { width:27px; min-width:27px; } .earth-map-link { padding-inline:3px; font-size:6px; } }
+.earth-control-dock a:focus-visible, .earth-control-dock button:focus-visible { outline:2px solid #c8f27b; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) { .earth-dock-mode, .earth-rotate-toggle, .earth-map-link { transition:none; } }
