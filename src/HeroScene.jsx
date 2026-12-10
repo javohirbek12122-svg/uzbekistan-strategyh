@@ -468,7 +468,7 @@ export default function HeroScene() {
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     const deviceMemory = Number(navigator.deviceMemory || 0);
     const coreCount = Number(navigator.hardwareConcurrency || 0);
-    const lowPower = reducedMotion ||
+    const lowPower = isMobile || reducedMotion ||
       connection?.saveData === true ||
       ["slow-2g", "2g", "3g"].includes(connection?.effectiveType) ||
       (deviceMemory > 0 && deviceMemory <= 4) ||
@@ -476,13 +476,15 @@ export default function HeroScene() {
 
     // Prefer a stable frame rate over maximum detail on constrained hardware.
     const graphicsProfile = {
-      pixelRatioCap: lowPower ? (isMobile ? 0.78 : 0.95) : (isMobile ? 0.95 : 1.25),
-      particleCount: lowPower ? 120 : (isMobile ? 220 : 420),
-      sphereSegments: lowPower ? 48 : (isMobile ? 64 : 80),
-      ringSegments: lowPower ? 72 : (isMobile ? 100 : 144),
-      mathParticleCount: lowPower ? (isMobile ? 48 : 64) : (isMobile ? 88 : 140),
+      pixelRatioCap: lowPower ? (isMobile ? 0.88 : 0.92) : 1.15,
+      particleCount: lowPower ? 96 : 320,
+      sphereSegments: lowPower ? 48 : 72,
+      ringSegments: lowPower ? 64 : 112,
+      mathParticleCount: lowPower ? 48 : 112,
       maxFps: lowPower ? 20 : 30
     };
+    host.dataset.graphicsProfile = lowPower ? "low-power" : "standard";
+    host.dataset.renderMaxFps = String(graphicsProfile.maxFps);
     const pixelRatio = () => Math.min(
       window.devicePixelRatio || 1,
       graphicsProfile.pixelRatioCap
@@ -530,7 +532,7 @@ export default function HeroScene() {
     );
     core.add(sphere);
 
-    const cloudTexture = createCloudTexture(lowPower ? 192 : 320);
+    const cloudTexture = createCloudTexture(lowPower ? 128 : 256);
     const cloudMaterial = new THREE.MeshStandardMaterial({
       map: cloudTexture,
       color: 0xffffff,
