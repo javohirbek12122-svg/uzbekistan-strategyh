@@ -273,9 +273,18 @@ export default function HomepageAssistant() {
     let active = true;
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (!active) return;
-      if (sessionError) console.error("TALQERIN Auth session read failed:", sessionError);
+      if (sessionError) {
+        console.error("TALQERIN Auth session read failed:", sessionError);
+        setError("Sessiyani tekshirib bo‘lmadi. Internetga ulanishni tekshirib, qayta urinib ko‘ring.");
+      }
       setSession(data?.session || null);
       setAuthReady(true);
+    }).catch((sessionError) => {
+      if (!active) return;
+      console.error("TALQERIN Auth session request failed:", sessionError);
+      setSession(null);
+      setAuthReady(true);
+      setError("Sessiyani tekshirib bo‘lmadi. Internetga ulanishni tekshirib, qayta urinib ko‘ring.");
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
