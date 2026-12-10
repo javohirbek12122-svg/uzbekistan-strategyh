@@ -47,7 +47,7 @@ test("mobile hero automatically loads its low-power 3D Earth scene", async ({ pa
 
   const scene = page.locator(".hero-scene");
   await expect(scene).toBeVisible();
-  await expect(page.locator(".earth-observatory-panel")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".earth-control-dock")).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".scene-deferred-button")).toHaveCount(0);
   await expect(scene).toHaveAttribute("data-graphics-profile", "low-power");
   await expect(scene).toHaveAttribute("data-render-max-fps", "20");
