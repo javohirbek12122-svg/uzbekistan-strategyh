@@ -129,7 +129,7 @@ test("the frameless Earth dock retains NASA imagery and source attribution", asy
   assert.match(hero, /NASA BLUE MARBLE/);
   assert.match(hero, /NASA MODIS/);
   assert.match(hero, /buildGoogleMapsDirectionsUrl/);
-  assert.doesNotMatch(hero, /earth-observatory-panel|earth-hud|earth-panel-group|ringSpecs|posterGroup|equationLines|mathField/);
+  assert.doesNotMatch(hero, /earth-observatory-panel|earth-hud|earth-panel-group|ringSpecs|posterGroup|equationLines|mathField|createEarthGraticule|createEarthMarkers/);
   assert.match(helper, /MODIS_Terra_CorrectedReflectance_TrueColor/);
   assert.match(docs, /NASA's Global Imagery Browse Services/);
 });
@@ -227,7 +227,7 @@ test("the hero globe contains no promotional card or decorative orbit artwork", 
   const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
   assert.doesNotMatch(hero, /talqerin-studio-card\.svg|posterGroup|posterFrame|ringSpecs|equationLines|mathField/);
-  assert.doesNotMatch(app, /hero-math-network|art-label label-top|art-cross/);
+  assert.doesNotMatch(app, /hero-math-network|art-label label-top|art-cross|hero-grid/);
   assert.match(styles, /\.hero-art::before, \.hero-art::after \{ content:none!important/);
   assert.match(styles, /\.earth-control-dock/);
 });
