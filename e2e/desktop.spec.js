@@ -105,21 +105,11 @@ test("brief builder carries the selected service into the contact form", async (
   await expect(page.locator('textarea[name="message"]')).toHaveValue(/3D \/ motion/);
 });
 
-test("playground controls change and reset the visual parameters", async ({ page }) => {
-  await page.goto("/#lab");
-  const stage = page.locator(".playground-stage");
-
-  await page.getByRole("button", { name: "Grid", exact: true }).click();
-  await expect(stage).toHaveClass(/is-grid/);
-  await page.getByRole("button", { name: "Ultraviolet rangini tanlash" }).click();
-  await expect(page.locator(".stage-core")).toHaveCSS("border-top-color", "rgb(185, 163, 255)");
-  await page.locator("#density-range").focus();
-  await page.keyboard.press("End");
-  await expect(page.locator(".stage-readout")).toContainText("FIELD / 05");
-
-  await page.getByRole("button", { name: "Parametrlarni tiklash" }).click();
-  await expect(stage).toHaveClass(/is-orbit/);
-  await expect(page.locator("#density-range")).toHaveValue("3");
+test("the removed variables playground does not appear in the homepage", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#lab")).toHaveCount(0);
+  await expect(page.locator(".playground-grid, .playground-stage, .playground-controls")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Move the variables/i })).toHaveCount(0);
 });
 
 test("service details and FAQ answers expand on demand", async ({ page }) => {
