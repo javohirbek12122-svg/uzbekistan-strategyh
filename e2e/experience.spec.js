@@ -85,6 +85,32 @@ test("homepage private workspace opens account access and clearly pauses model r
 });
 
 
+test("AI login dialog is portaled above the page and is not clipped by the workspace frame", async ({ page }) => {
+  await page.goto("/#ai-assistant");
+  const dialog = page.getByRole("dialog", { name: "Hisobingizga kiring" });
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.locator("xpath=ancestor::*[@class='home-ai-frame']")).toHaveCount(0);
+  const backdrop = page.locator(".home-ai-modal-backdrop");
+  const bounds = await backdrop.boundingBox();
+  const viewport = page.viewportSize();
+  expect(bounds).not.toBeNull();
+  expect(bounds.x).toBe(0);
+  expect(bounds.y).toBe(0);
+  expect(bounds.width).toBe(viewport.width);
+  expect(bounds.height).toBe(viewport.height);
+});
+
+test("homepage hero headline fits its copy column without clipping", async ({ page }) => {
+  await page.goto("/");
+  const secondLine = page.locator(".hero-title-line").nth(1);
+  await expect(secondLine).toBeVisible();
+  const dimensions = await secondLine.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+});
+
 test("procedural tree and visual atlas respond to user interaction", async ({ page }) => {
   await page.goto("/#algorithmic-tree");
   const tree = page.locator("#algorithmic-tree");

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import { buildConversationFilename, buildConversationMarkdown } from "./lib/conversationExport.js";
 import { completePasswordRecovery } from "./lib/passwordRecovery.js";
@@ -538,6 +539,15 @@ export default function HomepageAssistant({ promptAuthOnOpen = false }) {
     }
   }
 
+  useEffect(() => {
+    if (!authOpen && !profileOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [authOpen, profileOpen]);
+
   const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Foydalanuvchi";
 
   return (
@@ -697,33 +707,38 @@ export default function HomepageAssistant({ promptAuthOnOpen = false }) {
         <div className="home-ai-bottomline"><span>DESIGNED FOR THINKING / BUILT IN UZBEKISTAN</span><span>SUPABASE AUTH + ROW LEVEL SECURITY <i>✳</i> PROVIDER REVIEW</span></div>
       </div>
 
-      <ProfileDialog
-        open={profileOpen}
-        user={user}
-        onClose={() => setProfileOpen(false)}
-        onSaved={(updatedUser) => {
-          setSession((current) => current ? { ...current, user: updatedUser } : current);
-          setSavedNotice("Profil ma’lumoti yangilandi.");
-        }}
-      />
-      <AuthDialog
-        open={authOpen}
-        mode={authMode}
-        setMode={(nextMode) => { setAuthMode(nextMode); setError(""); }}
-        onClose={() => setAuthOpen(false)}
-        onAuthenticated={() => { setAuthOpen(false); setAuthMode("signin"); }}
-        onPasswordUpdated={() => { setAuthMode("signin"); setSavedNotice("Parolingiz muvaffaqiyatli yangilandi."); }}
-        onCancelPasswordRecovery={async () => {
-          const { error: cancelError } = await supabase.auth.signOut();
-          if (cancelError) {
-            setError("Tiklash jarayonidan chiqishda xatolik yuz berdi.");
-            return;
-          }
-          setAuthOpen(false);
-          setAuthMode("signin");
-          setSavedNotice("");
-        }}
-      />
+      {(profileOpen || authOpen) && createPortal(
+        <>
+          <ProfileDialog
+            open={profileOpen}
+            user={user}
+            onClose={() => setProfileOpen(false)}
+            onSaved={(updatedUser) => {
+              setSession((current) => current ? { ...current, user: updatedUser } : current);
+              setSavedNotice("Profil ma’lumoti yangilandi.");
+            }}
+          />
+          <AuthDialog
+            open={authOpen}
+            mode={authMode}
+            setMode={(nextMode) => { setAuthMode(nextMode); setError(""); }}
+            onClose={() => setAuthOpen(false)}
+            onAuthenticated={() => { setAuthOpen(false); setAuthMode("signin"); }}
+            onPasswordUpdated={() => { setAuthMode("signin"); setSavedNotice("Parolingiz muvaffaqiyatli yangilandi."); }}
+            onCancelPasswordRecovery={async () => {
+              const { error: cancelError } = await supabase.auth.signOut();
+              if (cancelError) {
+                setError("Tiklash jarayonidan chiqishda xatolik yuz berdi.");
+                return;
+              }
+              setAuthOpen(false);
+              setAuthMode("signin");
+              setSavedNotice("");
+            }}
+          />
+        </>,
+        document.body
+      )}
       {!isSupabaseConfigured && <p className="home-ai-config-warning" role="alert">AI tizimi vaqtincha sozlanmagan. Keyinroq qayta urinib ko‘ring.</p>}
     </section>
   );
