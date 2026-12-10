@@ -1029,6 +1029,9 @@ export default function HeroScene() {
     };
   }, []);
 
+  const selectedCoordinate = formatCoordinate(selectedPoint.lat, "N", "S")
+    + " / " + formatCoordinate(selectedPoint.lon, "E", "W");
+
   const satelliteStatusLabel = satelliteMeta.status === "ready"
     ? "NASA MODIS / " + satelliteMeta.date
     : satelliteMeta.status === "loading"
