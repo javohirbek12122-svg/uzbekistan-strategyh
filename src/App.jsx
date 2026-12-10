@@ -115,69 +115,43 @@ function SectionHeading({ index, title, note }) {
 
 function DeferredHeroScene() {
   const [ready, setReady] = useState(false);
-  const [manualStart, setManualStart] = useState(false);
 
   useEffect(() => {
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    const deviceMemory = Number(navigator.deviceMemory || 0);
-    const coreCount = Number(navigator.hardwareConcurrency || 0);
-    const constrained = connection?.saveData === true
-      || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)
-      || (deviceMemory > 0 && deviceMemory <= 4)
-      || (coreCount > 0 && coreCount <= 4)
-      || window.matchMedia("(max-width: 700px)").matches
-      || window.matchMedia("(pointer: coarse)").matches
-      || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (constrained) {
-      setManualStart(true);
-      return undefined;
-    }
-
     let idleId = 0;
-    let idleFallbackId = 0;
+    let fallbackId = 0;
     let startTimerId = 0;
     let cancelled = false;
+
     const activate = () => {
       if (cancelled) return;
-      window.clearTimeout(idleFallbackId);
+      window.clearTimeout(fallbackId);
       setReady(true);
     };
 
-    // Give the page a quiet first-interaction window before downloading Three.js.
+    // Always boot the Earth scene after the first paint. Idle scheduling protects
+    // the initial interaction window; the timeout guarantees low-end devices start too.
     startTimerId = window.setTimeout(() => {
       if ("requestIdleCallback" in window) {
-        idleId = window.requestIdleCallback(activate, { timeout: 1400 });
-        idleFallbackId = window.setTimeout(activate, 1800);
+        idleId = window.requestIdleCallback(activate, { timeout: 1100 });
+        fallbackId = window.setTimeout(activate, 1500);
       } else {
         activate();
       }
-    }, 4200);
+    }, 700);
 
     return () => {
       cancelled = true;
       if (idleId) window.cancelIdleCallback?.(idleId);
       window.clearTimeout(startTimerId);
-      window.clearTimeout(idleFallbackId);
+      window.clearTimeout(fallbackId);
     };
   }, []);
 
-  if (!ready && manualStart) {
-    return (
-      <div className="hero-scene scene-loading scene-deferred scene-deferred-manual">
-        <span className="earth-css-fallback" aria-hidden="true" />
-        <span className="scene-deferred-caption">YENGIL REJIM / 3D HOZIRCHA PAUZADA</span>
-        <button className="scene-deferred-button" type="button" onClick={() => setReady(true)}>
-          3D globusni yuklash <span aria-hidden="true">↗</span>
-        </button>
-      </div>
-    );
+  if (!ready) {
+    return <div className="hero-scene scene-loading scene-deferred" aria-hidden="true"><span className="earth-css-fallback" /></div>;
   }
-
-  if (!ready) return <div className="hero-scene scene-loading scene-deferred" aria-hidden="true"><span className="earth-css-fallback" /></div>;
   return <Suspense fallback={<div className="hero-scene scene-loading" aria-hidden="true" />}><HeroScene /></Suspense>;
 }
-
 class SceneErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }
   static getDerivedStateFromError() { return { failed: true }; }
@@ -443,37 +417,6 @@ function EvidenceFramework() {
       <div className="evidence-current reveal" data-testid="current-evidence-status">
         <div><span className="eyebrow">CURRENT PUBLIC PORTFOLIO</span><strong>2 own projects + 2 global references</strong><p>Parkent E‑Market va Yoshlar-Ishi — TALQERIN bilan bog‘liq o‘z loyihalarimiz. GitHub va Notion esa tashqi global namunalardir; ular TALQERIN mahsuloti emas.</p></div>
         <a className="button button-acid" href="#brief">Discovery / Pilot Sprint <Arrow /></a>
-      </div>
-    </section>
-  );
-}
-
-function Playground() {
-  const [shape, setShape] = useState("orbit");
-  const [palette, setPalette] = useState("acid");
-  const [density, setDensity] = useState(3);
-  const colors = { acid: { name: "Acid", value: "#d4ff4d" }, violet: { name: "Ultraviolet", value: "#b9a3ff" }, coral: { name: "Signal coral", value: "#ff826d" } };
-  const activeColor = colors[palette].value;
-  return (
-    <section className="playground section-wrap" id="lab" data-enter="zoom">
-      <SectionHeading index="09" title="Open laboratory" note="INTERACTION / TEST / LEARN" />
-      <div className="playground-heading reveal"><div><span className="eyebrow eyebrow-acid">A SMALL INTERACTIVE STUDY</span><h2>Move the<br /><em>variables.</em></h2></div><p>Bu kichik playground’da shakl, rang va zichlikni o‘zgartirib, TALQERIN vizual tizimining jonli parametrlarini sinab ko‘ring.</p></div>
-      <div className="playground-grid">
-        <div className={"playground-stage is-" + shape} style={{ "--play-color": activeColor, "--play-density": density, "--play-speed": String(11 - density) + "s" }}>
-          <div className="stage-noise" /><div className="stage-orbit orbit-a"><i /><i /><i /></div><div className="stage-orbit orbit-b"><i /><i /></div><div className="stage-core"><span>N</span></div>
-          <div className="stage-readout"><span>FORM / {shape.toUpperCase()}</span><span>FIELD / 0{density}</span></div><div className="stage-coordinates">41°18' N — 69°16' E</div>
-        </div>
-        <div className="playground-controls">
-          <div className="control-group"><div className="control-heading"><span>01 / FORM</span><span>SHAPE SYSTEM</span></div><div className="control-options">
-            {[["orbit", "Orbit"], ["grid", "Grid"], ["wave", "Wave"]].map(([value, label]) => <button key={value} type="button" className={shape === value ? "choice-button is-active" : "choice-button"} aria-pressed={shape === value} onClick={() => setShape(value)}>{label}</button>)}
-          </div></div>
-          <div className="control-group"><div className="control-heading"><span>02 / COLOR</span><span>CHROMATIC FIELD</span></div><div className="color-options">
-            {Object.entries(colors).map(([key, colorInfo]) => <button key={key} type="button" className={palette === key ? "color-choice is-active" : "color-choice"} onClick={() => setPalette(key)} aria-pressed={palette === key} aria-label={colorInfo.name + " rangini tanlash"}><i style={{ background: colorInfo.value }} /><span>{colorInfo.name}</span></button>)}
-          </div></div>
-          <div className="control-group"><div className="control-heading"><label htmlFor="density-range">03 / DENSITY</label><output htmlFor="density-range">0{density} / 05</output></div><input id="density-range" className="density-range" type="range" min="1" max="5" step="1" value={density} onChange={(event) => setDensity(Number(event.target.value))} /><div className="range-labels"><span>MINIMAL</span><span>COMPLEX</span></div></div>
-          <p className="playground-note">Bu tajriba lokal ishlaydi — tanlovlaringiz serverga yuborilmaydi.</p>
-          <button type="button" className="reset-button" onClick={() => { setShape("orbit"); setPalette("acid"); setDensity(3); }}>Parametrlarni tiklash ↺</button>
-        </div>
       </div>
     </section>
   );
@@ -1154,7 +1097,6 @@ export default function App() {
         <DeferredSection component={PilotWorkspace} anchorId="pilot-workspace" label="Pilot ish maydoni" minHeight={880} />
         <DeferredSection component={ProjectLibrary} anchorId="projects" label="50 loyiha katalogi" minHeight={1080} />
         <Process />
-        <Playground />
         <BriefBuilder onApplyBrief={applyBrief} />
 
         <section className="manifesto section-wrap" data-enter="fade-focus"><div className="manifesto-top reveal"><span className="eyebrow">11 / THE TALQERIN PRINCIPLE</span><span className="section-note">MAKE IT USEFUL.</span></div><div className="manifesto-copy reveal"><span className="manifesto-symbol">✳</span><p>Technology should solve<br /><em>something real.</em><br />Then scale with proof.</p></div><div className="manifesto-bottom"><span>FROM PROBLEM TO PRODUCT</span><span>EST. 2026 — TASHKENT</span></div><div className="studio-orb" aria-hidden="true"><i /><i /><i /></div></section>
