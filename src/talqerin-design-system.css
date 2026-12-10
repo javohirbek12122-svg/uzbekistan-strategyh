@@ -27,6 +27,20 @@ html, html[data-season="winter"] {
   color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 104px;
   background: var(--bg); accent-color: var(--acid);
 }
+html[data-season="winter"] {
+  --bg: #061522;
+  --panel: #0a1d2d;
+  --panel-2: #10283a;
+  --text: #f2f7fb;
+  --muted: #b5c8d5;
+  --line: rgba(183,218,239,.17);
+  --acid: #a9e6ff;
+  --ice: #a9e6ff;
+  --ice-soft: #d5f3ff;
+  --teal: #73d9cc;
+  --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+}
 html[data-season="winter"] body {
   color: var(--text);
   background:
