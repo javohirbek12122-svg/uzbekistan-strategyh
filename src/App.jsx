@@ -1030,7 +1030,7 @@ export default function App() {
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top" data-enter="hero">
           <div className="hero-grid" aria-hidden="true" />
-          <div className="hero-copy">          <div className="hero-copy">
+          <div className="hero-copy">
             <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI <i>/</i> TOSHKENT, O‘ZBEKISTON</div>
             <h1 className="hero-title"><span className="hero-title-line">MUAMMODAN</span><span className="hero-title-line title-second">YECHIMGACHA<span className="title-period">.</span></span></h1>
             <p className="hero-description">Real muammolarni tadqiqot va prototip orqali tekshiramiz. Ta’lim, biznes va tashkilotlar uchun ishlaydigan raqamli platformalar hamda foydali texnologiyalar yaratamiz.</p>
@@ -1045,7 +1045,6 @@ export default function App() {
             <div className="hero-actions"><a className="button button-acid" href="#contact">Loyiha haqida gaplashish <Arrow /></a><a className="text-link" href="#process">Qanday ishlaymiz? <span>↘</span></a></div>
           </div>
           <div className="hero-art"><SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary></div>
-          <div className="hero-foot"><span>MUAMMO → TADQIQOT → PROTOTIP → SINOV</span><span>TOSHKENT / O‘ZBEKISTON</span><a href="#studio">YONDASHUVNI KO‘RISH ↓</a></div>
         </section>
 
         <div className="ticker" aria-label="TALQERIN ish tamoyillari"><div className="ticker-track"><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span><span>MUAMMONI TUSHUNISH <i>✳</i> G‘OYANI SINASH <i>✳</i> FOYDALI YECHIM YARATISH <i>✳</i></span></div></div>
