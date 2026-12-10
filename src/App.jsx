@@ -1029,7 +1029,6 @@ export default function App() {
       ) : (
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top" data-enter="hero">
-          <div className="hero-grid" aria-hidden="true" />
           <div className="hero-copy">
             <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI <i>/</i> TOSHKENT, O‘ZBEKISTON</div>
             <h1 className="hero-title"><span className="hero-title-line">MUAMMODAN</span><span className="hero-title-line title-second">YECHIMGACHA<span className="title-period">.</span></span></h1>
