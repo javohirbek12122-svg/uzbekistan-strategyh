@@ -628,14 +628,14 @@ export default function ProjectWorkbench({ id }) {
   };
 
   if (!project) {
-    return <section className="workbench-page"><a href="#projects">← TALQERIN LAB</a><h1>Loyiha topilmadi.</h1></section>;
+    return <main id="main-content" className="workbench-page" tabIndex="-1"><a href="#projects">← TALQERIN LAB</a><h1>Loyiha topilmadi.</h1></main>;
   }
 
   const totalSize = Object.values(workspace.files).reduce((sum, text) => sum + text.length, 0);
   const moduleWarning = Object.entries(workspace.files).some(([path, text]) => !path.startsWith("rea-evidence/") && /\b(import|export)\s/m.test(text));
 
   return (
-    <section className="workbench-page section-wrap" aria-labelledby="workbench-title">
+    <main id="main-content" className="workbench-page section-wrap" aria-labelledby="workbench-title" tabIndex="-1">
       <div className="workbench-header">
         <div>
           <a className="workbench-back" href={`#projects/${id}`}>← PROJECT {id} BRIEF</a>
