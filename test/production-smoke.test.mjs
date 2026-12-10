@@ -305,6 +305,7 @@ test("globe routes clicks to Google Maps and resolves country names", async () =
   assert.ok(hero.includes("findCountryAtPoint"));
   assert.ok(hero.includes("buildGoogleMapsDirectionsUrl"));
   assert.ok(hero.includes('window.open(buildGoogleMapsDirectionsUrl(lat, lon), "_blank"'));
+  assert.match(hero, /setupObservers\(\);\s*renderOnce\(\);\s*if \(!reducedMotion\) startLoop\(\);\s*\/\/ Blue Marble is the default surface[\s\S]{0,100}loadHistoricalEarthTexture\(\);/);
   assert.ok(hero.includes("loadHistoricalEarthTexture();"), "NASA Blue Marble must load automatically when the 3D renderer is ready");
   assert.ok(hero.includes("EARTH_TEXTURE_URL"), "The default globe surface must use real NASA imagery");
   assert.ok(hero.includes("NASA BLUE MARBLE / JAN 2004"));
