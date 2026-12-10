@@ -137,7 +137,7 @@ test("mobile globe dock exposes the selected place and stays inside the viewport
 });
 
 
-test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usable", async ({ page }) => {
+test("mobile Uzbekistan flag shortcut and minimal Earth controls remain usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const menuButton = page.locator(".menu-toggle");
