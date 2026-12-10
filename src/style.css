@@ -433,9 +433,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .service-detail { padding-left: 56px; align-items: start; flex-direction: column; }
   .work { padding-bottom: 100px; }
   .process-section, .brief-section { padding-bottom: 100px; }
-  .playground-grid { grid-template-columns: 1fr; }
-  .playground-stage { min-height: 420px; }
-  .playground-controls { padding: 28px; }
   .brief-grid, .faq-grid { grid-template-columns: 1fr; gap: 38px; }
   .brief-intro { position: static; }
   .brief-side-note { margin-top: 25px; }
@@ -505,13 +502,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .process-card h3 { font-size: 24px; }
   .process-card p { font-size: 11px; }
   .process-card-top { font-size: 7px; }
-  .playground { padding-bottom: 80px; }
-  .playground-stage { min-height: 330px; }
-  .stage-readout { left: 14px; right: 14px; top: 15px; font-size: 7px; }
-  .stage-coordinates { right: 14px; bottom: 15px; font-size: 7px; }
-  .playground-controls { padding: 22px 17px; gap: 25px; }
-  .control-heading { font-size: 8px; }
-  .brief-section { padding-bottom: 80px; }
+mobile playground rules  .brief-section { padding-bottom: 80px; }
   .brief-grid { padding-top: 43px; }
   .brief-builder { padding: 20px 16px; min-height: 0; }
   .brief-progress-top { font-size: 8px; }
@@ -916,11 +907,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .service-row > summary:focus-visible, .project-open:focus-visible, .header-cta:focus-visible {
   outline: 2px solid var(--acid);
   outline-offset: 4px;
-}
-.playground-grid {
-  border-color: rgba(169, 206, 174, .18);
-  background: linear-gradient(135deg, rgba(22, 45, 36, .12), transparent 44%);
-  box-shadow: 0 24px 80px rgba(0,0,0,.12);
 }
 @media (max-width: 800px) {
   .earth-hud { inset: 12px 8px 12px; }
@@ -2327,7 +2313,6 @@ body {
 .strategy-heading h2 em,
 .services-intro h2 em,
 .process-heading h2 em,
-.playground-heading h2 em,
 .brief-intro h2 em,
 .faq-heading h2 em,
 .contact-copy h2 em { color: var(--ice); }
