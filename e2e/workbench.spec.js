@@ -164,3 +164,20 @@ test("REA source manifest traversal paths are rejected without changing the curr
   await expect(page.locator(".workbench-rea-import-status")).toContainText("Import qilish mumkin bo‘lgan");
   await expect(page.locator(".workbench-file")).toHaveCount(4);
 });
+
+test("workbench routes expose a focusable main landmark for skip navigation", async ({ page }) => {
+  await page.goto("/#studio/050");
+  const main = page.locator("main#main-content");
+  await expect(main).toHaveCount(1);
+  await expect(main).toHaveAttribute("tabindex", "-1");
+
+  const skipLink = page.getByRole("link", { name: "Asosiy qismga o‘tish" });
+  await skipLink.focus();
+  await skipLink.click();
+  await expect(main).toBeFocused();
+
+  await page.goto("/#studio/999");
+  const notFoundMain = page.locator("main#main-content");
+  await expect(notFoundMain).toHaveCount(1);
+  await expect(notFoundMain).toHaveAttribute("tabindex", "-1");
+});

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./style.css";
 import "./winter.css";
+import "./talqerin-design-system.css";
 
 // Set the seasonal theme before React paints to avoid a first-load colour flash.
 document.documentElement.dataset.season = "winter";

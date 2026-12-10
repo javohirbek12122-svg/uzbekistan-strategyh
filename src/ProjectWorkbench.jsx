@@ -229,12 +229,28 @@ export default function ProjectWorkbench({ id }) {
 
   useEffect(() => {
     if (!supabase) return undefined;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setAuthMessage("Cloud sessiyasini tekshirib bo‘lmadi. Lokal ish maydoni ishlashda davom etadi.");
+        return;
+      }
+      setSession(data.session);
+      setAuthMessage("");
+    }).catch((error) => {
+      if (!active) return;
+      console.warn("TALQERIN workbench auth session could not be read:", error);
+      setAuthMessage("Cloud sessiyasiga ulanib bo‘lmadi. Lokal ish maydoni ishlashda davom etadi.");
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       if (!nextSession) setCloudVersions([]);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -628,14 +644,14 @@ export default function ProjectWorkbench({ id }) {
   };
 
   if (!project) {
-    return <section className="workbench-page"><a href="#projects">← TALQERIN LAB</a><h1>Loyiha topilmadi.</h1></section>;
+    return <main id="main-content" className="workbench-page" tabIndex="-1"><a href="#projects">← TALQERIN LAB</a><h1>Loyiha topilmadi.</h1></main>;
   }
 
   const totalSize = Object.values(workspace.files).reduce((sum, text) => sum + text.length, 0);
   const moduleWarning = Object.entries(workspace.files).some(([path, text]) => !path.startsWith("rea-evidence/") && /\b(import|export)\s/m.test(text));
 
   return (
-    <section className="workbench-page section-wrap" aria-labelledby="workbench-title">
+    <main id="main-content" className="workbench-page section-wrap" aria-labelledby="workbench-title" tabIndex="-1">
       <div className="workbench-header">
         <div>
           <a className="workbench-back" href={`#projects/${id}`}>← PROJECT {id} BRIEF</a>
@@ -660,7 +676,20 @@ export default function ProjectWorkbench({ id }) {
         {session ? (
           <>
             <span className="workbench-auth-state">Signed in: {session.user.email}</span>
-            <button type="button" onClick={() => supabase.auth.signOut()}>Sign out</button>
+            <button type="button" disabled={busy==="signout"} onClick={async () => {
+              setBusy("signout");
+              setAuthMessage("");
+              try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                setAuthMessage("Tizimdan chiqildi.");
+              } catch (error) {
+                console.warn("TALQERIN workbench sign-out failed:", error);
+                setAuthMessage("Tizimdan chiqib bo‘lmadi. Qayta urinib ko‘ring.");
+              } finally {
+                setBusy("");
+              }
+            }}>{busy==="signout" ? "Chiqilmoqda..." : "Sign out"}</button>
           </>
         ) : (
           <form className="workbench-auth-form" onSubmit={sendMagicLink}>
@@ -871,7 +900,15 @@ export default function ProjectWorkbench({ id }) {
         </aside>
 
         <section className="workbench-editor-panel">
-          <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(activeContent.length/1024).toFixed(1)} KB</span><button type="button" onClick={()=>navigator.clipboard?.writeText(activeContent)}>Copy file</button></div></div>
+          <div className="workbench-editor-heading"><span>EDITOR / {activeFile}</span><div><span>{(activeContent.length/1024).toFixed(1)} KB</span><button type="button" onClick={async () => {
+             try {
+               if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+               await navigator.clipboard.writeText(activeContent);
+               setStatus("Fayl clipboard’ga nusxalandi.");
+             } catch {
+               setStatus("Clipboard ruxsati yo‘q. Matnni editor ichida qo‘lda belgilang.");
+             }
+           }}>Copy file</button></div></div>
           <Suspense fallback={<div className="workbench-editor-loading">CODE EDITOR LOADING…</div>}>
             <WorkbenchCodeEditor
               value={activeContent}
@@ -901,6 +938,6 @@ export default function ProjectWorkbench({ id }) {
         <div><span className="eyebrow">PROJECT GOAL</span><p>{project.goal}</p></div>
         <a href={`#projects/${id}`}>PROJECT BRIEF’GA QAYTISH ↗</a>
       </div>
-    </section>
+    </main>
   );
 }
