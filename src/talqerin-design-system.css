@@ -230,7 +230,7 @@ section[id], main[id], footer[id] { scroll-margin-top: 108px; }
 .strategy-audience, .strategy-focus { border-color: rgba(180,221,242,.16); }
 .strategy-audience p, .strategy-focus p { color: #b4c7d3; line-height: 1.8; }
 .services-intro { gap: 32px; padding-block: 50px 40px; }
-.services-intro h2, .process-heading h2, .playground-heading h2,
+.services-intro h2, .process-heading h2,
 .brief-intro h2, .faq-heading h2 {
   font-size: clamp(45px,6vw,78px); line-height: .98;
 }
