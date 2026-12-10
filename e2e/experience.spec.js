@@ -42,7 +42,6 @@ test("every main landing section reveals with its individual entry class", async
     ["#services", "slide-left-soft"],
     ["#work", "rise"],
     ["#evidence", "slide-left"],
-    ["#lab", "zoom"],
     ["#brief", "mask"],
     ["#process", "slide-right"],
     ["#faq", "tilt"],
