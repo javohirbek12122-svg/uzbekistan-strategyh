@@ -2925,3 +2925,25 @@ section[id], main[id], footer[id] { scroll-margin-top: 104px; }
 @media(max-width:560px) { .hero-art { min-height:0!important; padding:0!important; } .hero-scene { height:clamp(350px,92vw,430px)!important; min-height:350px!important; } .earth-control-dock { width:calc(100% - 18px); bottom:3px; gap:5px; padding:3px 0; } .earth-dock-location { gap:6px; } .earth-dock-copy strong { font-size:9px; } .earth-dock-copy>span { font-size:7px; } .earth-dock-copy small { font-size:5px; } .earth-dock-actions { gap:3px; } .earth-dock-mode { padding-inline:7px; font-size:6px; } .earth-rotate-toggle { width:27px; min-width:27px; } .earth-map-link { padding-inline:3px; font-size:6px; } }
 .earth-control-dock a:focus-visible, .earth-control-dock button:focus-visible { outline:2px solid #c8f27b; outline-offset:2px; }
 @media(prefers-reduced-motion:reduce) { .earth-dock-mode, .earth-rotate-toggle, .earth-map-link { transition:none; } }
+
+
+/* First-screen clarity: say exactly what TALQERIN delivers. */
+.hero-description { max-width: 560px; }
+.hero-deliverables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: -7px 0 22px 4px;
+  color: #b9d4df;
+  font: 8px var(--mono);
+  letter-spacing: .075em;
+}
+.hero-deliverables span { white-space: nowrap; }
+.hero-deliverables span::before { content: "↗"; margin-right: 6px; color: var(--ice); }
+@media (max-width: 800px) {
+  .hero-deliverables { margin-top: 0; margin-bottom: 20px; }
+}
+@media (max-width: 560px) {
+  .hero-description { max-width: 100%; }
+  .hero-deliverables { gap: 7px 10px; margin: -4px 0 18px 2px; font-size: 7px; }
+}
