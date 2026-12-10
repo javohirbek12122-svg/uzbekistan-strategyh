@@ -229,12 +229,28 @@ export default function ProjectWorkbench({ id }) {
 
   useEffect(() => {
     if (!supabase) return undefined;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setAuthMessage("Cloud sessiyasini tekshirib bo‘lmadi. Lokal ish maydoni ishlashda davom etadi.");
+        return;
+      }
+      setSession(data.session);
+      setAuthMessage("");
+    }).catch((error) => {
+      if (!active) return;
+      console.warn("TALQERIN workbench auth session could not be read:", error);
+      setAuthMessage("Cloud sessiyasiga ulanib bo‘lmadi. Lokal ish maydoni ishlashda davom etadi.");
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       if (!nextSession) setCloudVersions([]);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
