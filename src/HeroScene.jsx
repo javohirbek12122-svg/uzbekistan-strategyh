@@ -716,34 +716,90 @@ export default function HeroScene() {
       if (disposed || nasaEarthTexture || highResolutionTextureLoading || satelliteActive) return;
       highResolutionTextureLoading = true;
       host.dataset.earthTextureStatus = "loading-high-resolution";
+      emitSatelliteStatus({
+        status: "loading-historical",
+        date: "2004-01",
+        message: "NASA BLUE MARBLE / LOADING"
+      });
 
       earthTextureLoader.load(
         EARTH_TEXTURE_URL,
-        (texture) => {
-          highResolutionTextureLoading = false;
-          if (disposed) {
-            texture.dispose();
-            return;
-          }
-          texture.colorSpace = THREE.SRGBColorSpace;
-          texture.wrapS = THREE.RepeatWrapping;
-          texture.offset.x = EARTH_TEXTURE_OFFSET_X;
-          texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 2, 4);
-          texture.needsUpdate = true;
-          nasaEarthTexture = texture;
-          if (!satelliteActive) {
-            applyEarthTexture(texture);
-            const sourceLabel = host.querySelector(".earth-hud-source");
-            if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
-            emitSatelliteStatus({
-              status: "historical",
-              date: "2004-01",
-              message: "NASA BLUE MARBLE / JAN 2004"
-            });
-          }
-          fallbackEarthTexture?.dispose();
-          fallbackEarthTexture = null;
-          host.dataset.earthTextureStatus = "nasa-blue-marble";
+        (sourceTexture) => {
+          void (async () => {
+            let texture = sourceTexture;
+            try {
+              const image = sourceTexture.image;
+              const sourceWidth = image?.naturalWidth || image?.width || 0;
+              const sourceHeight = image?.naturalHeight || image?.height || 0;
+              const maxDimension = lowPower ? 3072 : 4096;
+              const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight, 1));
+
+              // Preserve NASA surface detail while avoiding an oversized GPU texture.
+              if (scale < 1 && typeof createImageBitmap === "function") {
+                const bitmap = await createImageBitmap(image, {
+                  resizeWidth: Math.max(1, Math.round(sourceWidth * scale)),
+                  resizeHeight: Math.max(1, Math.round(sourceHeight * scale)),
+                  resizeQuality: "high"
+                });
+                if (disposed) {
+                  bitmap.close?.();
+                  sourceTexture.dispose();
+                  return;
+                }
+                texture = new THREE.Texture(bitmap);
+                sourceTexture.dispose();
+                texture.needsUpdate = true;
+              }
+
+              if (disposed) {
+                texture.image?.close?.();
+                texture.dispose();
+                return;
+              }
+
+              texture.colorSpace = THREE.SRGBColorSpace;
+              texture.wrapS = THREE.RepeatWrapping;
+              texture.offset.x = EARTH_TEXTURE_OFFSET_X;
+              texture.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() ?? 2, 4);
+              texture.needsUpdate = true;
+              nasaEarthTexture = texture;
+              if (!satelliteActive) {
+                applyEarthTexture(texture);
+                const sourceLabel = host.querySelector(".earth-hud-source");
+                if (sourceLabel) sourceLabel.textContent = "NASA BLUE MARBLE / JAN 2004";
+                emitSatelliteStatus({
+                  status: "historical",
+                  date: "2004-01",
+                  message: "NASA BLUE MARBLE / JAN 2004"
+                });
+              }
+              fallbackEarthTexture?.dispose();
+              fallbackEarthTexture = null;
+              host.dataset.earthTextureStatus = "nasa-blue-marble";
+              host.dataset.earthTextureDimensions = String(texture.image.width) + "x" + String(texture.image.height);
+            } catch (error) {
+              if (texture !== sourceTexture) {
+                texture.image?.close?.();
+                texture.dispose();
+              }
+              sourceTexture.dispose();
+              if (disposed) return;
+              host.dataset.earthTextureStatus = "procedural-fallback";
+              if (!nasaEarthTexture && !satelliteActive) {
+                const sourceLabel = host.querySelector(".earth-hud-source");
+                if (sourceLabel) sourceLabel.textContent = "PROCEDURAL / FAST MODE";
+                emitSatelliteStatus({
+                  status: "fallback",
+                  date: null,
+                  message: "NASA TEXTURE UNAVAILABLE / PROCEDURAL EARTH ACTIVE"
+                });
+              }
+              console.warn("NASA Blue Marble could not be prepared; using the local Earth fallback.", error);
+              highResolutionTextureLoading = false;
+              return;
+            }
+            highResolutionTextureLoading = false;
+          })();
         },
         undefined,
         (error) => {
@@ -1385,6 +1441,9 @@ export default function HeroScene() {
       setupObservers();
       renderOnce();
       if (!reducedMotion) startLoop();
+
+      // Blue Marble is the default surface; daily MODIS imagery remains an optional overlay.
+      loadHistoricalEarthTexture();
 
     };
 
