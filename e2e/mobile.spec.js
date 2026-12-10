@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 async function waitForHero3D(page) {
-  await expect(page.locator(".earth-observatory-panel")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".earth-control-dock")).toBeVisible({ timeout: 20_000 });
 }
 
 test("mobile menu opens, navigates and closes", async ({ page }) => {
@@ -118,14 +118,16 @@ test("production PWA worker is registered and its manifest matches TALQERIN", as
 });
 
 
-test("mobile hero exposes its Earth data HUD and remains horizontally contained", async ({ page }) => {
+test("mobile globe dock exposes the selected place and stays inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const scene = page.locator(".hero-scene");
   await expect(scene).toBeVisible();
   await waitForHero3D(page);
-  await expect(scene.locator(".earth-hud-bottom")).toBeVisible();
+  await expect(scene.locator(".earth-control-dock")).toBeVisible();
+  await expect(scene.locator(".earth-dock-copy strong")).toContainText("O‘zbekiston");
   await expect(scene).toHaveAttribute("data-earth-texture-status", /nasa-blue-marble|procedural-fallback/, { timeout: 20_000 });
+  await expect(scene.locator(".earth-hud, .earth-observatory-panel, .hero-poster-fallback, .hero-math-network, .hero-equation-field")).toHaveCount(0);
 
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -148,7 +150,7 @@ test("mobile Uzbekistan flag shortcut and Earth Observatory controls remain usab
 
   const scene = page.locator(".hero-scene");
   await waitForHero3D(page);
-  await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
+  await expect(scene.locator(".earth-control-dock")).toBeVisible();
   await expect(scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ })).toBeVisible();
 });
 
