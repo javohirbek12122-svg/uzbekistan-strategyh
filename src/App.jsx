@@ -1030,18 +1030,7 @@ export default function App() {
       <main id="main-content" tabIndex="-1">
         <section className="hero section-wrap" id="top" data-enter="hero">
           <div className="hero-grid" aria-hidden="true" />
-          <div className="hero-math-network" aria-hidden="true">
-            <i className="network-formula formula-01">φ(n) = n · 137.5°</i>
-            <i className="network-formula formula-02">∇ × F = 0</i>
-            <i className="network-formula formula-03">O(n log n)</i>
-            <i className="network-formula formula-04">x(t) = A cos(ωt + φ)</i>
-            <i className="network-formula formula-05">∑ᵢ wᵢxᵢ</i>
-            <i className="network-formula formula-06">r = √(x² + y²)</i>
-            <i className="network-formula formula-07">∂u / ∂t = α∇²u</i>
-            <i className="network-formula formula-08">41.31° N / 69.28° E</i>
-            <i className="network-formula formula-09">lim n→∞</i>
-          </div>
-          <div className="hero-copy">
+          <div className="hero-copy">          <div className="hero-copy">
             <div className="hero-kicker"><span className="status-dot" />MUSTAQIL RAQAMLI INNOVATSIYA STUDIYASI <i>/</i> TOSHKENT, O‘ZBEKISTON</div>
             <h1 className="hero-title"><span className="hero-title-line">MUAMMODAN</span><span className="hero-title-line title-second">YECHIMGACHA<span className="title-period">.</span></span></h1>
             <p className="hero-description">Real muammolarni tadqiqot va prototip orqali tekshiramiz. Ta’lim, biznes va tashkilotlar uchun ishlaydigan raqamli platformalar hamda foydali texnologiyalar yaratamiz.</p>
@@ -1055,7 +1044,7 @@ export default function App() {
             </div>
             <div className="hero-actions"><a className="button button-acid" href="#contact">Loyiha haqida gaplashish <Arrow /></a><a className="text-link" href="#process">Qanday ishlaymiz? <span>↘</span></a></div>
           </div>
-          <div className="hero-art"><div className="art-label label-top">FIG. 001 / TALQERIN DIGITAL SYSTEMS</div><SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary><div className="art-label label-bottom"><span>O‘RGANISH / INTERAKSIYA</span><span>3D / DATA VISUALISATION</span></div><div className="art-cross cross-one">+</div><div className="art-cross cross-two">+</div></div>
+          <div className="hero-art"><SceneErrorBoundary><DeferredHeroScene /></SceneErrorBoundary></div>
           <div className="hero-foot"><span>MUAMMO → TADQIQOT → PROTOTIP → SINOV</span><span>TOSHKENT / O‘ZBEKISTON</span><a href="#studio">YONDASHUVNI KO‘RISH ↓</a></div>
         </section>
 
