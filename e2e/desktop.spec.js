@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 async function waitForHero3D(page) {
-  await expect(page.locator(".earth-observatory-panel")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".earth-control-dock")).toBeVisible({ timeout: 20_000 });
 }
 
 test("desktop landing page hydrates and renders the TALQERIN experience", async ({ page }) => {
@@ -26,21 +26,14 @@ test("desktop landing page hydrates and renders the TALQERIN experience", async 
   }, null, { timeout: 20_000 });
 
   const scene = page.locator(".hero-scene");
-  await expect(scene).toHaveAttribute("data-compute-status", "ready", { timeout: 15_000 });
+  await expect(scene).toHaveAttribute("data-globe-scene", "minimal-earth");
+  await expect(scene).toHaveAttribute("data-render-max-fps", /20|30/);
   await expect(scene).toHaveAttribute("data-earth-texture-status", /nasa-blue-marble|procedural-fallback/, { timeout: 20_000 });
-  await expect(scene.locator(".earth-hud")).toBeVisible();
-  await expect(scene.locator(".earth-hud-source")).toContainText(/NASA BLUE MARBLE|PROCEDURAL FALLBACK|PROCEDURAL \/ FAST MODE/, { timeout: 20_000 });
-  const computeBackend = await scene.getAttribute("data-compute-backend");
-  expect(["rust-wasm-worker", "typescript-worker", "typescript-main", "typescript-baseline"]).toContain(computeBackend);
-  await expect(scene).toHaveAttribute("data-math-field", "active");
-  await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
-  expect(Number(await scene.getAttribute("data-math-particles"))).toBeGreaterThan(0);
-  const computeMs = Number(await scene.getAttribute("data-compute-ms"));
-  const pointCount = Number(await scene.getAttribute("data-compute-points"));
-  const parityError = Number(await scene.getAttribute("data-compute-parity-error"));
-  expect(Number.isFinite(computeMs) && computeMs >= 0).toBe(true);
-  expect(pointCount).toBeGreaterThan(0);
-  expect(Number.isFinite(parityError) && parityError <= 1e-4).toBe(true);
+  await expect(scene.locator(".earth-control-dock")).toBeVisible();
+  await expect(scene.locator(".earth-hud, .earth-observatory-panel, .earth-panel-group, .hero-poster-fallback, .hero-math-fallback, .hero-math-network, .hero-equation-field")).toHaveCount(0);
+  await expect(page.locator(".hero-art .art-label, .hero-art .art-cross")).toHaveCount(0);
+  await expect(scene).toHaveCSS("border", "0px none rgb(0, 0, 0)");
+  await expect(page.locator(".hero-art")).toHaveCSS("box-shadow", "none");
 
   expect(pageErrors).toEqual([]);
 });
@@ -125,14 +118,16 @@ test("service details and FAQ answers expand on demand", async ({ page }) => {
   await expect(faq).toContainText("Brief-konstruktor");
 });
 
-test("mobile hero keeps the 3D poster and mathematical field within the viewport", async ({ page }) => {
+test("mobile hero shows only the Earth globe and its compact map controls", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const scene = page.locator(".hero-scene");
   await expect(scene).toBeVisible();
   await waitForHero3D(page);
-  await expect(scene).toHaveAttribute("data-math-field", "active");
-  await expect(scene).toHaveAttribute("data-poster-status", /loaded|css-fallback/, { timeout: 12_000 });
+  await expect(scene).toHaveAttribute("data-globe-scene", "minimal-earth");
+  await expect(scene).toHaveAttribute("data-earth-texture-status", /nasa-blue-marble|procedural-fallback/, { timeout: 20_000 });
+  await expect(scene.locator(".earth-control-dock")).toBeVisible();
+  await expect(scene.locator(".earth-hud, .hero-poster-fallback, .hero-math-network, .hero-equation-field")).toHaveCount(0);
 
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -163,28 +158,24 @@ test("navigation flag opens random Uzbekistan facts with a verified external sou
   await expect(page).toHaveURL(/#(studio|services|process|projects|work|lab)$/);
 });
 
-test("Earth Observatory toggles data layers, focuses cities and exposes coordinate tools", async ({ page }) => {
+test("the minimal Earth keeps NASA imagery, rotation and Google Maps controls", async ({ page }) => {
   await page.goto("/");
   const scene = page.locator(".hero-scene");
   await waitForHero3D(page);
-  await expect(scene.locator(".earth-observatory-panel")).toBeVisible();
 
-  const clouds = scene.getByRole("button", { name: "Bulutlar qatlami" });
-  await expect(clouds).toHaveAttribute("aria-pressed", "true");
-  await clouds.click();
-  await expect(clouds).toHaveAttribute("aria-pressed", "false");
+  const mode = scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ });
+  await expect(mode).toBeVisible();
+  await mode.click();
+  await expect(mode).toHaveAttribute("aria-pressed", "true");
 
-  const nrt = scene.getByRole("button", { name: /NASA MODIS kunlik tasviri/ });
-  await expect(nrt).toBeVisible();
-  await nrt.click();
-  await expect(nrt).toHaveAttribute("aria-pressed", "true");
+  const rotate = scene.getByRole("button", { name: "Avtomatik aylanish" });
+  await expect(rotate).toHaveAttribute("aria-pressed", "true");
+  await rotate.click();
+  await expect(rotate).toHaveAttribute("aria-pressed", "false");
 
-  const samarkand = scene.getByRole("button", { name: "Samarqandni globus markaziga olish" });
-  await samarkand.click();
-  await expect(samarkand).toHaveAttribute("aria-pressed", "true");
-  await expect(scene.locator(".earth-panel-coordinate")).toContainText("Samarqand");
   const mapsUrl = await scene.locator(".earth-map-link").getAttribute("href");
   expect(mapsUrl).toContain("maps/dir/");
+  expect(mapsUrl).toContain("destination=");
 });
 
 
