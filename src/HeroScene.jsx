@@ -707,9 +707,9 @@ export default function HeroScene() {
       loadGibsDate(dates, 0, requestId);
     };
 
-    host.dataset.earthTextureStatus = "procedural-fallback";
+    host.dataset.earthTextureStatus = "loading-high-resolution";
     const initialSourceLabel = host.querySelector(".earth-hud-source");
-    if (initialSourceLabel) initialSourceLabel.textContent = "PROCEDURAL / FAST MODE";
+    if (initialSourceLabel) initialSourceLabel.textContent = "NASA BLUE MARBLE / LOADING";
 
     const loadHistoricalEarthTexture = () => {
       if (disposed || nasaEarthTexture || highResolutionTextureLoading || satelliteActive) return;
@@ -730,22 +730,41 @@ export default function HeroScene() {
               const image = sourceTexture.image;
               const sourceWidth = image?.naturalWidth || image?.width || 0;
               const sourceHeight = image?.naturalHeight || image?.height || 0;
-              const maxDimension = lowPower ? 3072 : 4096;
+              const deviceTextureLimit = renderer?.capabilities?.maxTextureSize || 4096;
+              const maxDimension = Math.min(lowPower ? 3072 : 4096, deviceTextureLimit);
               const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight, 1));
 
               // Preserve NASA surface detail while avoiding an oversized GPU texture.
-              if (scale < 1 && typeof createImageBitmap === "function") {
-                const bitmap = await createImageBitmap(image, {
-                  resizeWidth: Math.max(1, Math.round(sourceWidth * scale)),
-                  resizeHeight: Math.max(1, Math.round(sourceHeight * scale)),
-                  resizeQuality: "high"
-                });
+              if (scale < 1) {
+                const resizeWidth = Math.max(1, Math.round(sourceWidth * scale));
+                const resizeHeight = Math.max(1, Math.round(sourceHeight * scale));
+                let resizedImage = null;
+                if (typeof createImageBitmap === "function") {
+                  try {
+                    resizedImage = await createImageBitmap(image, {
+                      resizeWidth,
+                      resizeHeight,
+                      resizeQuality: "high"
+                    });
+                  } catch (resizeError) {
+                    console.warn("Off-thread NASA texture resize was unavailable; using a canvas resize.", resizeError);
+                  }
+                }
+                if (!resizedImage) {
+                  const canvas = document.createElement("canvas");
+                  canvas.width = resizeWidth;
+                  canvas.height = resizeHeight;
+                  const context = canvas.getContext("2d", { alpha: false });
+                  if (!context) throw new Error("A 2D canvas is required to prepare the NASA Earth raster.");
+                  context.drawImage(image, 0, 0, resizeWidth, resizeHeight);
+                  resizedImage = canvas;
+                }
                 if (disposed) {
-                  bitmap.close?.();
+                  resizedImage.close?.();
                   sourceTexture.dispose();
                   return;
                 }
-                texture = new THREE.Texture(bitmap);
+                texture = new THREE.Texture(resizedImage);
                 sourceTexture.dispose();
                 texture.needsUpdate = true;
               }
