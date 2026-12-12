@@ -101,9 +101,9 @@ function createFallbackEarthTexture() {
   ];
 
   const ocean = context.createLinearGradient(0, 0, 0, height);
-  ocean.addColorStop(0, "#0b3040");
-  ocean.addColorStop(0.48, "#146078");
-  ocean.addColorStop(1, "#092d3c");
+  ocean.addColorStop(0, "#052F1E");
+  ocean.addColorStop(0.48, "#0B5A35");
+  ocean.addColorStop(1, "#04291A");
   context.fillStyle = ocean;
   context.fillRect(0, 0, width, height);
 
@@ -136,14 +136,14 @@ function createFallbackEarthTexture() {
     landGradient.addColorStop(1, "#536f58");
     context.fillStyle = landGradient;
     context.fill();
-    context.strokeStyle = "rgba(205, 226, 176, 0.55)";
+    context.strokeStyle = "rgba(248, 243, 234, 0.55)";
     context.lineWidth = 2;
     context.stroke();
   }
 
   context.save();
   context.globalAlpha = 0.22;
-  context.strokeStyle = "#a9d9dc";
+  context.strokeStyle = "#B7CBB9";
   context.lineWidth = 1.2;
   for (let latitude = -75; latitude <= 75; latitude += 15) {
     const [, y] = project(0, latitude);
@@ -229,10 +229,10 @@ function createNodeMaterial(pointerUniform) {
   );
   const pointerGlow = float(1.0).sub(pointerDistance.mul(4.8)).clamp(0.0, 1.0).pow(2.0);
 
-  const deep = color(0x062b3c);
-  const forest = color(0x0e6275);
-  const acid = color(0x65d9f5);
-  const pearl = color(0xe6f5f5);
+  const deep = color(0x032719);
+  const forest = color(0x0b5a35);
+  const acid = color(0xfd6816);
+  const pearl = color(0xf8f3ea);
 
   material.colorNode = mix(deep, forest, flow)
     .add(acid.mul(contour.mul(0.34)))
@@ -253,7 +253,7 @@ function createLegacyMaterial(legacy, earthTexture) {
     color: 0xffffff,
     metalness: 0.18,
     roughness: 0.76,
-    emissive: 0x071b25,
+    emissive: 0x031b10,
     emissiveIntensity: 0.12
   });
 }
@@ -422,11 +422,11 @@ export default function HeroScene() {
     const selectedMarker = new THREE.Group();
     const selectedMarkerDot = new THREE.Mesh(
       new THREE.SphereGeometry(0.027, 12, 10),
-      new THREE.MeshBasicMaterial({ color: 0xe4f8ff, toneMapped: false })
+      new THREE.MeshBasicMaterial({ color: 0xfd6816, toneMapped: false })
     );
     const selectedMarkerRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.057, 0.0045, 6, 22),
-      new THREE.MeshBasicMaterial({ color: 0x90ddff, transparent: true, opacity: 0.95, toneMapped: false })
+      new THREE.MeshBasicMaterial({ color: 0xfd6816, transparent: true, opacity: 0.95, toneMapped: false })
     );
     selectedMarker.add(selectedMarkerDot, selectedMarkerRing);
     selectedMarker.visible = false;
@@ -689,14 +689,14 @@ export default function HeroScene() {
       );
     };
 
-    scene.add(new THREE.HemisphereLight(0xb8d8f5, 0x101c22, 0.48));
+    scene.add(new THREE.HemisphereLight(0xf8f3ea, 0x04341f, 0.48));
     const sunlight = new THREE.DirectionalLight(0xffe8ce, 2.35);
     sunlight.position.set(-4.8, 2.3, 5.8);
     scene.add(sunlight);
-    const rimLight = new THREE.PointLight(0x3b9ed8, 4.5, 9, 2);
+    const rimLight = new THREE.PointLight(0x2d8a50, 4.5, 9, 2);
     rimLight.position.set(-2.7, -1.8, 1.4);
     scene.add(rimLight);
-    const instrumentLight = new THREE.PointLight(0xc8ecff, 5.5, 7, 2);
+    const instrumentLight = new THREE.PointLight(0xfd6816, 4.8, 7, 2);
     instrumentLight.position.set(2.5, 2.1, 3.0);
     scene.add(instrumentLight);
 
@@ -945,7 +945,7 @@ export default function HeroScene() {
           sphere.material = createLegacyMaterial(legacyThree, activeEarthTexture);
           atmosphere.material.dispose();
           atmosphere.material = new legacyThree.MeshBasicMaterial({
-            color: 0x43c7e8,
+            color: 0xfd6816,
             transparent: true,
             opacity: 0.10,
             side: legacyThree.BackSide,
