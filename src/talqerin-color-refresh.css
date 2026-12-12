@@ -1,0 +1,1011 @@
+/*
+ * TALQERIN Forest / Cream / Mandarin visual identity
+ * Reference: user-supplied Instagram Reel, Qadam palette and 60 / 30 / 10 rule.
+ * Loaded last so existing layout, motion and application behaviour stay intact.
+ */
+
+:root,
+html[data-season="winter"] {
+  --bg: #04341F;
+  --panel: #0A4028;
+  --panel-2: #104D32;
+  --text: #F8F3EA;
+  --muted: #C8D4C8;
+  --line: rgba(248, 243, 234, .17);
+  --acid: #FD6816;
+  --ice: #F8F3EA;
+  --ice-soft: #F8F3EA;
+  --teal: #8DB89A;
+  --brand-forest: #04341F;
+  --brand-forest-deep: #032719;
+  --brand-forest-soft: #0B4B2F;
+  --brand-cream: #F8F3EA;
+  --brand-orange: #FD6816;
+  --brand-orange-dark: #B94B0B;
+  --brand-sage: #B7CBB9;
+  --surface-shadow: 0 24px 70px rgba(0, 20, 11, .25);
+  color-scheme: dark;
+  accent-color: var(--brand-orange);
+}
+
+html,
+html[data-season="winter"] {
+  background: var(--brand-forest);
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  accent-color: var(--brand-orange);
+}
+
+html[data-season="winter"] body,
+html[data-season="winter"] #root {
+  color: var(--brand-cream);
+  background-color: var(--brand-forest);
+}
+
+html[data-season="winter"] body {
+  background-image:
+    radial-gradient(ellipse at 84% 5%, rgba(253, 104, 22, .09), transparent 29%),
+    radial-gradient(ellipse at 8% 40%, rgba(88, 148, 102, .15), transparent 36%),
+    linear-gradient(180deg, #04341F 0%, #052D1D 55%, #032719 100%);
+  background-attachment: scroll;
+}
+
+html[data-season="winter"] #root {
+  min-height: 100vh;
+}
+
+html[data-season="winter"] ::selection {
+  color: #04341F;
+  background: #FD6816;
+}
+
+html[data-season="winter"] .app-shell {
+  background:
+    radial-gradient(ellipse at 76% 14%, rgba(253, 104, 22, .035), transparent 31%),
+    linear-gradient(180deg, rgba(4, 52, 31, .12), transparent 40%);
+}
+
+html[data-season="winter"] body::before {
+  opacity: .13;
+  background-image:
+    radial-gradient(1.5px 1.5px at 7% 13%, rgba(248, 243, 234, .82) 98%, transparent 100%),
+    radial-gradient(1px 1px at 21% 42%, rgba(248, 243, 234, .62) 98%, transparent 100%),
+    radial-gradient(2px 2px at 36% 20%, rgba(248, 243, 234, .58) 98%, transparent 100%),
+    radial-gradient(1px 1px at 54% 67%, rgba(248, 243, 234, .65) 98%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 31%, rgba(248, 243, 234, .6) 98%, transparent 100%),
+    radial-gradient(1px 1px at 91% 54%, rgba(248, 243, 234, .65) 98%, transparent 100%);
+}
+
+/* Shared navigation and chrome */
+html[data-season="winter"] .site-header {
+  border-bottom-color: rgba(248, 243, 234, .2);
+  background: rgba(4, 52, 31, .84);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+
+html[data-season="winter"] .wordmark,
+html[data-season="winter"] .wordmark b {
+  color: var(--brand-cream);
+  text-shadow: 0 0 24px rgba(248, 243, 234, .08);
+}
+
+html[data-season="winter"] .wordmark small {
+  color: rgba(248, 243, 234, .64);
+}
+
+html[data-season="winter"] .main-nav a,
+html[data-season="winter"] .nav-dropdown > summary {
+  color: rgba(248, 243, 234, .82);
+}
+
+html[data-season="winter"] .main-nav a:hover,
+html[data-season="winter"] .nav-dropdown > summary:hover,
+html[data-season="winter"] .nav-dropdown[open] > summary,
+html[data-season="winter"] .nav-dropdown[open] > summary sup {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .main-nav sup {
+  color: #F8B17F;
+}
+
+html[data-season="winter"] .nav-dropdown-panel {
+  border-color: rgba(248, 243, 234, .2);
+  background: rgba(3, 39, 25, .98);
+  box-shadow: 0 24px 70px rgba(0, 15, 8, .48);
+}
+
+html[data-season="winter"] .nav-dropdown-panel a {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .nav-dropdown-panel a:hover,
+html[data-season="winter"] .nav-dropdown-panel a[aria-current="page"] {
+  color: var(--brand-cream);
+  background: rgba(253, 104, 22, .14);
+}
+
+html[data-season="winter"] .header-cta {
+  border-color: rgba(248, 243, 234, .38);
+  color: var(--brand-cream);
+  background: rgba(248, 243, 234, .035);
+}
+
+html[data-season="winter"] .header-cta:hover {
+  color: var(--brand-forest);
+  border-color: var(--brand-orange);
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .menu-toggle {
+  border-color: rgba(248, 243, 234, .32);
+  background: rgba(4, 52, 31, .7);
+}
+
+html[data-season="winter"] .menu-toggle span {
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .nav-scrim {
+  background: rgba(1, 18, 10, .7);
+}
+
+/* First impression: forest background, warm headline, one orange action */
+html[data-season="winter"] .hero-kicker,
+html[data-season="winter"] .art-label,
+html[data-season="winter"] .hero-foot {
+  color: rgba(248, 243, 234, .7);
+}
+
+html[data-season="winter"] .status-dot {
+  background: var(--brand-orange);
+  box-shadow: 0 0 15px rgba(253, 104, 22, .5);
+}
+
+html[data-season="winter"] .hero-title,
+html[data-season="winter"] .title-mark {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .title-second {
+  color: var(--brand-cream);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-season="winter"] .title-period {
+  color: var(--brand-orange);
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-season="winter"] .title-outline {
+  -webkit-text-stroke-color: rgba(248, 243, 234, .72);
+}
+
+html[data-season="winter"] .hero-description {
+  color: rgba(248, 243, 234, .82);
+}
+
+html[data-season="winter"] .hero-deliverables span,
+html[data-season="winter"] .hero-audience span {
+  border-color: rgba(248, 243, 234, .21);
+  background: rgba(248, 243, 234, .055);
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .hero-audience-label {
+  color: rgba(248, 243, 234, .65);
+}
+
+html[data-season="winter"] .hero-actions .button-acid,
+html[data-season="winter"] .button-acid {
+  color: #172719;
+  border-color: var(--brand-orange);
+  background: var(--brand-orange);
+  box-shadow: 0 10px 30px rgba(253, 104, 22, .2);
+}
+
+html[data-season="winter"] .hero-actions .button-acid:hover,
+html[data-season="winter"] .button-acid:hover {
+  color: var(--brand-cream);
+  border-color: var(--brand-orange);
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-season="winter"] .hero-actions .text-link,
+html[data-season="winter"] .text-link {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .hero-actions .text-link span,
+html[data-season="winter"] .text-link span,
+html[data-season="winter"] .hero-foot a {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .hero-art::before {
+  border-color: rgba(248, 243, 234, .16);
+  box-shadow: 0 0 90px rgba(253, 104, 22, .045), inset 0 0 70px rgba(248, 243, 234, .025);
+}
+
+html[data-season="winter"] .hero-art::after {
+  border-color: rgba(248, 243, 234, .18);
+}
+
+html[data-season="winter"] .scene-loading {
+  background: radial-gradient(circle at 50% 50%, rgba(141, 184, 154, .13), transparent 58%);
+}
+
+html[data-season="winter"] .scene-webgl-unavailable {
+  background:
+    radial-gradient(circle at 52% 46%, rgba(253, 104, 22, .16), transparent 20%),
+    radial-gradient(circle at 50% 50%, rgba(141, 184, 154, .12), transparent 60%);
+}
+
+html[data-season="winter"] .scene-webgl-unavailable::after {
+  border-color: rgba(248, 243, 234, .6);
+  box-shadow: 0 0 80px rgba(253, 104, 22, .12), inset 0 0 55px rgba(141, 184, 154, .12);
+}
+
+html[data-season="winter"] .hero-math-fallback i {
+  color: rgba(248, 243, 234, .48);
+  text-shadow: 0 0 18px rgba(253, 104, 22, .22);
+}
+
+html[data-season="winter"] .hero-poster-fallback {
+  border-color: rgba(253, 104, 22, .6);
+  background: var(--brand-forest-deep);
+  box-shadow: 0 18px 48px rgba(0, 12, 6, .45), 0 0 24px rgba(253, 104, 22, .1);
+}
+
+html[data-season="winter"] .reading-progress {
+  background: linear-gradient(90deg, #FD6816, #FF9A59 55%, #F8F3EA);
+  box-shadow: 0 0 16px rgba(253, 104, 22, .4);
+}
+
+html[data-season="winter"] .skip-link {
+  color: #172719;
+  background: var(--brand-orange);
+}
+
+/* A restrained ticker and editorial section rhythm */
+html[data-season="winter"] .ticker {
+  border-color: rgba(248, 243, 234, .17);
+  background: linear-gradient(90deg, #032719, #0A4028, #032719);
+}
+
+html[data-season="winter"] .ticker-track span {
+  color: rgba(248, 243, 234, .9);
+}
+
+html[data-season="winter"] .ticker-track i {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .section-heading,
+html[data-season="winter"] .principle-grid,
+html[data-season="winter"] .principle-grid > div,
+html[data-season="winter"] .service-list,
+html[data-season="winter"] .service-row,
+html[data-season="winter"] .strategy-audience,
+html[data-season="winter"] .strategy-focus,
+html[data-season="winter"] .evidence-grid {
+  border-color: rgba(248, 243, 234, .18);
+}
+
+html[data-season="winter"] .eyebrow,
+html[data-season="winter"] .section-note {
+  color: rgba(248, 243, 234, .66);
+}
+
+html[data-season="winter"] .eyebrow-acid,
+html[data-season="winter"] .principle-grid span,
+html[data-season="winter"] .service-number,
+html[data-season="winter"] .faq-number,
+html[data-season="winter"] .brief-progress-top span:last-child {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .intro-title em,
+html[data-season="winter"] .work-heading h2 em,
+html[data-season="winter"] .services-intro h2 em,
+html[data-season="winter"] .process-heading h2 em,
+html[data-season="winter"] .brief-intro h2 em,
+html[data-season="winter"] .faq-heading h2 em,
+html[data-season="winter"] .contact-copy h2 em,
+html[data-season="winter"] .strategy-heading h2 em,
+html[data-season="winter"] .evidence-heading h2 em,
+html[data-season="winter"] .lab-directory-heading h2 em {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .intro-copy p,
+html[data-season="winter"] .work-heading > p,
+html[data-season="winter"] .services-intro > p,
+html[data-season="winter"] .process-heading > p,
+html[data-season="winter"] .brief-intro > p,
+html[data-season="winter"] .faq-heading > p,
+html[data-season="winter"] .contact-copy > p,
+html[data-season="winter"] .strategy-heading > p,
+html[data-season="winter"] .evidence-heading > p {
+  color: rgba(248, 243, 234, .78);
+}
+
+html[data-season="winter"] .under-link {
+  color: var(--brand-orange);
+  border-bottom-color: rgba(253, 104, 22, .55);
+}
+
+html[data-season="winter"] .principle-grid strong {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .principle-grid p,
+html[data-season="winter"] .strategy-audience p,
+html[data-season="winter"] .strategy-focus p {
+  color: rgba(248, 243, 234, .68);
+}
+
+html[data-season="winter"] .service-main strong {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .service-main small,
+html[data-season="winter"] .service-tag,
+html[data-season="winter"] .service-detail > span {
+  color: rgba(248, 243, 234, .62);
+}
+
+html[data-season="winter"] .service-detail > div span {
+  border-color: rgba(248, 243, 234, .2);
+  color: var(--brand-cream);
+  background: rgba(248, 243, 234, .045);
+}
+
+html[data-season="winter"] .service-arrow {
+  border-color: rgba(253, 104, 22, .55);
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .service-row[open] .service-arrow {
+  color: var(--brand-forest);
+  background: var(--brand-orange);
+}
+
+/* Cream surfaces provide the 30% secondary colour without turning every section white. */
+html[data-season="winter"] .strategy-pillar,
+html[data-season="winter"] .evidence-card,
+html[data-season="winter"] .process-card,
+html[data-season="winter"] .lab-portal-card,
+html[data-season="winter"] .project-card,
+html[data-season="winter"] .space-manifest-card,
+html[data-season="winter"] .space-media-card,
+html[data-season="winter"] .space-article-card,
+html[data-season="winter"] .space-library-card,
+html[data-season="winter"] .prooflab-card,
+html[data-season="winter"] .prooflab-result-panel {
+  color: var(--brand-forest);
+  border-color: rgba(4, 52, 31, .14);
+  background: var(--brand-cream);
+  box-shadow: 0 16px 45px rgba(0, 20, 11, .15);
+}
+
+html[data-season="winter"] .strategy-pillar:hover,
+html[data-season="winter"] .project-card:hover,
+html[data-season="winter"] .lab-portal-card:hover,
+html[data-season="winter"] .space-manifest-card:hover,
+html[data-season="winter"] .space-media-card:hover,
+html[data-season="winter"] .space-article-card:hover,
+html[data-season="winter"] .space-library-card:hover {
+  border-color: rgba(253, 104, 22, .48);
+  box-shadow: 0 22px 56px rgba(0, 20, 11, .22);
+}
+
+html[data-season="winter"] .strategy-pillar-top,
+html[data-season="winter"] .strategy-pillar h3,
+html[data-season="winter"] .evidence-card h3,
+html[data-season="winter"] .process-card h3,
+html[data-season="winter"] .lab-portal-copy h3,
+html[data-season="winter"] .project-meta strong,
+html[data-season="winter"] .space-media-card h2,
+html[data-season="winter"] .space-article-card h2,
+html[data-season="winter"] .space-library-card h2,
+html[data-season="winter"] .space-manifest-card h2 {
+  color: var(--brand-forest);
+}
+
+html[data-season="winter"] .strategy-pillar p,
+html[data-season="winter"] .strategy-pillar li,
+html[data-season="winter"] .evidence-card p,
+html[data-season="winter"] .process-card p,
+html[data-season="winter"] .lab-portal-copy p,
+html[data-season="winter"] .project-card p,
+html[data-season="winter"] .project-type,
+html[data-season="winter"] .space-media-card p,
+html[data-season="winter"] .space-article-card p,
+html[data-season="winter"] .space-library-card p,
+html[data-season="winter"] .space-manifest-card p {
+  color: rgba(4, 52, 31, .76);
+}
+
+html[data-season="winter"] .strategy-pillar-top span,
+html[data-season="winter"] .evidence-card-top,
+html[data-season="winter"] .process-card-top,
+html[data-season="winter"] .space-media-card .space-card-meta,
+html[data-season="winter"] .space-article-meta,
+html[data-season="winter"] .space-article-byline,
+html[data-season="winter"] .space-library-card-top,
+html[data-season="winter"] .space-library-meta,
+html[data-season="winter"] .project-card .eyebrow {
+  color: rgba(4, 52, 31, .62);
+}
+
+html[data-season="winter"] .strategy-pillar ul,
+html[data-season="winter"] .space-article-meta {
+  border-color: rgba(4, 52, 31, .17);
+}
+
+html[data-season="winter"] .strategy-pillar li::before {
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .strategy-pillar-top i {
+  border-color: rgba(4, 52, 31, .18);
+  color: var(--brand-orange-dark);
+}
+
+html[data-season="winter"] .project-card {
+  padding: 10px;
+  border-radius: 19px;
+}
+
+html[data-season="winter"] .project-visual {
+  border-radius: 13px;
+}
+
+html[data-season="winter"] .project-lime {
+  --project-ink: #F8F3EA;
+  color: #F8F3EA;
+  background: radial-gradient(circle at 50% 43%, #F79A5B 0%, #FD6816 48%, #9A3D0A 100%);
+}
+
+html[data-season="winter"] .project-violet {
+  --project-ink: #F8F3EA;
+  color: #F8F3EA;
+  background: radial-gradient(circle at 50% 45%, #42845C 0%, #0B4B2F 52%, #032719 100%);
+}
+
+html[data-season="winter"] .project-orange {
+  --project-ink: #04341F;
+  color: #04341F;
+  background: radial-gradient(circle at 50% 45%, #FFFDF7 0%, #F8F3EA 55%, #D8D0C2 100%);
+}
+
+html[data-season="winter"] .project-blue {
+  --project-ink: #04341F;
+  color: #04341F;
+  background: radial-gradient(circle at 50% 45%, #DCE8D8 0%, #A9C7AE 52%, #557A5D 100%);
+}
+
+html[data-season="winter"] .project-stage {
+  color: var(--brand-orange-dark);
+  border-color: rgba(185, 75, 11, .26);
+}
+
+html[data-season="winter"] .project-year,
+html[data-season="winter"] .project-techline {
+  color: rgba(4, 52, 31, .65);
+}
+
+html[data-season="winter"] .visual-index,
+html[data-season="winter"] .visual-coordinate {
+  color: currentColor;
+}
+
+html[data-season="winter"] .project-dialog {
+  color: var(--brand-forest);
+  border-color: rgba(4, 52, 31, .18);
+  background: var(--brand-cream);
+  box-shadow: 0 24px 80px rgba(0, 12, 6, .45);
+}
+
+html[data-season="winter"] .project-dialog .dialog-copy,
+html[data-season="winter"] .project-dialog .dialog-stack,
+html[data-season="winter"] .project-dialog .dialog-inner {
+  color: var(--brand-forest);
+}
+
+html[data-season="winter"] .project-dialog .dialog-copy p,
+html[data-season="winter"] .project-dialog .dialog-copy li,
+html[data-season="winter"] .project-dialog .dialog-stack small {
+  color: rgba(4, 52, 31, .76);
+}
+
+html[data-season="winter"] .project-dialog .dialog-stack p,
+html[data-season="winter"] .project-dialog .project-evidence > strong {
+  color: var(--brand-orange-dark);
+}
+
+html[data-season="winter"] .project-dialog .project-evidence {
+  border-color: rgba(4, 52, 31, .18);
+  background: rgba(4, 52, 31, .045);
+}
+
+html[data-season="winter"] .project-dialog .project-evidence > p {
+  color: rgba(4, 52, 31, .76);
+}
+
+html[data-season="winter"] .project-dialog::backdrop {
+  background: rgba(1, 18, 10, .78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+html[data-season="winter"] .project-dialog .icon-button {
+  color: var(--brand-forest);
+  border-color: rgba(4, 52, 31, .22);
+}
+
+html[data-season="winter"] .project-dialog .icon-button:hover {
+  color: var(--brand-forest);
+  background: var(--brand-orange);
+  border-color: var(--brand-orange);
+}
+
+/* Pilot, account tools and research panels stay deep green for long-form work. */
+html[data-season="winter"] .brief-builder,
+html[data-season="winter"] .brief-step,
+html[data-season="winter"] .brief-result,
+html[data-season="winter"] .control-panel,
+html[data-season="winter"] .pilot-canvas,
+html[data-season="winter"] .pilot-side,
+html[data-season="winter"] .pilot-readiness,
+html[data-season="winter"] .pilot-interview,
+html[data-season="winter"] .prooflab-form,
+html[data-season="winter"] .prooflab-history,
+html[data-season="winter"] .cc-stage,
+html[data-season="winter"] .cc-dashboard,
+html[data-season="winter"] .cc-task-panel,
+html[data-season="winter"] .cc-status-panel,
+html[data-season="winter"] .chip-process-dialog,
+html[data-season="winter"] .chip-dialog-shell {
+  color: var(--brand-cream);
+  border-color: rgba(248, 243, 234, .18);
+  background: linear-gradient(145deg, rgba(11, 75, 47, .9), rgba(3, 39, 25, .96));
+  box-shadow: 0 18px 55px rgba(0, 17, 9, .2);
+}
+
+html[data-season="winter"] .brief-step h3,
+html[data-season="winter"] .pilot-panel-head,
+html[data-season="winter"] .pilot-side-head,
+html[data-season="winter"] .pilot-readiness-copy,
+html[data-season="winter"] .pilot-interview-intro,
+html[data-season="winter"] .prooflab-card-title,
+html[data-season="winter"] .prooflab-result-heading,
+html[data-season="winter"] .cc-panel-heading,
+html[data-season="winter"] .cc-task-copy,
+html[data-season="winter"] .chip-dialog-header,
+html[data-season="winter"] .chip-stage-detail {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .brief-step p,
+html[data-season="winter"] .pilot-gate-caveat,
+html[data-season="winter"] .pilot-notice,
+html[data-season="winter"] .pilot-privacy-note,
+html[data-season="winter"] .prooflab-card-description,
+html[data-season="winter"] .prooflab-result-context,
+html[data-season="winter"] .cc-disclaimer,
+html[data-season="winter"] .cc-storage-note,
+html[data-season="winter"] .chip-detail-summary {
+  color: rgba(248, 243, 234, .7);
+}
+
+html[data-season="winter"] .brief-choice,
+html[data-season="winter"] .scope-option,
+html[data-season="winter"] .pilot-field input,
+html[data-season="winter"] .pilot-field textarea,
+html[data-season="winter"] .pilot-field select,
+html[data-season="winter"] .prooflab-form input,
+html[data-season="winter"] .prooflab-form textarea,
+html[data-season="winter"] .prooflab-form select,
+html[data-season="winter"] .cc-command-form input,
+html[data-season="winter"] .chip-process-dialog button {
+  color: var(--brand-cream);
+  border-color: rgba(248, 243, 234, .2);
+  background: rgba(3, 39, 25, .72);
+}
+
+html[data-season="winter"] .brief-choice:hover,
+html[data-season="winter"] .brief-choice.is-selected,
+html[data-season="winter"] .scope-option.is-selected,
+html[data-season="winter"] .pilot-field input:focus,
+html[data-season="winter"] .pilot-field textarea:focus,
+html[data-season="winter"] .pilot-field select:focus,
+html[data-season="winter"] .prooflab-form input:focus,
+html[data-season="winter"] .prooflab-form textarea:focus,
+html[data-season="winter"] .prooflab-form select:focus {
+  border-color: var(--brand-orange);
+  color: var(--brand-cream);
+  background: rgba(253, 104, 22, .09);
+}
+
+html[data-season="winter"] .brief-choice.is-selected .scope-check,
+html[data-season="winter"] .brief-score-track i,
+html[data-season="winter"] .pilot-progress-track span,
+html[data-season="winter"] .prooflab-run-button,
+html[data-season="winter"] .cc-submit-button {
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .brief-result pre {
+  color: var(--brand-cream);
+  background: rgba(3, 39, 25, .88);
+  border-color: rgba(248, 243, 234, .16);
+}
+
+html[data-season="winter"] .brief-score strong,
+html[data-season="winter"] .brief-result h3,
+html[data-season="winter"] .pilot-readiness-status,
+html[data-season="winter"] .pilot-side-tag,
+html[data-season="winter"] .prooflab-kicker,
+html[data-season="winter"] .prooflab-result-tag,
+html[data-season="winter"] .prooflab-metric strong {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .pilot-gate-list .item,
+html[data-season="winter"] .pilot-question-list li,
+html[data-season="winter"] .pilot-decision,
+html[data-season="winter"] .prooflab-history-item,
+html[data-season="winter"] .cc-task-list .task,
+html[data-season="winter"] .cc-metric-grid > div {
+  border-color: rgba(248, 243, 234, .16);
+  background: rgba(248, 243, 234, .035);
+}
+
+/* ProofLab outputs and editorial indexes use warm paper-like cards. */
+html[data-season="winter"] .prooflab-card h2,
+html[data-season="winter"] .prooflab-card h3,
+html[data-season="winter"] .prooflab-result-panel h2,
+html[data-season="winter"] .prooflab-result-panel h3 {
+  color: var(--brand-forest);
+}
+
+html[data-season="winter"] .prooflab-card p,
+html[data-season="winter"] .prooflab-result-panel p,
+html[data-season="winter"] .prooflab-result-context,
+html[data-season="winter"] .prooflab-input-limit,
+html[data-season="winter"] .prooflab-card-description {
+  color: rgba(4, 52, 31, .73);
+}
+
+html[data-season="winter"] .prooflab-card .prooflab-kicker,
+html[data-season="winter"] .prooflab-result-panel .prooflab-kicker,
+html[data-season="winter"] .prooflab-result-panel .prooflab-result-tag {
+  color: var(--brand-orange-dark);
+}
+
+html[data-season="winter"] .prooflab-result-panel .prooflab-conclusion {
+  color: var(--brand-forest);
+}
+
+html[data-season="winter"] .space-heading h1,
+html[data-season="winter"] .independent-page-intro h1 {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .space-heading h1 em,
+html[data-season="winter"] .independent-page-intro h1 em {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .space-kicker,
+html[data-season="winter"] .space-results-count,
+html[data-season="winter"] .space-topline,
+html[data-season="winter"] .space-manifest > span {
+  color: rgba(248, 243, 234, .7);
+}
+
+html[data-season="winter"] .space-manifest-card h2,
+html[data-season="winter"] .space-media-card h2,
+html[data-season="winter"] .space-article-card h2,
+html[data-season="winter"] .space-library-card h2 {
+  color: var(--brand-forest);
+}
+
+html[data-season="winter"] .space-media-card a,
+html[data-season="winter"] .space-article-card a,
+html[data-season="winter"] .space-library-card a,
+html[data-season="winter"] .space-reset-button {
+  color: var(--brand-orange-dark);
+  border-color: rgba(185, 75, 11, .28);
+}
+
+html[data-season="winter"] .space-media-card a:hover,
+html[data-season="winter"] .space-article-card a:hover,
+html[data-season="winter"] .space-library-card a:hover {
+  color: var(--brand-forest);
+  background: rgba(253, 104, 22, .13);
+}
+
+html[data-season="winter"] .space-media-art,
+html[data-season="winter"] .space-library-symbol,
+html[data-season="winter"] .space-empty-mark {
+  color: var(--brand-orange-dark);
+}
+
+html[data-season="winter"] .space-boundary-note,
+html[data-season="winter"] .space-library-trust,
+html[data-season="winter"] .space-article-principles {
+  border-color: rgba(248, 243, 234, .18);
+}
+
+html[data-season="winter"] .space-boundary-note p,
+html[data-season="winter"] .space-library-trust p,
+html[data-season="winter"] .space-article-principles p {
+  color: rgba(248, 243, 234, .72);
+}
+
+/* Forms: readable warm paper with deep-green fields */
+html[data-season="winter"] .contact-form {
+  color: var(--brand-forest);
+  border-color: rgba(4, 52, 31, .16);
+  background: var(--brand-cream);
+  box-shadow: 0 24px 65px rgba(0, 20, 11, .2);
+}
+
+html[data-season="winter"] .contact-form label {
+  color: var(--brand-forest);
+}
+
+html[data-season="winter"] .contact-form input,
+html[data-season="winter"] .contact-form textarea,
+html[data-season="winter"] .contact-form select {
+  color: var(--brand-cream);
+  border-color: rgba(4, 52, 31, .32);
+  background: #0B442B;
+}
+
+html[data-season="winter"] .contact-form input::placeholder,
+html[data-season="winter"] .contact-form textarea::placeholder {
+  color: rgba(248, 243, 234, .62);
+}
+
+html[data-season="winter"] .contact-form input:focus,
+html[data-season="winter"] .contact-form textarea:focus,
+html[data-season="winter"] .contact-form select:focus {
+  border-color: var(--brand-orange);
+  outline-color: var(--brand-orange);
+}
+
+html[data-season="winter"] .form-privacy,
+html[data-season="winter"] .form-status {
+  color: rgba(4, 52, 31, .7);
+}
+
+html[data-season="winter"] .form-status.success {
+  color: #176A3D;
+}
+
+html[data-season="winter"] .back-to-top {
+  border-color: rgba(253, 104, 22, .6);
+  color: var(--brand-orange);
+  background: rgba(3, 39, 25, .9);
+}
+
+html[data-season="winter"] .back-to-top:hover {
+  color: var(--brand-forest);
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .site-footer {
+  border-top-color: rgba(248, 243, 234, .18);
+  color: rgba(248, 243, 234, .62);
+}
+
+html[data-season="winter"] .site-footer a {
+  color: rgba(248, 243, 234, .82);
+}
+
+html[data-season="winter"] .site-footer a:hover {
+  color: var(--brand-orange);
+}
+
+/* 3D technology panels pick up the same forest/orange language */
+html[data-season="winter"] .chip-observatory,
+html[data-season="winter"] .chip-observatory-grid,
+html[data-season="winter"] .command-center-page {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .chip-observatory-topline,
+html[data-season="winter"] .chip-eyebrow,
+html[data-season="winter"] .cc-eyebrow,
+html[data-season="winter"] .cc-page-meta {
+  color: rgba(248, 243, 234, .67);
+}
+
+html[data-season="winter"] .chip-current-step,
+html[data-season="winter"] .chip-current-overline,
+html[data-season="winter"] .chip-figure-id,
+html[data-season="winter"] .chip-section-index,
+html[data-season="winter"] .cc-module-number,
+html[data-season="winter"] .cc-live-dot,
+html[data-season="winter"] .cc-status-led {
+  color: var(--brand-orange);
+}
+
+html[data-season="winter"] .chip-observatory-heading,
+html[data-season="winter"] .chip-observatory-copy,
+html[data-season="winter"] .cc-page-heading,
+html[data-season="winter"] .cc-panel-heading {
+  color: var(--brand-cream);
+}
+
+html[data-season="winter"] .chip-process-dialog {
+  border-color: rgba(248, 243, 234, .2);
+  background: rgba(3, 39, 25, .97);
+}
+
+html[data-season="winter"] .chip-detail-card,
+html[data-season="winter"] .chip-stage-detail,
+html[data-season="winter"] .cc-module-link {
+  border-color: rgba(248, 243, 234, .17);
+  background: rgba(248, 243, 234, .045);
+}
+
+html[data-season="winter"] .chip-module-link:hover,
+html[data-season="winter"] .cc-module-link:hover {
+  border-color: rgba(253, 104, 22, .5);
+}
+
+html[data-season="winter"] .cc-orb-halo,
+html[data-season="winter"] .cc-orb-ring {
+  border-color: rgba(253, 104, 22, .42);
+}
+
+html[data-season="winter"] .cc-orb-core {
+  background: radial-gradient(circle at 35% 30%, #F8F3EA, #FD6816 40%, #0B4B2F 78%);
+  box-shadow: 0 0 48px rgba(253, 104, 22, .22);
+}
+
+html[data-season="winter"] .cc-submit-button {
+  color: var(--brand-forest);
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .chip-observatory-cta,
+html[data-season="winter"] .chip-dialog-close,
+html[data-season="winter"] .chip-prev,
+html[data-season="winter"] .chip-next {
+  color: var(--brand-cream);
+  border-color: rgba(253, 104, 22, .48);
+}
+
+html[data-season="winter"] .chip-observatory-cta:hover,
+html[data-season="winter"] .chip-dialog-close:hover,
+html[data-season="winter"] .chip-prev:hover,
+html[data-season="winter"] .chip-next:hover {
+  color: var(--brand-forest);
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .earth-observatory-panel,
+html[data-season="winter"] .earth-hud {
+  color: var(--brand-cream);
+  border-color: rgba(248, 243, 234, .18);
+  background: rgba(3, 39, 25, .84);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+html[data-season="winter"] .earth-panel-label,
+html[data-season="winter"] .earth-hud-source,
+html[data-season="winter"] .earth-hud-drag {
+  color: rgba(248, 243, 234, .64);
+}
+
+html[data-season="winter"] .earth-panel-mode,
+html[data-season="winter"] .earth-rotate-toggle,
+html[data-season="winter"] .earth-layer-chips button,
+html[data-season="winter"] .earth-city-list button,
+html[data-season="winter"] .earth-map-link {
+  color: var(--brand-cream);
+  border-color: rgba(248, 243, 234, .2);
+  background: rgba(248, 243, 234, .045);
+}
+
+html[data-season="winter"] .earth-layer-chips button[aria-pressed="true"],
+html[data-season="winter"] .earth-city-list button[aria-pressed="true"],
+html[data-season="winter"] .earth-panel-mode[aria-pressed="true"] {
+  color: var(--brand-forest);
+  border-color: var(--brand-orange);
+  background: var(--brand-orange);
+}
+
+html[data-season="winter"] .earth-panel-attribution a,
+html[data-season="winter"] .earth-hud-bottom strong i {
+  color: var(--brand-orange);
+}
+
+/* Inputs and shared focus states */
+html[data-season="winter"] input,
+html[data-season="winter"] textarea,
+html[data-season="winter"] select,
+html[data-season="winter"] .portfolio-search input,
+html[data-season="winter"] .portfolio-sort select,
+html[data-season="winter"] .projects-search input,
+html[data-season="winter"] .space-search input {
+  accent-color: var(--brand-orange);
+}
+
+html[data-season="winter"] input:focus,
+html[data-season="winter"] textarea:focus,
+html[data-season="winter"] select:focus,
+html[data-season="winter"] button:focus-visible,
+html[data-season="winter"] a:focus-visible,
+html[data-season="winter"] summary:focus-visible {
+  outline-color: var(--brand-orange) !important;
+}
+
+html[data-season="winter"] ::placeholder {
+  color: rgba(248, 243, 234, .55);
+  opacity: 1;
+}
+
+/* Mobile layouts keep the same ratio and readable control sizes. */
+@media (max-width: 800px) {
+  html[data-season="winter"] .main-nav {
+    background: rgba(3, 39, 25, .98);
+    border-bottom-color: rgba(248, 243, 234, .18);
+  }
+
+  html[data-season="winter"] .hero-actions .button-acid,
+  html[data-season="winter"] .hero-actions .text-link {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 560px) {
+  html[data-season="winter"] .hero-kicker {
+    color: rgba(248, 243, 234, .72);
+  }
+
+  html[data-season="winter"] .header-cta {
+    border-color: rgba(248, 243, 234, .28);
+  }
+
+  html[data-season="winter"] .project-card {
+    padding: 8px;
+  }
+
+  html[data-season="winter"] .strategy-pillar,
+  html[data-season="winter"] .evidence-card,
+  html[data-season="winter"] .process-card,
+  html[data-season="winter"] .lab-portal-card,
+  html[data-season="winter"] .space-media-card,
+  html[data-season="winter"] .space-article-card,
+  html[data-season="winter"] .space-library-card {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="winter"] body::before {
+    animation: none;
+  }
+
+  html[data-season="winter"] .button,
+  html[data-season="winter"] .header-cta,
+  html[data-season="winter"] .project-card,
+  html[data-season="winter"] .strategy-pillar,
+  html[data-season="winter"] .lab-portal-card,
+  html[data-season="winter"] .space-media-card,
+  html[data-season="winter"] .space-article-card,
+  html[data-season="winter"] .space-library-card {
+    transition: none !important;
+  }
+}
